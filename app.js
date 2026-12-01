@@ -1,9 +1,10 @@
 (function () {
   'use strict';
 
+  var CALENDAR_FALLBACK_URL = 'https://calendar.app.google/Q2oPX485GmtjhGrF7';
   var root = document.documentElement;
-  var defaultTheme = root.getAttribute('data-default-theme') || 'light';
-  var storageKey = 'na_theme_' + (root.getAttribute('data-site-id') || 'site');
+  var defaultTheme = root.getAttribute('data-default-theme') || 'dark';
+  var storageKey = 'na_theme_' + (root.getAttribute('data-site-id') || 'webservices');
 
   function applyTheme(theme) {
     root.setAttribute('data-theme', theme);
@@ -47,82 +48,64 @@
         menuBtn.setAttribute('aria-expanded', String(!expanded));
         navMenu.classList.toggle('is-open');
       });
-      navMenu.querySelectorAll('a').forEach(function (link) {
-        link.addEventListener('click', function () {
+      navMenu.querySelectorAll('a, button').forEach(function (item) {
+        item.addEventListener('click', function () {
           menuBtn.setAttribute('aria-expanded', 'false');
           navMenu.classList.remove('is-open');
         });
       });
     }
 
-    // Category filter tabs (if present)
-    var filterBtns = document.querySelectorAll('[data-filter-btn]');
-    var filterItems = document.querySelectorAll('[data-filter-item]');
-    if (filterBtns.length > 0 && filterItems.length > 0) {
-      filterBtns.forEach(function (btn) {
-        btn.addEventListener('click', function () {
-          var category = btn.getAttribute('data-filter-btn');
-          filterBtns.forEach(function (b) { b.classList.remove('is-active'); });
-          btn.classList.add('is-active');
-          filterItems.forEach(function (item) {
-            var cats = (item.getAttribute('data-filter-item') || '').split(' ');
-            if (category === 'all' || cats.indexOf(category) !== -1) {
-              item.style.display = '';
-            } else {
-              item.style.display = 'none';
-            }
-          });
-        });
-      });
+    // Google Calendar booking modal
+    var calendarModal = document.getElementById('calendarBookingModal');
+    var closeCalendarBtn = document.getElementById('closeCalendarModalBtn');
+    var calendarModalSub = document.getElementById('calendarModalSub');
+    var engagementSelect = document.getElementById('engagement');
+    var defaultModalSub = 'Pick a time for a quick 15-minute website consultation.';
+
+    function openCalendarModal(selectedPackage) {
+      if (selectedPackage && engagementSelect) {
+        for (var i = 0; i < engagementSelect.options.length; i++) {
+          if (engagementSelect.options[i].value === selectedPackage) {
+            engagementSelect.selectedIndex = i;
+            break;
+          }
+        }
+      }
+      if (calendarModalSub) {
+        calendarModalSub.textContent = selectedPackage
+          ? 'Selected: ' + selectedPackage + ' — pick a time below.'
+          : defaultModalSub;
+      }
+      if (calendarModal && typeof calendarModal.showModal === 'function') {
+        if (!calendarModal.open) {
+          calendarModal.showModal();
+        }
+      } else {
+        window.open(CALENDAR_FALLBACK_URL, '_blank', 'noopener,noreferrer');
+      }
     }
 
-    // Lightbox modal for Canva portfolio visuals
-    var lightbox = document.getElementById('portfolio-lightbox');
-    var lightboxImg = document.getElementById('lightbox-img');
-    var lightboxTitle = document.getElementById('lightbox-title');
-    var lightboxDesc = document.getElementById('lightbox-desc');
-    var lightboxClose = document.getElementById('lightbox-close');
-
-    function openLightbox(src, title, desc) {
-      if (!lightbox || !lightboxImg) return;
-      lightboxImg.src = src;
-      lightboxImg.alt = title || 'Portfolio visual preview';
-      if (lightboxTitle) lightboxTitle.textContent = title || '';
-      if (lightboxDesc) lightboxDesc.textContent = desc || '';
-      lightbox.classList.add('is-open');
-      lightbox.setAttribute('aria-hidden', 'false');
-      document.body.style.overflow = 'hidden';
-    }
-
-    function closeLightbox() {
-      if (!lightbox) return;
-      lightbox.classList.remove('is-open');
-      lightbox.setAttribute('aria-hidden', 'true');
-      document.body.style.overflow = '';
-    }
-
-    document.querySelectorAll('[data-lightbox-src]').forEach(function (el) {
-      el.addEventListener('click', function (e) {
-        e.preventDefault();
-        openLightbox(
-          el.getAttribute('data-lightbox-src'),
-          el.getAttribute('data-lightbox-title'),
-          el.getAttribute('data-lightbox-desc')
-        );
+    document.querySelectorAll('[data-open-calendar]').forEach(function (trigger) {
+      trigger.addEventListener('click', function () {
+        var selectedPackage = trigger.getAttribute('data-package') || '';
+        openCalendarModal(selectedPackage);
       });
     });
 
-    if (lightboxClose) {
-      lightboxClose.addEventListener('click', closeLightbox);
-    }
-    if (lightbox) {
-      lightbox.addEventListener('click', function (e) {
-        if (e.target === lightbox) closeLightbox();
+    if (closeCalendarBtn && calendarModal) {
+      closeCalendarBtn.addEventListener('click', function () {
+        calendarModal.close();
       });
     }
-    document.addEventListener('keydown', function (e) {
-      if (e.key === 'Escape') closeLightbox();
-    });
+
+    if (calendarModal) {
+      calendarModal.addEventListener('click', function (e) {
+        if (e.target === calendarModal) {
+          calendarModal.close();
+        }
+      });
+    }
 
     // FormSubmit AJAX handler
     var contactForm = document.getElementById('contact-form');
@@ -151,7 +134,7 @@
             if (response.ok) {
               contactForm.reset();
               if (formStatus) {
-                formStatus.textContent = 'Thank you! Your message has been sent directly to Noel Ayala (noeljedayala@gmail.com).';
+                formStatus.textContent = 'Thank you! Your inquiry has been sent to Noel Ayala (noeljedayala@gmail.com).';
                 formStatus.className = 'form-status is-success';
               }
             } else {
@@ -160,14 +143,14 @@
           })
           .catch(function () {
             if (formStatus) {
-              formStatus.textContent = 'Could not send via form right now. Please email noeljedayala@gmail.com directly or book a call above.';
+              formStatus.textContent = 'Could not send via form right now. Please email noeljedayala@gmail.com directly or click Book Call.';
               formStatus.className = 'form-status is-error';
             }
           })
           .finally(function () {
             if (submitBtn) {
               submitBtn.disabled = false;
-              submitBtn.textContent = 'Send Direct Inquiry';
+              submitBtn.textContent = 'Send Website Inquiry';
             }
           });
       });
