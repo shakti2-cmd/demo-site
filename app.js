@@ -252,8 +252,8 @@
       contactForm.addEventListener('submit', function (e) {
         e.preventDefault();
 
-        var honeyField = contactForm.querySelector('input[name="_honey"]');
-        if (honeyField && honeyField.value.trim() !== '') {
+        var honeyField = contactForm.querySelector('input[name="botcheck"]');
+        if (honeyField && honeyField.checked) {
           return;
         }
 
@@ -289,17 +289,19 @@
         }
         setFormStatus('', '');
 
+        var accessKeyInput = contactForm.querySelector('input[name="access_key"]');
         var orgVal = document.getElementById('organization') ? document.getElementById('organization').value.trim() : '';
         var pkgVal = document.getElementById('engagement') ? document.getElementById('engagement').value : '';
         var payload = {
+          access_key: accessKeyInput ? accessKeyInput.value : 'f209d553-d938-409f-97e4-0d90b692a578',
+          subject: 'Small-Business Website Inquiry (demo-site.noeljedayala.workers.dev)',
+          from_name: nameVal,
           name: nameVal,
           email: emailVal,
-          organization: orgVal,
-          engagement: pkgVal,
+          business_name: orgVal || 'Not provided',
+          package_interest: pkgVal,
           message: messageVal,
-          _subject: 'Small-Business Website Inquiry (demo-site.noeljedayala.workers.dev)',
-          _template: 'table',
-          _captcha: 'false'
+          botcheck: ''
         };
 
         function buildInquiryPlainText() {
@@ -353,7 +355,7 @@
         }
 
         var controller = typeof AbortController !== 'undefined' ? new AbortController() : null;
-        var timeoutId = controller ? setTimeout(function () { controller.abort(); }, 6000) : null;
+        var timeoutId = controller ? setTimeout(function () { controller.abort(); }, 10000) : null;
 
         fetch(contactForm.action, {
           method: 'POST',
@@ -370,24 +372,16 @@
             });
           })
           .then(function (res) {
-            var msg = (res.data && res.data.message) ? String(res.data.message) : '';
             var isSuccess = res.ok && (res.data.success === true || res.data.success === 'true');
             if (isSuccess) {
               contactForm.reset();
               setFormStatus('Thank you! Your inquiry has been sent to Noel Ayala (noeljedayala@gmail.com).', 'is-success');
-            } else if (/activation|confirm/i.test(msg)) {
-              showEmailFallback('FormSubmit needs one-time email activation at noeljedayala@gmail.com. Send your pre-filled inquiry directly below:');
             } else {
-              showEmailFallback('Direct form relay is temporarily unavailable. Send your pre-filled inquiry in one click below:');
+              showEmailFallback('Could not send via form right now. Send your pre-filled inquiry in one click below:');
             }
           })
-          .catch(function (err) {
-            var timedOut = err && err.name === 'AbortError';
-            showEmailFallback(
-              timedOut
-                ? 'FormSubmit relay timed out. Send your pre-filled inquiry in one click below (or Book a Call):'
-                : 'Could not reach the form relay right now. Send your pre-filled inquiry in one click below:'
-            );
+          .catch(function () {
+            showEmailFallback('Connection issue while sending. Send your pre-filled inquiry in one click below:');
           })
           .finally(function () {
             if (timeoutId) clearTimeout(timeoutId);
