@@ -189,25 +189,25 @@
       });
     }
 
-    // Sticky Mobile Compare / Book Mini-Bar while viewing #packages / #comparison
+    // Sticky Mobile Bottom Action Bar (<= 767px) after scrolling past Hero
     var mobilePkgBar = document.getElementById('mobilePackagesBar');
-    var packagesSection = document.getElementById('packages');
+    var heroSection = document.querySelector('.hero');
     var contactSection = document.getElementById('contact');
-    if (mobilePkgBar && packagesSection && 'IntersectionObserver' in window) {
-      var inPackages = false;
+    if (mobilePkgBar && heroSection && 'IntersectionObserver' in window) {
+      var inHero = true;
       var inContact = false;
       var syncMobileBar = function () {
-        mobilePkgBar.hidden = !(inPackages && !inContact);
+        mobilePkgBar.hidden = (inHero || inContact);
       };
-      var pkgObserver = new IntersectionObserver(function (entries) {
+      var barObserver = new IntersectionObserver(function (entries) {
         entries.forEach(function (entry) {
-          if (entry.target === packagesSection) inPackages = entry.isIntersecting;
+          if (entry.target === heroSection) inHero = entry.isIntersecting;
           if (entry.target === contactSection) inContact = entry.isIntersecting;
         });
         syncMobileBar();
       }, { threshold: 0.08 });
-      pkgObserver.observe(packagesSection);
-      if (contactSection) pkgObserver.observe(contactSection);
+      barObserver.observe(heroSection);
+      if (contactSection) barObserver.observe(contactSection);
     }
 
     // Fade mobile horizontal swipe hint once #comparison table is scrolled
@@ -317,7 +317,7 @@
         var pkgVal = document.getElementById('engagement') ? document.getElementById('engagement').value : '';
         var payload = {
           access_key: accessKeyInput ? accessKeyInput.value : 'f209d553-d938-409f-97e4-0d90b692a578',
-          subject: 'Small-Business Website Inquiry (demo-site.noeljedayala.workers.dev)',
+          subject: 'Small & Medium Business Website Inquiry (demo-site.noeljedayala.workers.dev)',
           from_name: nameVal,
           name: nameVal,
           email: emailVal,
