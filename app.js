@@ -160,7 +160,7 @@
             }
           });
           if (spotlightCard && window.innerWidth <= 980) {
-            spotlightCard.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+            spotlightCard.scrollIntoView({ behavior: 'smooth', block: 'center' });
           }
         });
       });

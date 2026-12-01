@@ -18,6 +18,9 @@
   --accent-fg: #FFFFFF;
   --badge-bg: #EDE9FE;
   --badge-fg: #5B21B6;
+  --pill-active-bg: #6D28D9;
+  --pill-active-text: #FFFFFF;
+  --pill-active-border: #5B21B6;
   --border: #A1A1AA;
   --border-subtle: #D4D4D8;
   --card-shadow: 0 4px 20px rgba(0, 0, 0, 0.06);
@@ -37,6 +40,9 @@
   --accent-fg: #FFFFFF;
   --badge-bg: rgba(139, 92, 246, 0.18);
   --badge-fg: #DDD6FE;
+  --pill-active-bg: linear-gradient(90deg, #7C3AED 0%, #9333EA 100%);
+  --pill-active-text: #FFFFFF;
+  --pill-active-border: #C4B5FD;
   --border: #334155;
   --border-subtle: #1E293B;
   --card-shadow: 0 12px 32px rgba(0, 0, 0, 0.45);
@@ -51,6 +57,10 @@
 html {
   scroll-behavior: smooth;
   font-size: 16px;
+  width: 100%;
+  max-width: 100%;
+  overflow-x: hidden;
+  overflow-x: clip;
 }
 
 body {
@@ -60,7 +70,37 @@ body {
   line-height: 1.5;
   -webkit-font-smoothing: antialiased;
   transition: background-color 0.2s ease, color 0.2s ease;
+  width: 100%;
+  max-width: 100%;
   overflow-x: hidden;
+  overflow-x: clip;
+}
+
+main,
+.site-header,
+.site-footer,
+.hero,
+.section,
+.rate-card-section {
+  width: 100%;
+  max-width: 100%;
+  overflow-x: clip;
+}
+
+.site-header {
+  overflow: visible;
+}
+
+.container > *,
+.rate-grid > *,
+.rate-include-bar > *,
+.rate-include-grid > *,
+.work-grid > *,
+.card-grid-3 > *,
+.why-grid > *,
+.contact-grid > *,
+.kpi-strip > * {
+  min-width: 0;
 }
 
 img {
@@ -175,6 +215,12 @@ a {
   display: flex;
   align-items: center;
   gap: 10px;
+}
+
+.header-actions .btn-primary {
+  background: var(--pill-active-bg);
+  color: var(--pill-active-text);
+  border-color: var(--pill-active-border);
 }
 
 .mobile-menu-btn {
@@ -848,10 +894,10 @@ a {
 }
 
 .fit-pill.is-active {
-  background: linear-gradient(90deg, #7C3AED 0%, #9333EA 100%);
-  color: #FFFFFF;
-  border-color: #C4B5FD;
-  box-shadow: 0 6px 18px rgba(124, 58, 237, 0.38);
+  background: var(--pill-active-bg);
+  color: var(--pill-active-text);
+  border-color: var(--pill-active-border);
+  box-shadow: 0 6px 18px rgba(124, 58, 237, 0.34);
 }
 
 /* 3-Column Rate Card Grid */
@@ -1153,19 +1199,21 @@ a {
 /* Bottom Full-Width All Packages Include Bar */
 .rate-include-bar {
   display: grid;
-  grid-template-columns: 1.6fr 0.78fr;
+  grid-template-columns: minmax(0, 1.65fr) minmax(0, 0.82fr);
   gap: 24px;
   align-items: center;
-  padding: 24px 26px;
-  border-radius: 18px;
-  background: rgba(14, 21, 40, 0.88);
-  border: 1px solid rgba(148, 163, 184, 0.28);
+  padding: 24px 28px;
+  border-radius: 20px;
+  background: rgba(13, 18, 36, 0.88);
+  backdrop-filter: blur(12px);
+  border: 1px solid rgba(167, 139, 250, 0.32);
+  box-shadow: 0 14px 36px rgba(0, 0, 0, 0.38);
   margin-bottom: 52px;
 }
 
 .rate-include-title {
-  font-size: 1.05rem;
-  font-weight: 700;
+  font-size: 1.08rem;
+  font-weight: 800;
   color: #F8FAFC;
   margin-bottom: 16px;
 }
@@ -1179,14 +1227,13 @@ a {
 
 .rate-include-grid li {
   display: flex;
-  flex-direction: column;
-  align-items: flex-start;
+  align-items: center;
   gap: 10px;
   padding: 4px 14px;
   font-size: 0.84rem;
   font-weight: 600;
   color: #E2E8F0;
-  line-height: 1.35;
+  line-height: 1.32;
   border-right: 1px solid rgba(148, 163, 184, 0.22);
 }
 
@@ -1200,35 +1247,30 @@ a {
 }
 
 .rate-include-icon {
-  width: 36px;
-  height: 36px;
-  border-radius: 10px;
-  background: rgba(139, 92, 246, 0.18);
-  border: 1px solid rgba(167, 139, 250, 0.34);
-  color: #DDD6FE;
+  color: #A78BFA;
   display: inline-flex;
   align-items: center;
   justify-content: center;
   flex-shrink: 0;
 }
 
+.rate-include-label {
+  min-width: 0;
+}
+
 .rate-include-callout {
   display: flex;
-  align-items: flex-start;
-  gap: 14px;
-  padding: 18px 20px;
-  border-radius: 14px;
-  background: linear-gradient(135deg, rgba(124, 58, 237, 0.28), rgba(79, 70, 229, 0.16));
-  border: 1.5px solid rgba(167, 139, 250, 0.5);
+  align-items: center;
+  gap: 16px;
+  padding: 20px 22px;
+  border-radius: 15px;
+  background: linear-gradient(135deg, rgba(124, 58, 237, 0.44) 0%, rgba(147, 51, 234, 0.3) 55%, rgba(79, 70, 229, 0.36) 100%);
+  border: 1.5px solid rgba(196, 181, 253, 0.52);
+  box-shadow: 0 10px 28px rgba(124, 58, 237, 0.24);
 }
 
 .rate-callout-icon {
-  width: 42px;
-  height: 42px;
-  border-radius: 10px;
-  background: rgba(139, 92, 246, 0.28);
-  border: 1px solid rgba(196, 181, 253, 0.45);
-  color: #F5F3FF;
+  color: #FFFFFF;
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -1236,15 +1278,16 @@ a {
 }
 
 .rate-include-callout h4 {
-  font-size: 1rem;
-  font-weight: 700;
+  font-size: 1.04rem;
+  font-weight: 800;
   color: #FFFFFF;
-  margin-bottom: 4px;
+  margin-bottom: 5px;
+  line-height: 1.25;
 }
 
 .rate-include-callout p {
-  font-size: 0.88rem;
-  color: #E2E8F0;
+  font-size: 0.875rem;
+  color: #EDE9FE;
   line-height: 1.48;
 }
 
@@ -1443,11 +1486,14 @@ a {
 
 [data-theme="light"] .fit-pill:hover {
   color: #0F172A;
-  border-color: #7C3AED;
+  border-color: #6D28D9;
 }
 
 [data-theme="light"] .fit-pill.is-active {
-  color: #FFFFFF;
+  background: var(--pill-active-bg);
+  color: var(--pill-active-text);
+  border-color: var(--pill-active-border);
+  box-shadow: 0 6px 16px rgba(109, 40, 217, 0.25);
 }
 
 [data-theme="light"] .rate-card {
@@ -1523,8 +1569,8 @@ a {
 
 [data-theme="light"] .rate-include-bar {
   background: #FFFFFF;
-  border-color: #CBD5E1;
-  box-shadow: 0 8px 24px rgba(15, 23, 42, 0.06);
+  border-color: rgba(124, 58, 237, 0.24);
+  box-shadow: 0 10px 28px rgba(15, 23, 42, 0.06);
 }
 
 [data-theme="light"] .rate-include-grid li {
@@ -1533,24 +1579,21 @@ a {
 }
 
 [data-theme="light"] .rate-include-icon {
-  background: #EDE9FE;
-  border-color: #DDD6FE;
   color: #6D28D9;
 }
 
 [data-theme="light"] .rate-include-callout {
-  background: linear-gradient(135deg, #F5F3FF 0%, #EDE9FE 100%);
-  border-color: #C4B5FD;
+  background: linear-gradient(135deg, #6D28D9 0%, #7C3AED 100%);
+  border-color: #5B21B6;
+  box-shadow: 0 10px 26px rgba(109, 40, 217, 0.24);
 }
 
 [data-theme="light"] .rate-callout-icon {
-  background: #7C3AED;
-  border-color: #6D28D9;
   color: #FFFFFF;
 }
 
-[data-theme="light"] .rate-include-callout h4 { color: #3B0764; }
-[data-theme="light"] .rate-include-callout p { color: #4C1D95; }
+[data-theme="light"] .rate-include-callout h4 { color: #FFFFFF; }
+[data-theme="light"] .rate-include-callout p { color: #EDE9FE; }
 
 [data-theme="light"] .comparison-table-wrap {
   background: #FFFFFF;
@@ -1662,6 +1705,46 @@ a {
 }
 
 @media (max-width: 479px) {
+  .hero-cta-btn {
+    white-space: normal;
+    text-align: center;
+    width: 100%;
+  }
+
+  .header-inner {
+    gap: 8px;
+  }
+
+  .brand-mark {
+    width: 32px;
+    height: 32px;
+    font-size: 0.78rem;
+  }
+
+  .brand {
+    font-size: 0.9rem;
+    gap: 6px;
+  }
+
+  .brand-name-row {
+    gap: 5px;
+  }
+
+  .brand-version {
+    font-size: 0.58rem;
+    padding: 1px 5px;
+  }
+
+  .header-actions {
+    gap: 4px;
+  }
+
+  .header-actions .btn-sm,
+  .mobile-menu-btn {
+    padding: 6px 8px;
+    font-size: 0.74rem;
+  }
+
   .rate-pricing-split {
     grid-template-columns: 1fr;
   }
@@ -1886,10 +1969,13 @@ a {
 
 .hp-field {
   position: absolute;
-  left: -9999px;
+  left: 0;
   width: 1px;
   height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
   opacity: 0;
+  pointer-events: none;
 }
 
 .form-row {
