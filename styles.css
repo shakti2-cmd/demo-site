@@ -3821,3 +3821,68 @@ a {
     font-size: 0.84rem;
   }
 }
+
+/* Mobile (<= 767px): Centered 2x Footer Logo & Full-Width Content/Modal Buttons */
+@media (max-width: 767px) {
+  .footer-inner {
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+    gap: 16px;
+  }
+
+  .footer-brand {
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    width: 100%;
+    gap: 10px;
+  }
+
+  .footer-logo-wrap {
+    justify-content: center;
+    width: 100%;
+  }
+
+  .footer-logo-wrap .brand-logo {
+    height: 48px;
+    width: auto;
+    max-width: 100%;
+    object-fit: contain;
+  }
+
+  .footer-links {
+    justify-content: center;
+  }
+
+  main .hero-actions,
+  main .fit-pills,
+  main .contact-direct-row,
+  #calendarBookingModal .calendar-modal-foot {
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 10px;
+    width: 100%;
+  }
+
+  main .btn,
+  main .hero-cta-btn,
+  main .work-cta-btn,
+  main .fit-pill,
+  main .custom-scope-btn,
+  main .faq-aside-btn,
+  main .contact-submit-btn,
+  main .contact-direct-pill,
+  main .comparison-th-btn,
+  #calendarBookingModal .calendar-newtab-link,
+  #calendarBookingModal .calendar-email-switch {
+    width: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    box-sizing: border-box;
+  }
+}
