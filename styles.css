@@ -2911,6 +2911,47 @@ a {
 .form-status.is-success { color: #10B981; }
 .form-status.is-error { color: #F87171; }
 
+.form-fallback-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 10px;
+}
+
+.form-fallback-btn {
+  min-height: 44px;
+  padding: 8px 14px;
+  border-radius: 8px;
+  font-family: var(--font-sans);
+  font-size: 0.85rem;
+  font-weight: 700;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(15, 23, 42, 0.85);
+  color: #F8FAFC;
+  border: 1px solid rgba(148, 163, 184, 0.45);
+}
+
+.form-fallback-btn--primary {
+  background: linear-gradient(90deg, #7C3AED 0%, #9333EA 100%);
+  border-color: #C4B5FD;
+  color: #FFFFFF;
+}
+
+[data-theme="light"] .form-fallback-btn {
+  background: #FFFFFF;
+  color: #0F172A;
+  border-color: #CBD5E1;
+}
+
+[data-theme="light"] .form-fallback-btn--primary {
+  background: #6D28D9;
+  color: #FFFFFF;
+  border-color: #5B21B6;
+}
+
 .direct-channels {
   display: flex;
   flex-wrap: wrap;
