@@ -8,6 +8,13 @@
 
   function applyTheme(theme) {
     root.setAttribute('data-theme', theme);
+    var preloadLink = document.getElementById('hero-bg-preload');
+    if (preloadLink) {
+      preloadLink.setAttribute(
+        'href',
+        theme === 'light' ? './assets/1st_section_BG_light.webp' : './assets/1st_section_BG.webp'
+      );
+    }
     var toggleBtn = document.getElementById('theme-toggle');
     if (toggleBtn) {
       var label = toggleBtn.querySelector('.theme-label');
@@ -25,7 +32,10 @@
   applyTheme(savedTheme || defaultTheme);
 
   document.addEventListener('DOMContentLoaded', function () {
-    applyTheme(root.getAttribute('data-theme') || defaultTheme);
+    var activeTheme = root.getAttribute('data-theme') || defaultTheme;
+    applyTheme(activeTheme);
+    var altHeroBg = new Image();
+    altHeroBg.src = activeTheme === 'light' ? './assets/1st_section_BG.webp' : './assets/1st_section_BG_light.webp';
 
     var toggleBtn = document.getElementById('theme-toggle');
     if (toggleBtn) {
