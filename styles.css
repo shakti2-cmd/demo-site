@@ -146,6 +146,41 @@ a {
   letter-spacing: -0.02em;
 }
 
+.brand-logo-wrap {
+  display: inline-flex;
+  align-items: center;
+  flex-shrink: 0;
+}
+
+.brand-logo {
+  display: block;
+  height: 30px;
+  width: auto;
+  object-fit: contain;
+}
+
+.brand-logo-light {
+  display: none;
+}
+
+[data-theme="light"] .brand-logo-dark {
+  display: none;
+}
+
+[data-theme="light"] .brand-logo-light {
+  display: block;
+}
+
+.footer-logo-wrap .brand-logo {
+  height: 24px;
+}
+
+@media (max-width: 480px) {
+  .brand-logo {
+    height: 26px;
+  }
+}
+
 .brand-mark {
   width: 40px;
   height: 40px;
@@ -3500,6 +3535,13 @@ a {
   justify-content: space-between;
   align-items: center;
   gap: 18px;
+}
+
+.footer-brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
 }
 
 .footer-brand,
