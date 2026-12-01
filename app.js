@@ -156,6 +156,31 @@
       });
     }
 
+    var calendarModalBody = document.getElementById('calendarModalBody');
+    var calendarBookingIframe = document.getElementById('calendarBookingIframe');
+    if (calendarBookingIframe && calendarModalBody) {
+      calendarBookingIframe.addEventListener('load', function () {
+        calendarModalBody.classList.add('is-loaded');
+      });
+    }
+
+    var calendarSwitchToEmailBtn = document.getElementById('calendarSwitchToEmailBtn');
+    if (calendarSwitchToEmailBtn && calendarModal) {
+      calendarSwitchToEmailBtn.addEventListener('click', function () {
+        calendarModal.close();
+        var contactSection = document.getElementById('contact');
+        if (contactSection) {
+          contactSection.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        }
+        var firstField = document.querySelector('#contact-form input, #contact-form select, #contact-form textarea');
+        if (firstField) {
+          setTimeout(function () {
+            firstField.focus({ preventScroll: true });
+          }, 350);
+        }
+      });
+    }
+
     // Interactive Recommended Fit filter pills above Rate Card
     var fitPills = document.querySelectorAll('[data-fit-filter]');
     var rateCards = document.querySelectorAll('.rate-card[data-tier]');
