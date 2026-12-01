@@ -14,7 +14,7 @@
   <meta name="twitter:card" content="summary" />
   <link rel="icon" type="image/svg+xml" href="favicon.svg" />
   <link id="hero-bg-preload" rel="preload" as="image" href="./assets/1st_section_BG.webp" type="image/webp" />
-  <link rel="stylesheet" href="styles.css?v=0.76.0" />
+  <link rel="stylesheet" href="styles.css?v=0.77.0" />
 </head>
 <body>
 
@@ -24,7 +24,7 @@
       <a href="#top" class="brand">
         <span class="brand-mark">NA</span>
         <span>
-          <span class="brand-name-row">Noel Ayala <span class="brand-version" aria-label="Version 0.76.0">v0.76.0</span></span>
+          <span class="brand-name-row">Noel Ayala <span class="brand-version" aria-label="Version 0.77.0">v0.77.0</span></span>
           <span class="brand-sub">Small-Business Websites &amp; Care</span>
         </span>
       </a>
@@ -781,88 +781,212 @@
       </div>
     </section>
 
-    <!-- 3-STEP PROCESS & 10-QUESTION FAQ -->
-    <section id="process" class="section">
+    <!-- 3-STEP PROCESS & FAQ -->
+    <section id="process" class="process-faq-section" aria-labelledby="processHeading">
       <div class="container">
-        <div class="section-header">
-          <span class="eyebrow">HOW IT WORKS</span>
-          <h2 class="section-title">From First Call to Live Website in 3 Simple Steps</h2>
-          <p class="section-desc">A calm, straightforward workflow designed to respect your time while getting every detail right.</p>
+        <div class="process-header">
+          <span class="process-eyebrow">
+            <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <polygon points="12 2 2 7 12 12 22 7 12 2"></polygon>
+              <polyline points="2 12 12 17 22 12"></polyline>
+              <polyline points="2 17 12 22 22 17"></polyline>
+            </svg>
+            <span>THE PROCESS</span>
+          </span>
+          <h2 id="processHeading" class="process-title">
+            From First Call to Live Website<br />
+            in <span class="process-title-accent">3 Simple Steps</span>
+          </h2>
+          <p class="process-subtitle">A clear, no-nonsense process to get your business online quickly.</p>
         </div>
 
-        <div class="card-grid-3 process-grid">
-          <article class="feature-card">
-            <div class="card-body">
-              <span class="mono-tag">STEP 01</span>
-              <h3 class="card-title">1. Discovery Call</h3>
-              <p class="card-text">We have a brief, zero-pressure conversation about your business, your services, and which pricing option matches your goals.</p>
+        <div class="process-flow">
+          <article class="process-step-card">
+            <span class="process-step-badge" aria-hidden="true">1</span>
+            <span class="process-icon-ring" aria-hidden="true">
+              <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"></path>
+              </svg>
+            </span>
+            <span class="process-divider" aria-hidden="true"></span>
+            <div class="process-copy">
+              <h3 class="process-step-title">Discovery Call</h3>
+              <p class="process-step-text">Tell me about your business, goals, and what you need.</p>
             </div>
           </article>
 
-          <article class="feature-card">
-            <div class="card-body">
-              <span class="mono-tag">STEP 02</span>
-              <h3 class="card-title">2. Review Your Custom Preview</h3>
-              <p class="card-text">You receive a live preview link built around your branding and content so you can test every page on desktop and mobile and request tweaks.</p>
+          <span class="process-arrow" aria-hidden="true">
+            <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"></line><polyline points="12 5 19 12 12 19"></polyline></svg>
+          </span>
+
+          <article class="process-step-card">
+            <span class="process-step-badge" aria-hidden="true">2</span>
+            <span class="process-icon-ring" aria-hidden="true">
+              <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+                <rect x="2" y="3" width="20" height="14" rx="2"></rect>
+                <line x1="8" y1="21" x2="16" y2="21"></line>
+                <line x1="12" y1="17" x2="12" y2="21"></line>
+              </svg>
+            </span>
+            <span class="process-divider" aria-hidden="true"></span>
+            <div class="process-copy">
+              <h3 class="process-step-title">Review Your Preview</h3>
+              <p class="process-step-text">See a live preview of your website and request any revisions.</p>
             </div>
           </article>
 
-          <article class="feature-card">
-            <div class="card-body">
-              <span class="mono-tag">STEP 03</span>
-              <h3 class="card-title">3. Launch &amp; Ongoing Care</h3>
-              <p class="card-text">Once you approve the preview, we connect your domain, verify your contact forms, and go live&mdash;with ongoing care or full handoff depending on your plan.</p>
+          <span class="process-arrow" aria-hidden="true">
+            <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"></line><polyline points="12 5 19 12 12 19"></polyline></svg>
+          </span>
+
+          <article class="process-step-card">
+            <span class="process-step-badge" aria-hidden="true">3</span>
+            <span class="process-icon-ring" aria-hidden="true">
+              <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M4.5 16.5c-1.5 1.26-2 5-2 5s3.74-.5 5-2c.71-.84.7-2.13-.09-2.91a2.18 2.18 0 0 0-2.91-.09z"></path>
+                <path d="M12 15l-3-3a22 22 0 0 1 2-3.95A12.88 12.88 0 0 1 22 2c0 2.72-.78 7.5-6 11a22.35 22.35 0 0 1-4 2z"></path>
+                <path d="M9 12H4s.55-3.03 2-4c1.62-1.08 5 0 5 0"></path>
+                <path d="M12 15v5s3.03-.55 4-2c1.08-1.62 0-5 0-5"></path>
+              </svg>
+            </span>
+            <span class="process-divider" aria-hidden="true"></span>
+            <div class="process-copy">
+              <h3 class="process-step-title">Launch &amp; Ongoing Care</h3>
+              <p class="process-step-text">Approve the final version, go live, and choose optional ongoing support.</p>
             </div>
           </article>
         </div>
+
+        <hr class="process-faq-divider" />
 
         <div id="faq" class="faq-section">
-          <div class="section-header">
-            <span class="eyebrow">FREQUENTLY ASKED QUESTIONS</span>
-            <h2 class="section-title">Clear Answers Before You Commit</h2>
+          <div class="faq-header">
+            <span class="process-eyebrow">
+              <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <circle cx="12" cy="12" r="10"></circle>
+                <path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"></path>
+                <line x1="12" y1="17" x2="12.01" y2="17"></line>
+              </svg>
+              <span>FREQUENTLY ASKED QUESTIONS</span>
+            </span>
+            <h2 class="process-title">Clear Answers Before You Commit</h2>
           </div>
 
-          <div class="faq-list">
-            <details class="faq-item" open>
-              <summary>1. Which package is best for my business?</summary>
-              <p><strong>Option A (Classic Hybrid)</strong> works best if you want a $497 build (split 50/50) plus hands-off hosting, security, and unlimited text/photo updates for $49/mo. <strong>Option B (Zero-Upfront)</strong> keeps upfront cost minimal ($0&ndash;$99) with everything bundled monthly. <strong>Option C (One-and-Done Ownership)</strong> fits owners who want to pay once ($697&ndash;$797) and manage their own hosting long-term with $0 required monthly fees to us.</p>
-            </details>
-            <details class="faq-item">
-              <summary>2. Do I own my website?</summary>
-              <p>With <strong>Option C (One-and-Done Ownership)</strong>, yes&mdash;you receive full ownership of your website files and hosting account access once final payment is complete. With <strong>Option A</strong>, your site is built for your business while our active care plan covers hosting and updates. With <strong>Option B</strong>, the website runs as a managed subscription while your monthly plan stays active.</p>
-            </details>
-            <details class="faq-item">
-              <summary>3. What does &ldquo;No minimum contract &mdash; cancel anytime&rdquo; on Option B mean?</summary>
-              <p>There is no 6-month or 12-month lock-in on Option B. If your business situation changes or you decide you no longer want the monthly subscription, you can cancel anytime without early-termination penalties.</p>
-            </details>
-            <details class="faq-item">
-              <summary>4. How does hosting work on Option C (One-and-Done Ownership)?</summary>
-              <p>On Option C, there is <strong>$0/mo</strong> required to us. You pay your own hosting provider directly (typically around ~$15/mo depending on the provider and plan you select), and we set up your site with full account access. If you ever prefer hands-off updates and maintenance later, you can add our optional $39/mo care plan.</p>
-            </details>
-            <details class="faq-item">
-              <summary>5. What about my domain name and annual domain renewals?</summary>
-              <p>Your domain name (such as <code>yourbusiness.com</code>) should always stay registered in your own registrar account so you retain full control. You pay your registrar&rsquo;s standard annual renewal directly, and we handle connecting it cleanly to your new website.</p>
-            </details>
-            <details class="faq-item">
-              <summary>6. How long does it take to build and launch a website?</summary>
-              <p>Turnaround depends on project scope, how many pages or custom sections you need, and how quickly your business details, photos, and preview feedback are shared. We give you a clear, realistic schedule on our discovery call.</p>
-            </details>
-            <details class="faq-item">
-              <summary>7. What do I need to provide to get started?</summary>
-              <p>Just the essentials: your business name, services, service area, contact details, logo (if you have one), and any photos or existing website links you want referenced. If you need help tightening up wording, we help shape it cleanly.</p>
-            </details>
-            <details class="faq-item">
-              <summary>8. How do content updates work after launch?</summary>
-              <p>On Option A ($49/mo care plan) and Option B ($79&ndash;$99/mo plan), send over updated hours, prices, seasonal offers, or new photos anytime and we update them for you. On Option C, you can edit your files yourself or add our optional $39/mo care plan whenever you want us to handle updates.</p>
-            </details>
-            <details class="faq-item">
-              <summary>9. Can I add new sections or pages later as my business grows?</summary>
-              <p>Yes. Whether you need a new service page, gallery, or seasonal promotion down the road, we can expand your site cleanly without starting over from scratch.</p>
-            </details>
-            <details class="faq-item">
-              <summary>10. Are there any hidden fees?</summary>
-              <p>No. Build pricing, 50% deposit milestones (where applicable), monthly care fees, client-managed hosting estimates (~$15/mo on Option C), and optional add-ons are laid out clearly before you commit.</p>
-            </details>
+          <div class="faq-split">
+            <div class="faq-accordion" data-faq-accordion>
+              <div class="faq-accordion-item is-open">
+                <button type="button" class="faq-trigger" aria-expanded="true" aria-controls="faq-panel-1">
+                  <span>What package is best for my business?</span>
+                  <span class="faq-plus" aria-hidden="true">+</span>
+                </button>
+                <div id="faq-panel-1" class="faq-panel">
+                  <div class="faq-panel-inner">
+                    <p><strong>Option A (Classic Hybrid)</strong> works best if you want a $497 build (split 50/50) plus hands-off hosting, security, and unlimited text/photo updates for $49/mo. <strong>Option B (Zero-Upfront)</strong> keeps upfront cost minimal ($0&ndash;$99) with everything bundled monthly. <strong>Option C (One-and-Done Ownership)</strong> fits owners who want to pay once ($697&ndash;$797) and manage their own hosting long-term with $0 required monthly fees to us.</p>
+                  </div>
+                </div>
+              </div>
+
+              <div class="faq-accordion-item">
+                <button type="button" class="faq-trigger" aria-expanded="false" aria-controls="faq-panel-2">
+                  <span>How long does it take to get my website online?</span>
+                  <span class="faq-plus" aria-hidden="true">+</span>
+                </button>
+                <div id="faq-panel-2" class="faq-panel">
+                  <div class="faq-panel-inner">
+                    <p>Turnaround depends on project scope, how many sections or pages you need, and how quickly your business details, photos, and preview feedback are shared. We give you a clear, realistic schedule on our discovery call.</p>
+                  </div>
+                </div>
+              </div>
+
+              <div class="faq-accordion-item">
+                <button type="button" class="faq-trigger" aria-expanded="false" aria-controls="faq-panel-3">
+                  <span>What do the ongoing care plans include?</span>
+                  <span class="faq-plus" aria-hidden="true">+</span>
+                </button>
+                <div id="faq-panel-3" class="faq-panel">
+                  <div class="faq-panel-inner">
+                    <p>Ongoing care covers fast hosting, SSL (HTTPS) security, routine maintenance, and easy text/photo updates whenever your hours, prices, or seasonal offers change&mdash;included in Option A ($49/mo) and Option B ($79&ndash;$99/mo), or available optionally on Option C for $39/mo.</p>
+                  </div>
+                </div>
+              </div>
+
+              <div class="faq-accordion-item">
+                <button type="button" class="faq-trigger" aria-expanded="false" aria-controls="faq-panel-4">
+                  <span>Can I update the website myself?</span>
+                  <span class="faq-plus" aria-hidden="true">+</span>
+                </button>
+                <div id="faq-panel-4" class="faq-panel">
+                  <div class="faq-panel-inner">
+                    <p>On <strong>Option C (One-and-Done Ownership)</strong>, yes&mdash;you receive full ownership of your website files and account access so you can edit them yourself or hire anyone you like. On Option A and Option B, simply send us your edits and we handle them for you quickly.</p>
+                  </div>
+                </div>
+              </div>
+
+              <div class="faq-accordion-item">
+                <button type="button" class="faq-trigger" aria-expanded="false" aria-controls="faq-panel-5">
+                  <span>Do I own my website?</span>
+                  <span class="faq-plus" aria-hidden="true">+</span>
+                </button>
+                <div id="faq-panel-5" class="faq-panel">
+                  <div class="faq-panel-inner">
+                    <p>With <strong>Option C (One-and-Done Ownership)</strong>, yes&mdash;you receive full ownership of your website files and hosting account access once final payment is complete. With <strong>Option A</strong>, your site is built for your business while our active care plan covers hosting and updates. With <strong>Option B</strong>, the website runs as a managed subscription while your monthly plan stays active.</p>
+                  </div>
+                </div>
+              </div>
+
+              <div class="faq-accordion-item">
+                <button type="button" class="faq-trigger" aria-expanded="false" aria-controls="faq-panel-6">
+                  <span>What does &ldquo;No minimum contract &mdash; cancel anytime&rdquo; on Option B mean?</span>
+                  <span class="faq-plus" aria-hidden="true">+</span>
+                </button>
+                <div id="faq-panel-6" class="faq-panel">
+                  <div class="faq-panel-inner">
+                    <p>There is no 6-month or 12-month lock-in on Option B. If your business situation changes or you decide you no longer want the monthly subscription, you can cancel anytime without early-termination penalties.</p>
+                  </div>
+                </div>
+              </div>
+
+              <div class="faq-accordion-item">
+                <button type="button" class="faq-trigger" aria-expanded="false" aria-controls="faq-panel-7">
+                  <span>How does hosting work on Option C (One-and-Done Ownership)?</span>
+                  <span class="faq-plus" aria-hidden="true">+</span>
+                </button>
+                <div id="faq-panel-7" class="faq-panel">
+                  <div class="faq-panel-inner">
+                    <p>On Option C, there is <strong>$0/mo</strong> required to us. You pay your own hosting provider directly (typically around ~$15/mo depending on the provider and plan you select), and we set up your site with full account access. You can also add our optional $39/mo care plan anytime.</p>
+                  </div>
+                </div>
+              </div>
+
+              <div class="faq-accordion-item">
+                <button type="button" class="faq-trigger" aria-expanded="false" aria-controls="faq-panel-8">
+                  <span>What about my domain name and annual domain renewals?</span>
+                  <span class="faq-plus" aria-hidden="true">+</span>
+                </button>
+                <div id="faq-panel-8" class="faq-panel">
+                  <div class="faq-panel-inner">
+                    <p>Your domain name (such as <code>yourbusiness.com</code>) should always stay registered in your own registrar account so you retain full control. You pay your registrar&rsquo;s standard annual renewal directly, and we handle connecting it cleanly to your new website.</p>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <aside class="faq-aside-card" aria-labelledby="stillQuestionsHeading">
+              <span class="faq-quote-badge" aria-hidden="true">
+                <svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor">
+                  <path d="M10 11H6.5C6.5 8.5 8 7 10 6.5V4.5C6.5 5 4.5 7.5 4.5 11.5V19H10V11ZM19.5 11H16C16 8.5 17.5 7 19.5 6.5V4.5C16 5 14 7.5 14 11.5V19H19.5V11Z"></path>
+                </svg>
+              </span>
+              <h3 id="stillQuestionsHeading" class="faq-aside-title">Still Have Questions?</h3>
+              <p class="faq-aside-text">If you don&rsquo;t see your question here, feel free to reach out. I&rsquo;m happy to help and give you a clear answer.</p>
+              <button type="button" id="askQuestionBtn" class="faq-aside-cta">
+                <span>Ask a Question</span>
+                <span aria-hidden="true">&rarr;</span>
+              </button>
+              <button type="button" class="faq-aside-sublink" data-open-calendar>
+                Or book a 15-minute call directly &rarr;
+              </button>
+            </aside>
           </div>
         </div>
       </div>
@@ -1000,6 +1124,6 @@
     <button type="button" class="mobile-pkg-cta" data-open-calendar>Book Free Call</button>
   </aside>
 
-  <script src="app.js?v=0.76.0"></script>
+  <script src="app.js?v=0.77.0"></script>
 </body>
 </html>

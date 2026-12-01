@@ -187,6 +187,45 @@
       if (contactSection) pkgObserver.observe(contactSection);
     }
 
+    // Single-open FAQ accordion with aria-expanded + smooth height transition
+    var faqAccordion = document.querySelector('[data-faq-accordion]');
+    if (faqAccordion) {
+      var faqItems = faqAccordion.querySelectorAll('.faq-accordion-item');
+      faqItems.forEach(function (item) {
+        var trigger = item.querySelector('.faq-trigger');
+        if (!trigger) return;
+        trigger.addEventListener('click', function () {
+          var isCurrentlyOpen = item.classList.contains('is-open');
+          faqItems.forEach(function (other) {
+            other.classList.remove('is-open');
+            var otherBtn = other.querySelector('.faq-trigger');
+            if (otherBtn) otherBtn.setAttribute('aria-expanded', 'false');
+          });
+          if (!isCurrentlyOpen) {
+            item.classList.add('is-open');
+            trigger.setAttribute('aria-expanded', 'true');
+          }
+        });
+      });
+    }
+
+    // "Ask a Question ->" smooth-scroll + focus inquiry textarea
+    var askQuestionBtn = document.getElementById('askQuestionBtn');
+    if (askQuestionBtn) {
+      askQuestionBtn.addEventListener('click', function () {
+        var contactEl = document.getElementById('contact');
+        var msgInput = document.getElementById('message');
+        if (contactEl) {
+          contactEl.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        }
+        if (msgInput) {
+          setTimeout(function () {
+            msgInput.focus({ preventScroll: true });
+          }, 420);
+        }
+      });
+    }
+
     // Contact form validation + FormSubmit AJAX handler
     var contactForm = document.getElementById('contact-form');
     var formStatus = document.getElementById('form-status');
