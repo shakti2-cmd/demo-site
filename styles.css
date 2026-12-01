@@ -814,11 +814,15 @@ a {
    ========================================================================== */
 .rate-card-section {
   position: relative;
-  background:
-    radial-gradient(ellipse 56% 42% at 6% 32%, rgba(168, 85, 247, 0.24), rgba(192, 38, 211, 0.1) 48%, transparent 74%),
-    radial-gradient(ellipse 52% 46% at 94% 38%, rgba(59, 130, 246, 0.2), rgba(147, 51, 234, 0.12) 48%, transparent 74%),
-    radial-gradient(ellipse 42% 34% at 78% 88%, rgba(16, 185, 129, 0.14), transparent 72%),
-    #060914;
+  content-visibility: auto;
+  contain-intrinsic-size: 1px 1200px;
+  background-color: #060914;
+  background-image:
+    linear-gradient(180deg, rgba(6, 9, 20, 0.84) 0%, rgba(6, 9, 20, 0.78) 50%, rgba(6, 9, 20, 0.9) 100%),
+    url('./assets/packages_bg_dark.webp');
+  background-size: cover;
+  background-position: center;
+  background-repeat: no-repeat;
   color: #F1F5F9;
   padding: 92px 0;
   border-bottom: 1px solid #1E293B;
@@ -1457,11 +1461,10 @@ a {
 
 /* Light-Mode Overrides for #packages & #comparison (>=4.5:1 Contrast) */
 [data-theme="light"] .rate-card-section {
-  background:
-    radial-gradient(ellipse 56% 42% at 8% 30%, rgba(139, 92, 246, 0.12), transparent 70%),
-    radial-gradient(ellipse 52% 46% at 92% 38%, rgba(59, 130, 246, 0.1), transparent 70%),
-    radial-gradient(ellipse 42% 34% at 78% 88%, rgba(16, 185, 129, 0.1), transparent 70%),
-    #F6F7FB;
+  background-color: #F6F7FB;
+  background-image:
+    linear-gradient(180deg, rgba(246, 247, 251, 0.82) 0%, rgba(255, 255, 255, 0.78) 55%, rgba(246, 247, 251, 0.9) 100%),
+    url('./assets/packages_bg_light.webp');
   color: #0F172A;
   border-bottom-color: var(--border-subtle);
 }
@@ -2040,10 +2043,15 @@ a {
 
 /* Personal Service Feature Card (#why-us — Dark + Light Mode) */
 .why-section {
-  background:
-    radial-gradient(ellipse 52% 44% at 15% 50%, rgba(139, 92, 246, 0.14), transparent 72%),
-    radial-gradient(ellipse 46% 42% at 88% 50%, rgba(168, 85, 247, 0.12), transparent 72%),
-    #060914;
+  content-visibility: auto;
+  contain-intrinsic-size: 1px 560px;
+  background-color: #060914;
+  background-image:
+    linear-gradient(180deg, rgba(6, 9, 20, 0.82) 0%, rgba(6, 9, 20, 0.76) 50%, rgba(6, 9, 20, 0.88) 100%),
+    url('./assets/personal_service_bg_dark.webp');
+  background-size: cover;
+  background-position: center;
+  background-repeat: no-repeat;
   border-bottom: 1px solid #1E293B;
 }
 
@@ -2157,9 +2165,10 @@ a {
 
 /* Light-Mode Overrides for #why-us */
 [data-theme="light"] .why-section {
-  background:
-    radial-gradient(ellipse 52% 44% at 15% 50%, rgba(139, 92, 246, 0.08), transparent 72%),
-    #F3F4F8;
+  background-color: #F3F4F8;
+  background-image:
+    linear-gradient(180deg, rgba(243, 244, 248, 0.82) 0%, rgba(255, 255, 255, 0.76) 50%, rgba(243, 244, 248, 0.88) 100%),
+    url('./assets/personal_service_bg_light.webp');
   border-bottom-color: var(--border-subtle);
 }
 
@@ -2227,15 +2236,20 @@ a {
    ========================================================================== */
 .process-faq-section {
   position: relative;
+  content-visibility: auto;
+  contain-intrinsic-size: 1px 1100px;
   width: 100%;
   max-width: 100%;
   overflow-x: clip;
   padding: 92px 0;
   border-bottom: 1px solid #1E293B;
-  background:
-    radial-gradient(ellipse 52% 38% at 92% 10%, rgba(168, 85, 247, 0.22), rgba(124, 58, 237, 0.08) 50%, transparent 74%),
-    radial-gradient(ellipse 46% 36% at 8% 82%, rgba(139, 92, 246, 0.14), transparent 72%),
-    #070B16;
+  background-color: #070B16;
+  background-image:
+    linear-gradient(180deg, rgba(7, 11, 22, 0.84) 0%, rgba(7, 11, 22, 0.78) 55%, rgba(7, 11, 22, 0.9) 100%),
+    url('./assets/faq_bg_dark.webp');
+  background-size: cover;
+  background-position: center;
+  background-repeat: no-repeat;
   color: #F1F5F9;
 }
 
@@ -2529,9 +2543,10 @@ a {
 
 /* Light-Mode Overrides for #process & #faq */
 [data-theme="light"] .process-faq-section {
-  background:
-    radial-gradient(ellipse 52% 38% at 92% 10%, rgba(139, 92, 246, 0.1), transparent 72%),
-    #F8FAFC;
+  background-color: #F8FAFC;
+  background-image:
+    linear-gradient(180deg, rgba(248, 250, 252, 0.82) 0%, rgba(255, 255, 255, 0.78) 55%, rgba(248, 250, 252, 0.9) 100%),
+    url('./assets/faq_bg_light.webp');
   color: #0F172A;
   border-bottom-color: var(--border-subtle);
 }
@@ -3282,6 +3297,21 @@ a {
 .footer-legal-links a:hover {
   color: var(--text);
   text-decoration: underline;
+}
+
+@media (max-width: 767px) {
+  .footer-inner,
+  .footer-legal-row {
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+    gap: 14px;
+  }
+
+  .footer-links,
+  .footer-legal-links {
+    justify-content: center;
+  }
 }
 
 /* Legal Pages (privacy.html & terms.html) */

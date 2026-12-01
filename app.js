@@ -282,33 +282,96 @@
           return;
         }
 
+        var submitLabel = submitBtn ? submitBtn.querySelector('.submit-btn-label') : null;
         if (submitBtn) {
           submitBtn.disabled = true;
-          submitBtn.textContent = 'Sending Inquiry...';
+          if (submitLabel) submitLabel.textContent = 'Sending Inquiry...';
         }
         setFormStatus('', '');
 
-        var formData = new FormData(contactForm);
+        var payload = {
+          name: nameVal,
+          email: emailVal,
+          organization: (document.getElementById('organization') ? document.getElementById('organization').value.trim() : ''),
+          engagement: (document.getElementById('engagement') ? document.getElementById('engagement').value : ''),
+          message: messageVal,
+          _subject: 'Small-Business Website Inquiry (demo-site.noeljedayala.workers.dev)',
+          _template: 'table',
+          _captcha: 'false'
+        };
+
+        function submitViaHiddenIframe() {
+          var fallbackUrl = contactForm.getAttribute('data-fallback-action');
+          if (!fallbackUrl) return false;
+          var frameName = 'formsubmit-hidden-frame';
+          var iframe = document.getElementById(frameName);
+          if (!iframe) {
+            iframe = document.createElement('iframe');
+            iframe.id = frameName;
+            iframe.name = frameName;
+            iframe.style.display = 'none';
+            document.body.appendChild(iframe);
+          }
+          var tempForm = document.createElement('form');
+          tempForm.action = fallbackUrl;
+          tempForm.method = 'POST';
+          tempForm.target = frameName;
+          tempForm.style.display = 'none';
+          Object.keys(payload).forEach(function (key) {
+            var input = document.createElement('input');
+            input.type = 'hidden';
+            input.name = key;
+            input.value = payload[key];
+            tempForm.appendChild(input);
+          });
+          document.body.appendChild(tempForm);
+          tempForm.submit();
+          setTimeout(function () {
+            if (tempForm.parentNode) tempForm.parentNode.removeChild(tempForm);
+          }, 1500);
+          return true;
+        }
+
         fetch(contactForm.action, {
           method: 'POST',
-          body: formData,
-          headers: { 'Accept': 'application/json' }
+          headers: {
+            'Content-Type': 'application/json',
+            'Accept': 'application/json'
+          },
+          body: JSON.stringify(payload)
         })
           .then(function (response) {
-            if (response.ok) {
+            return response.json().catch(function () { return {}; }).then(function (data) {
+              return { ok: response.ok, data: data };
+            });
+          })
+          .then(function (res) {
+            var msg = (res.data && res.data.message) ? String(res.data.message) : '';
+            var isSuccess = res.ok && (res.data.success === true || res.data.success === 'true');
+            if (isSuccess) {
               contactForm.reset();
               setFormStatus('Thank you! Your inquiry has been sent to Noel Ayala (noeljedayala@gmail.com).', 'is-success');
+            } else if (/activation|confirm/i.test(msg)) {
+              setFormStatus('Form endpoint needs one-time email activation at noeljedayala@gmail.com. Check inbox to activate, or click Book a Call Now.', 'is-error');
+            } else if (submitViaHiddenIframe()) {
+              contactForm.reset();
+              setFormStatus('Thank you! Your inquiry has been submitted to Noel Ayala (noeljedayala@gmail.com).', 'is-success');
             } else {
-              throw new Error('Submission failed');
+              throw new Error(msg || 'Submission failed');
             }
           })
           .catch(function () {
-            setFormStatus('Could not send via form right now. Please email noeljedayala@gmail.com directly or click Book Call.', 'is-error');
+            if (submitViaHiddenIframe()) {
+              contactForm.reset();
+              setFormStatus('Thank you! Your inquiry has been submitted to Noel Ayala (noeljedayala@gmail.com).', 'is-success');
+            } else {
+              setFormStatus('Network error while sending. Please email noeljedayala@gmail.com directly or click Book a Call Now.', 'is-error');
+            }
           })
           .finally(function () {
             if (submitBtn) {
               submitBtn.disabled = false;
-              submitBtn.textContent = 'Send Website Inquiry';
+              if (submitLabel) submitLabel.textContent = 'Send Website Inquiry';
             }
           });
       });
