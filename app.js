@@ -66,6 +66,29 @@
       });
     }
 
+    // Active section scroll-spy highlight on top nav links
+    var navLinks = document.querySelectorAll('#nav-menu .nav-link[href^="#"]');
+    if (navLinks.length && 'IntersectionObserver' in window) {
+      var sectionMap = [];
+      navLinks.forEach(function (link) {
+        var id = link.getAttribute('href').slice(1);
+        var target = document.getElementById(id);
+        if (target) sectionMap.push({ link: link, target: target });
+      });
+      if (sectionMap.length) {
+        var spyObserver = new IntersectionObserver(function (entries) {
+          entries.forEach(function (entry) {
+            if (entry.isIntersecting) {
+              sectionMap.forEach(function (item) {
+                item.link.classList.toggle('is-active', item.target === entry.target);
+              });
+            }
+          });
+        }, { rootMargin: '-35% 0px -55% 0px', threshold: 0 });
+        sectionMap.forEach(function (item) { spyObserver.observe(item.target); });
+      }
+    }
+
     // Google Calendar booking modal + package pre-selection
     var calendarModal = document.getElementById('calendarBookingModal');
     var closeCalendarBtn = document.getElementById('closeCalendarModalBtn');
@@ -318,7 +341,7 @@
 
         function showEmailFallback(reasonText) {
           if (!formStatus) return;
-          var subject = encodeURIComponent('Website Inquiry — ' + (orgVal || nameVal));
+          var subject = encodeURIComponent('Website Inquiry - ' + (orgVal || nameVal));
           var plainBody = buildInquiryPlainText();
           var mailtoHref = 'mailto:noeljedayala@gmail.com?subject=' + subject + '&body=' + encodeURIComponent(plainBody);
 
