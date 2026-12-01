@@ -187,6 +187,17 @@
       if (contactSection) pkgObserver.observe(contactSection);
     }
 
+    // Fade mobile horizontal swipe hint once #comparison table is scrolled
+    var comparisonWrap = document.querySelector('.comparison-table-wrap');
+    var swipeHint = document.getElementById('comparisonSwipeHint');
+    if (comparisonWrap && swipeHint) {
+      comparisonWrap.addEventListener('scroll', function () {
+        if (comparisonWrap.scrollLeft > 12) {
+          swipeHint.classList.add('is-scrolled');
+        }
+      }, { passive: true });
+    }
+
     // Single-open FAQ accordion with aria-expanded + smooth height transition
     var faqAccordion = document.querySelector('[data-faq-accordion]');
     if (faqAccordion) {
