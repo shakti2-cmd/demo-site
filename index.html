@@ -13,7 +13,7 @@
   <meta property="og:url" content="https://demo-site.noeljedayala.workers.dev/" />
   <meta name="twitter:card" content="summary" />
   <link rel="icon" type="image/svg+xml" href="favicon.svg" />
-  <link rel="stylesheet" href="styles.css" />
+  <link rel="stylesheet" href="styles.css?v=0.69.0" />
 </head>
 <body>
 
@@ -52,69 +52,49 @@
 
     <!-- HERO SECTION -->
     <section class="hero">
-      <div class="container hero-grid">
-        <div>
+      <div class="container">
+        <div class="hero-content">
           <span class="eyebrow">SMALL-BUSINESS WEBSITE SERVICES</span>
           <h1 class="hero-title">Your Business Deserves a Website That Works as Hard as You Do.</h1>
           <p class="hero-lead">
             Professional, mobile-friendly websites built for small businesses. Get a polished online presence, showcase your services, and make it easier for customers to contact you&mdash;without expensive agency fees.
           </p>
           <div class="hero-cta-row">
-            <button type="button" class="btn btn-primary" data-open-calendar>Get a Free Website Consultation</button>
+            <button type="button" class="btn btn-primary hero-cta-btn" data-open-calendar>
+              <svg class="btn-icon" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect>
+                <line x1="16" y1="2" x2="16" y2="6"></line>
+                <line x1="8" y1="2" x2="8" y2="6"></line>
+                <line x1="3" y1="10" x2="21" y2="10"></line>
+              </svg>
+              <span>Get a Free Website Consultation</span>
+            </button>
             <a href="#packages" class="btn btn-secondary">View Packages</a>
           </div>
           <div class="kpi-strip" aria-label="Core service highlights">
             <div class="kpi-item">
-              <span class="kpi-num">Fast Turnaround</span>
-              <span class="kpi-label">Timeline depends on project scope &amp; content feedback</span>
+              <img src="./assets/fast_turnaround.png" alt="" width="24" height="24" class="kpi-icon" aria-hidden="true" />
+              <div class="kpi-copy">
+                <span class="kpi-num">Fast Turnaround</span>
+                <span class="kpi-label">Timeline depends on project scope &amp; content feedback</span>
+              </div>
             </div>
             <div class="kpi-item">
-              <span class="kpi-num">Mobile-First Design</span>
-              <span class="kpi-label">Built to read clearly &amp; load fast on phones</span>
+              <img src="./assets/mobile-first-design.png" alt="" width="24" height="24" class="kpi-icon" aria-hidden="true" />
+              <div class="kpi-copy">
+                <span class="kpi-num">Mobile-First Design</span>
+                <span class="kpi-label">Built to read clearly &amp; load fast on phones</span>
+              </div>
             </div>
             <div class="kpi-item">
-              <span class="kpi-num">Flexible Pricing</span>
-              <span class="kpi-label">Three clear ways to launch &amp; pay comfortably</span>
+              <img src="./assets/flexible_pricing.png" alt="" width="24" height="24" class="kpi-icon" aria-hidden="true" />
+              <div class="kpi-copy">
+                <span class="kpi-num">Flexible Pricing</span>
+                <span class="kpi-label">Three clear ways to launch &amp; pay comfortably</span>
+              </div>
             </div>
           </div>
         </div>
-
-        <aside class="hero-checklist-card" aria-label="What every website build focuses on">
-          <div class="hero-checklist-head">
-            <span class="hero-checklist-title">Built Around Real Business Goals</span>
-            <span class="hero-checklist-pill">Done For You</span>
-          </div>
-          <ul class="hero-checklist">
-            <li>
-              <span class="check-badge" aria-hidden="true">&#10003;</span>
-              <div>
-                <strong>Clear First Impression</strong>
-                <span>Show customers who you serve, what you offer, and why they can trust you within seconds.</span>
-              </div>
-            </li>
-            <li>
-              <span class="check-badge" aria-hidden="true">&#10003;</span>
-              <div>
-                <strong>Easy Ways to Reach You</strong>
-                <span>Tap-to-call phone links, quote request forms, and clear service-area details on every device.</span>
-              </div>
-            </li>
-            <li>
-              <span class="check-badge" aria-hidden="true">&#10003;</span>
-              <div>
-                <strong>Hosting &amp; SSL Clarity</strong>
-                <span>Choose hands-off hosting &amp; updates with us, or own your files outright on your own host.</span>
-              </div>
-            </li>
-            <li>
-              <span class="check-badge" aria-hidden="true">&#10003;</span>
-              <div>
-                <strong>Direct Personal Support</strong>
-                <span>Work directly with the person building your site&mdash;no account-manager runaround.</span>
-              </div>
-            </li>
-          </ul>
-        </aside>
       </div>
     </section>
 
@@ -891,6 +871,6 @@
     </div>
   </footer>
 
-  <script src="app.js"></script>
+  <script src="app.js?v=0.69.0"></script>
 </body>
 </html>
