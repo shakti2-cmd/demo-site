@@ -133,6 +133,60 @@
       });
     }
 
+    // Interactive Recommended Fit filter pills above Rate Card
+    var fitPills = document.querySelectorAll('[data-fit-filter]');
+    var rateCards = document.querySelectorAll('.rate-card[data-tier]');
+    if (fitPills.length && rateCards.length) {
+      fitPills.forEach(function (pill) {
+        pill.addEventListener('click', function () {
+          var targetTier = pill.getAttribute('data-fit-filter') || 'all';
+          fitPills.forEach(function (p) {
+            var active = p === pill;
+            p.classList.toggle('is-active', active);
+            p.setAttribute('aria-pressed', String(active));
+          });
+          var spotlightCard = null;
+          rateCards.forEach(function (card) {
+            var tier = card.getAttribute('data-tier');
+            if (targetTier === 'all') {
+              card.classList.remove('is-dimmed', 'is-spotlight');
+            } else if (tier === targetTier) {
+              card.classList.remove('is-dimmed');
+              card.classList.add('is-spotlight');
+              spotlightCard = card;
+            } else {
+              card.classList.add('is-dimmed');
+              card.classList.remove('is-spotlight');
+            }
+          });
+          if (spotlightCard && window.innerWidth <= 980) {
+            spotlightCard.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+          }
+        });
+      });
+    }
+
+    // Sticky Mobile Compare / Book Mini-Bar while viewing #packages / #comparison
+    var mobilePkgBar = document.getElementById('mobilePackagesBar');
+    var packagesSection = document.getElementById('packages');
+    var contactSection = document.getElementById('contact');
+    if (mobilePkgBar && packagesSection && 'IntersectionObserver' in window) {
+      var inPackages = false;
+      var inContact = false;
+      var syncMobileBar = function () {
+        mobilePkgBar.hidden = !(inPackages && !inContact);
+      };
+      var pkgObserver = new IntersectionObserver(function (entries) {
+        entries.forEach(function (entry) {
+          if (entry.target === packagesSection) inPackages = entry.isIntersecting;
+          if (entry.target === contactSection) inContact = entry.isIntersecting;
+        });
+        syncMobileBar();
+      }, { threshold: 0.08 });
+      pkgObserver.observe(packagesSection);
+      if (contactSection) pkgObserver.observe(contactSection);
+    }
+
     // Contact form validation + FormSubmit AJAX handler
     var contactForm = document.getElementById('contact-form');
     var formStatus = document.getElementById('form-status');
