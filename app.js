@@ -187,9 +187,12 @@
     if (fitPills.length && rateCards.length) {
       fitPills.forEach(function (pill) {
         pill.addEventListener('click', function () {
-          var targetTier = pill.getAttribute('data-fit-filter') || 'all';
+          var clickedTier = pill.getAttribute('data-fit-filter') || 'all';
+          var wasActive = pill.classList.contains('is-active');
+          var targetTier = (wasActive && clickedTier !== 'all') ? 'all' : clickedTier;
           fitPills.forEach(function (p) {
-            var active = p === pill;
+            var pTier = p.getAttribute('data-fit-filter') || 'all';
+            var active = pTier === targetTier;
             p.classList.toggle('is-active', active);
             p.setAttribute('aria-pressed', String(active));
           });
