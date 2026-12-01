@@ -56,27 +56,43 @@
       });
     }
 
-    // Google Calendar booking modal
+    // Google Calendar booking modal + package pre-selection
     var calendarModal = document.getElementById('calendarBookingModal');
     var closeCalendarBtn = document.getElementById('closeCalendarModalBtn');
+    var calendarSelectedBadge = document.getElementById('calendarSelectedBadge');
     var calendarModalSub = document.getElementById('calendarModalSub');
     var engagementSelect = document.getElementById('engagement');
-    var defaultModalSub = 'Pick a time for a quick 15-minute website consultation.';
+    var defaultModalSub = 'Pick a time for a free website consultation.';
 
-    function openCalendarModal(selectedPackage) {
-      if (selectedPackage && engagementSelect) {
-        for (var i = 0; i < engagementSelect.options.length; i++) {
-          if (engagementSelect.options[i].value === selectedPackage) {
-            engagementSelect.selectedIndex = i;
-            break;
-          }
+    function preselectPackage(selectedPackage) {
+      if (!selectedPackage || !engagementSelect) return;
+      for (var i = 0; i < engagementSelect.options.length; i++) {
+        if (engagementSelect.options[i].value === selectedPackage) {
+          engagementSelect.selectedIndex = i;
+          break;
         }
       }
+    }
+
+    function openCalendarModal(selectedPackage) {
+      preselectPackage(selectedPackage);
+
+      if (calendarSelectedBadge) {
+        if (selectedPackage) {
+          calendarSelectedBadge.textContent = 'Selected: ' + selectedPackage;
+          calendarSelectedBadge.hidden = false;
+        } else {
+          calendarSelectedBadge.textContent = '';
+          calendarSelectedBadge.hidden = true;
+        }
+      }
+
       if (calendarModalSub) {
         calendarModalSub.textContent = selectedPackage
-          ? 'Selected: ' + selectedPackage + ' — pick a time below.'
+          ? 'Pick a convenient time below to discuss this package.'
           : defaultModalSub;
       }
+
       if (calendarModal && typeof calendarModal.showModal === 'function') {
         if (!calendarModal.open) {
           calendarModal.showModal();
@@ -107,22 +123,56 @@
       });
     }
 
-    // FormSubmit AJAX handler
+    // Contact form validation + FormSubmit AJAX handler
     var contactForm = document.getElementById('contact-form');
     var formStatus = document.getElementById('form-status');
     var submitBtn = document.getElementById('submit-btn');
 
+    function setFormStatus(message, type) {
+      if (!formStatus) return;
+      formStatus.textContent = message;
+      formStatus.className = type ? 'form-status ' + type : 'form-status';
+    }
+
     if (contactForm) {
       contactForm.addEventListener('submit', function (e) {
         e.preventDefault();
+
+        var honeyField = contactForm.querySelector('input[name="_honey"]');
+        if (honeyField && honeyField.value.trim() !== '') {
+          return;
+        }
+
+        var nameInput = document.getElementById('name');
+        var emailInput = document.getElementById('email');
+        var messageInput = document.getElementById('message');
+
+        var nameVal = nameInput ? nameInput.value.trim() : '';
+        var emailVal = emailInput ? emailInput.value.trim() : '';
+        var messageVal = messageInput ? messageInput.value.trim() : '';
+        var emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
+        if (!nameVal) {
+          setFormStatus('Please enter your name before sending.', 'is-error');
+          if (nameInput) nameInput.focus();
+          return;
+        }
+        if (!emailPattern.test(emailVal)) {
+          setFormStatus('Please enter a valid email address so we can reply.', 'is-error');
+          if (emailInput) emailInput.focus();
+          return;
+        }
+        if (!messageVal) {
+          setFormStatus('Please share a brief note about your business or website needs.', 'is-error');
+          if (messageInput) messageInput.focus();
+          return;
+        }
+
         if (submitBtn) {
           submitBtn.disabled = true;
           submitBtn.textContent = 'Sending Inquiry...';
         }
-        if (formStatus) {
-          formStatus.textContent = '';
-          formStatus.className = 'form-status';
-        }
+        setFormStatus('', '');
 
         var formData = new FormData(contactForm);
         fetch(contactForm.action, {
@@ -133,19 +183,13 @@
           .then(function (response) {
             if (response.ok) {
               contactForm.reset();
-              if (formStatus) {
-                formStatus.textContent = 'Thank you! Your inquiry has been sent to Noel Ayala (noeljedayala@gmail.com).';
-                formStatus.className = 'form-status is-success';
-              }
+              setFormStatus('Thank you! Your inquiry has been sent to Noel Ayala (noeljedayala@gmail.com).', 'is-success');
             } else {
               throw new Error('Submission failed');
             }
           })
           .catch(function () {
-            if (formStatus) {
-              formStatus.textContent = 'Could not send via form right now. Please email noeljedayala@gmail.com directly or click Book Call.';
-              formStatus.className = 'form-status is-error';
-            }
+            setFormStatus('Could not send via form right now. Please email noeljedayala@gmail.com directly or click Book Call.', 'is-error');
           })
           .finally(function () {
             if (submitBtn) {
