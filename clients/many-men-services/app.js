@@ -2,8 +2,12 @@
   const bookCallBtn = document.getElementById("bookCallBarBtn");
   const calendarModal = document.getElementById("calendarBookingModal");
   const closeCalendarBtn = document.getElementById("closeCalendarModalBtn");
+  const calendarIframe = document.getElementById("calendarIframe");
   if (bookCallBtn && calendarModal) {
     bookCallBtn.addEventListener("click", () => {
+      if (calendarIframe && !calendarIframe.src && calendarIframe.dataset.src) {
+        calendarIframe.src = calendarIframe.dataset.src;
+      }
       if (typeof calendarModal.showModal === "function") calendarModal.showModal();
       else window.open("https://calendar.app.google/Q2oPX485GmtjhGrF7", "_blank", "noopener,noreferrer");
     });
@@ -14,15 +18,21 @@
   const menuBtn = document.getElementById("mobileMenuBtn");
   const nav = document.getElementById("primaryNav");
   if (menuBtn && nav) {
+    function closeMobileNav(restoreFocus = false) {
+      if (!nav.classList.contains("is-open")) return;
+      nav.classList.remove("is-open");
+      menuBtn.setAttribute("aria-expanded", "false");
+      if (restoreFocus) menuBtn.focus();
+    }
     menuBtn.addEventListener("click", () => {
       const open = nav.classList.toggle("is-open");
       menuBtn.setAttribute("aria-expanded", String(open));
     });
     nav.querySelectorAll("a").forEach((link) => {
-      link.addEventListener("click", () => {
-        nav.classList.remove("is-open");
-        menuBtn.setAttribute("aria-expanded", "false");
-      });
+      link.addEventListener("click", () => closeMobileNav(false));
+    });
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "Escape") closeMobileNav(true);
     });
   }
 
@@ -43,7 +53,10 @@
     const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
     function clearErr(input, err) {
-      if (input) input.classList.remove("is-invalid");
+      if (input) {
+        input.classList.remove("is-invalid");
+        input.removeAttribute("aria-invalid");
+      }
       if (err) err.textContent = "";
     }
 
@@ -66,22 +79,22 @@
       const service = serviceSel ? serviceSel.value.trim() : "";
 
       if (!caller) {
-        if (nameInput) nameInput.classList.add("is-invalid");
+        if (nameInput) { nameInput.classList.add("is-invalid"); nameInput.setAttribute("aria-invalid", "true"); }
         if (nameErr) nameErr.textContent = "Please enter your name.";
         firstInvalid = firstInvalid || nameInput;
       }
-      if (!phone || phone.replace(/\D/g, "").length < 7) {
-        if (phoneInput) phoneInput.classList.add("is-invalid");
-        if (phoneErr) phoneErr.textContent = "Please enter a valid phone number.";
+      if (!phone || phone.replace(/\D/g, "").length < 10) {
+        if (phoneInput) { phoneInput.classList.add("is-invalid"); phoneInput.setAttribute("aria-invalid", "true"); }
+        if (phoneErr) phoneErr.textContent = "Please enter a 10-digit phone number.";
         firstInvalid = firstInvalid || phoneInput;
       }
-      if (!email || !emailPattern.test(email)) {
-        if (emailInput) emailInput.classList.add("is-invalid");
-        if (emailErr) emailErr.textContent = "Please enter a valid email address.";
+      if (email && !emailPattern.test(email)) {
+        if (emailInput) { emailInput.classList.add("is-invalid"); emailInput.setAttribute("aria-invalid", "true"); }
+        if (emailErr) emailErr.textContent = "Please enter a valid email address or leave blank.";
         firstInvalid = firstInvalid || emailInput;
       }
       if (!service) {
-        if (serviceSel) serviceSel.classList.add("is-invalid");
+        if (serviceSel) { serviceSel.classList.add("is-invalid"); serviceSel.setAttribute("aria-invalid", "true"); }
         if (serviceErr) serviceErr.textContent = "Please choose a cleaning service.";
         firstInvalid = firstInvalid || serviceSel;
       }
@@ -95,6 +108,7 @@
         successText.textContent = `Thank you, ${caller}! Your ${service} quote request has been logged in this preview. For immediate Atlanta scheduling, call or text Many Men Services at (404) 399-4765.`;
         form.hidden = true;
         successPanel.hidden = false;
+        if (sendAnotherBtn) sendAnotherBtn.focus();
       }
       form.reset();
     });
@@ -116,14 +130,18 @@
 
   // Service Card & Custom Quote Preselection (#estimateForm)
   function preselectService(serviceName) {
-    const estimateSec = document.getElementById("estimate");
+    const estimateTarget = document.getElementById("estimateCard") || document.getElementById("estimate");
     const serviceSel = document.getElementById("estService");
     const nameInput = document.getElementById("estName");
+    if (form && successPanel) {
+      successPanel.hidden = true;
+      form.hidden = false;
+    }
     if (serviceSel && serviceName) {
       const hasOption = Array.from(serviceSel.options).some((opt) => opt.value === serviceName);
       if (hasOption) serviceSel.value = serviceName;
     }
-    if (estimateSec) estimateSec.scrollIntoView({ behavior: "smooth" });
+    if (estimateTarget) estimateTarget.scrollIntoView({ behavior: "smooth" });
     if (nameInput) setTimeout(() => nameInput.focus({ preventScroll: true }), 450);
   }
 
@@ -154,13 +172,23 @@
     }
   }
 
-  // Mobile Sticky Call / Quote Bar (appears after scrolling past hero CTA)
+  // Mobile Sticky Call / Quote Bar (appears after scrolling past hero CTA; yields to cookie banner)
   const stickyBar = document.getElementById("mobileStickyBar");
   const heroActions = document.getElementById("heroActions");
+  const cookieBannerEl = document.getElementById("cookieConsentBanner");
+  let heroScrolledPast = false;
+
+  function syncStickyBarVisibility() {
+    if (!stickyBar) return;
+    const cookieVisible = Boolean(cookieBannerEl && !cookieBannerEl.hidden);
+    stickyBar.classList.toggle("is-shown", heroScrolledPast && !cookieVisible);
+  }
+
   if (stickyBar && heroActions && typeof IntersectionObserver === "function") {
     const heroObs = new IntersectionObserver((entries) => {
       entries.forEach((entry) => {
-        stickyBar.classList.toggle("is-shown", !entry.isIntersecting && entry.boundingClientRect.top < 0);
+        heroScrolledPast = !entry.isIntersecting && entry.boundingClientRect.top < 0;
+        syncStickyBarVisibility();
       });
     }, { threshold: 0 });
     heroObs.observe(heroActions);
@@ -237,7 +265,7 @@
           <div class="testi-author-row">
             <span class="testi-avatar" aria-hidden="true">${item.initials}</span>
             <div class="testi-author-meta">
-              <span class="testi-author-name">${item.name} <span class="testi-verified" title="Verified Client" aria-hidden="true">&#10003;</span></span>
+              <span class="testi-author-name">${item.name}</span>
               <span class="testi-service-tag">${item.service}</span>
             </div>
           </div>
@@ -247,14 +275,16 @@
 
     if (testiDots) {
       Array.from(testiDots.querySelectorAll(".testi-dot")).forEach((dot, i) => {
-        dot.classList.toggle("is-active", i === activeTesti);
+        const isCurrent = i === activeTesti;
+        dot.classList.toggle("is-active", isCurrent);
+        dot.setAttribute("aria-selected", String(isCurrent));
       });
     }
   }
 
   if (testiTrack && testiDots) {
     testiDots.innerHTML = TESTIMONIALS.map((item, i) => (
-      `<button type="button" class="testi-dot${i === 0 ? " is-active" : ""}" data-testi="${i}" aria-label="View review by ${item.name}"></button>`
+      `<button type="button" role="tab" aria-selected="${i === 0}" class="testi-dot${i === 0 ? " is-active" : ""}" data-testi="${i}" aria-label="View review by ${item.name}"></button>`
     )).join("");
 
     testiDots.querySelectorAll(".testi-dot").forEach((dot) => {
@@ -266,7 +296,7 @@
     });
 
     function startTestiAutoplay() {
-      if (prefersReduced || testiTimer) return;
+      if (prefersReduced || isMobileTesti() || testiTimer) return;
       testiTimer = setInterval(() => {
         activeTesti = (activeTesti + 1) % TESTIMONIALS.length;
         renderTestimonials();
@@ -291,19 +321,27 @@
       testiSection.addEventListener("mouseenter", stopTestiAutoplay);
       testiSection.addEventListener("mouseleave", startTestiAutoplay);
       testiSection.addEventListener("focusin", stopTestiAutoplay);
-      testiSection.addEventListener("focusout", startTestiAutoplay);
+      testiSection.addEventListener("focusout", (e) => {
+        if (!testiSection.contains(e.relatedTarget)) startTestiAutoplay();
+      });
     }
 
     if (testiViewport) {
       let startX = 0;
+      let startY = 0;
       testiViewport.addEventListener("touchstart", (e) => {
-        if (e.touches && e.touches.length) startX = e.touches[0].clientX;
+        if (e.touches && e.touches.length) {
+          startX = e.touches[0].clientX;
+          startY = e.touches[0].clientY;
+        }
         stopTestiAutoplay();
       }, { passive: true });
+      testiViewport.addEventListener("touchcancel", () => startTestiAutoplay(), { passive: true });
       testiViewport.addEventListener("touchend", (e) => {
         if (e.changedTouches && e.changedTouches.length) {
           const dx = e.changedTouches[0].clientX - startX;
-          if (Math.abs(dx) >= 45) {
+          const dy = e.changedTouches[0].clientY - startY;
+          if (Math.abs(dx) >= 45 && Math.abs(dx) > Math.abs(dy)) {
             activeTesti = dx < 0
               ? (activeTesti + 1) % TESTIMONIALS.length
               : (activeTesti - 1 + TESTIMONIALS.length) % TESTIMONIALS.length;
@@ -314,10 +352,18 @@
       }, { passive: true });
     }
 
+    let wasMobile = isMobileTesti();
     let resizeTimer = null;
     window.addEventListener("resize", () => {
       clearTimeout(resizeTimer);
-      resizeTimer = setTimeout(renderTestimonials, 150);
+      resizeTimer = setTimeout(() => {
+        const nowMobile = isMobileTesti();
+        if (nowMobile !== wasMobile) {
+          wasMobile = nowMobile;
+          renderTestimonials();
+          resetTestiAutoplay();
+        }
+      }, 150);
     });
 
     renderTestimonials();
@@ -340,10 +386,10 @@
     },
     {
       name: "Teal Fresh & Deep Slate",
-      swatches: ["#0D9488", "#0F172A"],
+      swatches: ["#0F766E", "#0F172A"],
       vars: {
-        "--primary": "#0d9488",
-        "--primary-hover": "#0f766e",
+        "--primary": "#0f766e",
+        "--primary-hover": "#115e59",
         "--primary-soft": "#e6f7f5",
         "--navy": "#0f172a",
         "--navy-dark": "#020617",
@@ -366,10 +412,10 @@
     },
     {
       name: "Executive Charcoal & Sky",
-      swatches: ["#1F2937", "#0284C7"],
+      swatches: ["#1F2937", "#0369A1"],
       vars: {
-        "--primary": "#0284c7",
-        "--primary-hover": "#0369a1",
+        "--primary": "#0369a1",
+        "--primary-hover": "#075985",
         "--primary-soft": "#e6f4fc",
         "--navy": "#1f2937",
         "--navy-dark": "#111827",
@@ -422,8 +468,8 @@
     document.documentElement.style.setProperty("--font-body", fnt.body);
     if (activePaletteLabel) activePaletteLabel.textContent = pal.name;
     if (activeFontLabel) activeFontLabel.textContent = fnt.name;
-    if (paletteList) paletteList.querySelectorAll(".swatch-btn").forEach((b) => b.classList.toggle("is-active", b.dataset.palette === pal.name));
-    if (fontList) fontList.querySelectorAll(".font-btn").forEach((b) => b.classList.toggle("is-active", b.dataset.font === fnt.name));
+    if (paletteList) paletteList.querySelectorAll(".swatch-btn").forEach((b) => { const active = b.dataset.palette === pal.name; b.classList.toggle("is-active", active); b.setAttribute("aria-pressed", String(active)); });
+    if (fontList) fontList.querySelectorAll(".font-btn").forEach((b) => { const active = b.dataset.font === fnt.name; b.classList.toggle("is-active", active); b.setAttribute("aria-pressed", String(active)); });
     try { sessionStorage.setItem(STYLE_KEY, JSON.stringify({ palette: pal.name, font: fnt.name })); } catch (err) {}
   }
 
@@ -451,8 +497,21 @@
   }
   applyStyleState();
 
-  if (toggleBtn && panel) toggleBtn.addEventListener("click", () => { const open = panel.hidden; panel.hidden = !open; toggleBtn.setAttribute("aria-expanded", String(open)); });
-  if (closeDrawerBtn && panel && toggleBtn) closeDrawerBtn.addEventListener("click", () => { panel.hidden = true; toggleBtn.setAttribute("aria-expanded", "false"); });
+  if (toggleBtn && panel) {
+    function closeDrawer(restoreFocus = false) {
+      if (panel.hidden) return;
+      panel.hidden = true;
+      toggleBtn.setAttribute("aria-expanded", "false");
+      if (restoreFocus) toggleBtn.focus();
+    }
+    toggleBtn.addEventListener("click", () => {
+      const open = panel.hidden;
+      panel.hidden = !open;
+      toggleBtn.setAttribute("aria-expanded", String(open));
+    });
+    if (closeDrawerBtn) closeDrawerBtn.addEventListener("click", () => closeDrawer(true));
+    document.addEventListener("keydown", (e) => { if (e.key === "Escape") closeDrawer(true); });
+  }
   if (resetStyleBtn) resetStyleBtn.addEventListener("click", () => { state = { palette: PALETTES[0].name, font: FONTS[0].name }; applyStyleState(); });
 
   const demoModal = document.getElementById("demoDisclaimerModal");
@@ -482,12 +541,17 @@
     let storedChoice = null;
     try { storedChoice = localStorage.getItem(COOKIE_KEY); } catch (err) {}
     if (!storedChoice) cookieBanner.hidden = false;
+    syncStickyBarVisibility();
     function saveCookieChoice(choice) {
       try { localStorage.setItem(COOKIE_KEY, choice); } catch (err) {}
       cookieBanner.hidden = true;
+      syncStickyBarVisibility();
     }
     if (cookieAcceptBtn) cookieAcceptBtn.addEventListener("click", () => saveCookieChoice("all"));
     if (cookieEssentialBtn) cookieEssentialBtn.addEventListener("click", () => saveCookieChoice("essential"));
-    document.querySelectorAll(".js-open-cookie-prefs").forEach((btn) => btn.addEventListener("click", () => { cookieBanner.hidden = false; }));
+    document.querySelectorAll(".js-open-cookie-prefs").forEach((btn) => btn.addEventListener("click", () => {
+      cookieBanner.hidden = false;
+      syncStickyBarVisibility();
+    }));
   }
 })();

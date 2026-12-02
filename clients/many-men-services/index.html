@@ -6,14 +6,15 @@
   <meta name="robots" content="noindex, nofollow" />
   <title>Many Men Services — Residential &amp; Commercial Cleaning in Atlanta, GA</title>
   <link rel="icon" type="image/svg+xml" href="./favicon.svg" />
-  <link rel="stylesheet" href="./styles.css?v=0.103.0" />
+  <link rel="preload" as="image" href="./assets/hero-cleaning.webp" fetchpriority="high" />
+  <link rel="stylesheet" href="./styles.css?v=0.104.0" />
 </head>
 <body data-preview-mode="client">
   <aside id="proposalPreviewBar" class="proposal-bar" role="region" aria-label="Proposal preview controls">
     <div class="container proposal-bar-inner">
       <div class="proposal-bar-meta">
         <button id="bookCallBarBtn" class="proposal-badge-btn" type="button">Book a Call</button>
-        <span class="proposal-text">Prepared for <strong class="proposal-client-name">Many Men Services</strong> <span class="proposal-version">v0.103.0</span></span>
+        <span class="proposal-text">Prepared for <strong class="proposal-client-name">Many Men Services</strong> <span class="proposal-version">v0.104.0</span></span>
       </div>
     </div>
   </aside>
@@ -23,13 +24,20 @@
       <a class="brand" href="#top" aria-label="Many Men Services Home">
         <img src="./assets/logo.webp" alt="Many Men Services" class="brand-logo" width="210" height="88" />
       </a>
-      <button id="mobileMenuBtn" class="menu-toggle" type="button" aria-expanded="false" aria-controls="primaryNav" aria-label="Toggle navigation menu">Menu</button>
+      <div class="nav-mobile-actions">
+        <a class="btn btn-primary nav-call-compact" href="tel:+14043994765" aria-label="Call Many Men Services at (404) 399-4765">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/></svg>
+          <span>Call</span>
+        </a>
+        <button id="mobileMenuBtn" class="menu-toggle" type="button" aria-expanded="false" aria-controls="primaryNav" aria-label="Toggle navigation menu">Menu</button>
+      </div>
       <nav id="primaryNav" class="nav-links" aria-label="Primary">
         <a href="#top">Home</a>
         <a href="#services">Services</a>
         <a href="#why-us">Why Choose Us</a>
         <a href="#service-area">Service Area</a>
-        <a href="#estimate">Contact</a>
+        <a href="#testimonials">Testimonials</a>
+        <a href="#estimateCard">Contact</a>
         <a class="btn btn-primary nav-call-btn nav-call-mobile" href="tel:+14043994765">
           <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/></svg>
           <span>(404) 399-4765</span>
@@ -44,7 +52,7 @@
 
   <main id="top">
     <section class="hero-banner">
-      <img src="./assets/hero-cleaning.webp" alt="Sunlit modern living room with royal-blue cleaning caddy and fresh supplies" class="hero-bg" width="1440" height="810" />
+      <img src="./assets/hero-cleaning.webp" alt="Sunlit modern living room with royal-blue cleaning caddy and fresh supplies" class="hero-bg" width="1440" height="810" fetchpriority="high" />
       <div class="hero-overlay" aria-hidden="true"></div>
       <span class="hero-sparkle hero-sparkle-1" aria-hidden="true">
         <svg width="26" height="26" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l2.1 6.1L20 10.2l-5.9 2.1L12 18.4l-2.1-6.1L4 10.2l5.9-2.1z"/></svg>
@@ -81,7 +89,7 @@
         </div>
 
         <div id="heroActions" class="hero-actions">
-          <a class="btn btn-primary btn-lg btn-pill" href="#estimate">Request a Free Quote &rarr;</a>
+          <a class="btn btn-primary btn-lg btn-pill" href="#estimateCard">Request a Free Quote &rarr;</a>
           <a class="btn btn-outline-primary btn-lg btn-pill" href="tel:+14043994765">(404) 399-4765</a>
         </div>
       </div>
@@ -257,7 +265,7 @@
       </div>
     </section>
 
-    <section id="service-area" class="section area-section">
+    <section id="included" class="section area-section">
       <div class="area-wave-bg" aria-hidden="true">
         <svg viewBox="0 0 1440 80" preserveAspectRatio="none" width="1440" height="80">
           <path d="M0 44C320 84 680 4 1040 42C1220 60 1350 48 1440 34V80H0Z" class="wave-fill-soft"/>
@@ -326,7 +334,7 @@
           </div>
         </article>
 
-        <article class="service-area-card reveal-on-scroll">
+        <article id="service-area" class="service-area-card reveal-on-scroll">
           <div class="card-title-row">
             <span class="card-header-badge" aria-hidden="true">
               <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>
@@ -391,7 +399,7 @@
 
         <div class="testimonial-carousel">
           <button id="testiPrev" class="testi-arrow" type="button" aria-label="Previous testimonials">&larr;</button>
-          <div id="testiViewport" class="testi-viewport" aria-live="polite">
+          <div id="testiViewport" class="testi-viewport" aria-live="off">
             <div id="testiTrack" class="testi-track"></div>
           </div>
           <button id="testiNext" class="testi-arrow" type="button" aria-label="Next testimonials">&rarr;</button>
@@ -399,14 +407,6 @@
 
         <div id="testiDots" class="testi-dots" role="tablist" aria-label="Testimonial slides"></div>
         <p class="testi-disclosure">Sample preview reviews shown &mdash; verified client testimonials will be populated upon launch.</p>
-
-        <div class="testi-bottom-cta reveal-on-scroll">
-          <span class="testi-cta-icon" aria-hidden="true">
-            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l1.9 5.6L19.5 10.5l-5.6 1.9L12 18l-1.9-5.6-5.6-1.9 5.6-1.9z"/><path d="M19 15l1 2.8 2.8 1-2.8 1-1 2.8-1-2.8-2.8-1 2.8-1z"/></svg>
-          </span>
-          <p><strong>Experience the Many Men Services difference.</strong></p>
-          <a class="btn btn-primary btn-pill" href="#estimate">Request a Free Quote &rarr;</a>
-        </div>
       </div>
     </section>
 
@@ -425,7 +425,7 @@
             </h2>
             <p>Get a free, no-obligation quote and see how Many Men Services can make your home or apartment feel fresh, clean, and comfortable.</p>
             <div class="cta-banner-actions">
-              <a class="btn btn-white btn-lg btn-pill cta-scale-btn" href="#estimate">Request a Free Quote &rarr;</a>
+              <a class="btn btn-white btn-lg btn-pill cta-scale-btn" href="#estimateCard">Request a Free Quote &rarr;</a>
               <a class="btn btn-white-outline btn-lg btn-pill cta-scale-btn" href="tel:+14043994765">(404) 399-4765</a>
             </div>
           </div>
@@ -503,7 +503,7 @@
           </div>
         </div>
 
-        <div class="estimate-card reveal-on-scroll">
+        <div id="estimateCard" class="estimate-card reveal-on-scroll">
           <div class="estimate-card-head">
             <span class="estimate-sparkle" aria-hidden="true">
               <svg width="26" height="26" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l2.1 6.1L20 10.2l-5.9 2.1L12 18.4l-2.1-6.1L4 10.2l5.9-2.1z"/></svg>
@@ -536,10 +536,10 @@
               </div>
 
               <div class="form-field">
-                <label for="estEmail">Email Address <span class="req-mark" aria-hidden="true">*</span></label>
+                <label for="estEmail">Email Address <span class="opt-label">(Optional)</span></label>
                 <div class="input-icon-wrap">
                   <svg class="input-icon" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/></svg>
-                  <input id="estEmail" name="email" type="email" required autocomplete="email" placeholder="you@example.com" aria-describedby="estEmailError" />
+                  <input id="estEmail" name="email" type="email" autocomplete="email" placeholder="you@example.com" aria-describedby="estEmailError" />
                 </div>
                 <span id="estEmailError" class="field-error" role="alert"></span>
               </div>
@@ -768,7 +768,8 @@
       </div>
       <div class="calendar-modal-body">
         <iframe
-          src="https://calendar.google.com/calendar/appointments/schedules/AcZssZ2XO7GI3LntbHEulO68_33mlqqtU74pimPQ8VeTuUrTK0xz6ShaPnKzOOGsl75nATmoC44oPDFs?gv=true"
+          id="calendarIframe"
+          data-src="https://calendar.google.com/calendar/appointments/schedules/AcZssZ2XO7GI3LntbHEulO68_33mlqqtU74pimPQ8VeTuUrTK0xz6ShaPnKzOOGsl75nATmoC44oPDFs?gv=true"
           title="Book a Call with Noel Ayala"
           width="100%"
           height="620"
@@ -790,9 +791,9 @@
 
   <div id="mobileStickyBar" class="mobile-sticky-bar" aria-label="Quick contact actions">
     <a class="btn btn-outline-primary mobile-sticky-btn" href="tel:+14043994765">Call (404) 399-4765</a>
-    <a class="btn btn-primary mobile-sticky-btn" href="#estimate">Free Quote</a>
+    <a class="btn btn-primary mobile-sticky-btn" href="#estimateCard">Free Quote</a>
   </div>
 
-  <script src="./app.js?v=0.103.0"></script>
+  <script src="./app.js?v=0.104.0"></script>
 </body>
 </html>
