@@ -2419,10 +2419,42 @@ a.footer-contact-item:focus-visible strong {
 }
 
 @media (max-width: 960px) {
+  .customizer-drawer {
+    top: auto;
+    bottom: calc(14px + env(safe-area-inset-bottom, 0px));
+    right: 12px;
+    transform: none;
+    flex-direction: column-reverse;
+    align-items: flex-end;
+    gap: 0.5rem;
+  }
+
+  .customizer-toggle {
+    writing-mode: horizontal-tb;
+    min-width: auto;
+    min-height: 38px;
+    padding: 0.45rem 0.85rem;
+    border-right: 1px solid var(--gold-soft);
+    border-radius: 999px;
+    font-size: 0.75rem;
+    box-shadow: 0 6px 18px rgba(4, 16, 30, 0.35);
+  }
+
+  .customizer-panel {
+    border-right: 1px solid #cbd5e1;
+    border-radius: 12px;
+    max-height: 76vh;
+  }
+
+  .brand-logo {
+    height: 52px;
+    width: auto;
+  }
+
   .hero-banner {
     min-height: auto;
     background: #06182c;
-    padding: 0 0 3rem;
+    padding: 0 0 2.25rem;
     display: flex;
     flex-direction: column;
     align-items: stretch;
@@ -2433,11 +2465,11 @@ a.footer-contact-item:focus-visible strong {
     order: -1;
     inset: auto;
     width: 100%;
-    height: 270px;
+    height: 225px;
   }
 
   .hero-bg {
-    object-position: center center;
+    object-position: 74% 38%;
   }
 
   .hero-overlay {
@@ -2451,13 +2483,38 @@ a.footer-contact-item:focus-visible strong {
 
   .hero-content {
     order: 1;
-    padding-top: 1.35rem;
+    padding-top: 1rem;
     padding-bottom: 0;
   }
 
   .hero-copy {
     width: 100%;
     max-width: 680px;
+  }
+
+  .hero-lead {
+    margin-bottom: 1.45rem;
+  }
+
+  .hero-actions {
+    gap: 0.65rem;
+    margin-bottom: 1.6rem;
+  }
+
+  .hero-actions .btn {
+    min-height: 48px;
+  }
+
+  .hero-trust-strip .trust-icon {
+    width: 38px;
+    height: 38px;
+    min-width: 38px;
+    border-width: 1.4px;
+  }
+
+  .hero-trust-strip .trust-icon svg {
+    width: 18px;
+    height: 18px;
   }
 
   .metrics-grid {
@@ -2540,40 +2597,48 @@ a.footer-contact-item:focus-visible strong {
 
 @media (max-width: 640px) {
   .hero-banner {
-    padding: 0 0 2.5rem;
+    padding: 0 0 2.25rem;
   }
 
   .hero-media {
-    height: 220px;
+    height: 205px;
   }
 
   .hero-bg {
-    object-position: 68% 35%;
+    object-position: 74% 38%;
   }
 
   .hero-content {
-    padding-top: 1.1rem;
+    padding-top: 1rem;
     padding-bottom: 0;
   }
 
   .hero-banner h1 {
-    font-size: clamp(2.05rem, 8.2vw, 2.55rem);
+    font-size: clamp(1.95rem, 7.6vw, 2.45rem);
     max-width: 100%;
+    margin-bottom: 1rem;
+  }
+
+  .hero-lead {
+    margin-bottom: 1.35rem;
   }
 
   .hero-actions {
     flex-direction: column;
     align-items: stretch;
+    gap: 0.65rem;
+    margin-bottom: 1.5rem;
   }
 
   .hero-actions .btn {
     width: 100%;
+    min-height: 48px;
   }
 
   .hero-trust-strip {
     grid-template-columns: 1fr;
-    gap: 0.95rem;
-    padding-top: 1.25rem;
+    gap: 0.8rem;
+    padding-top: 1.1rem;
   }
 
   .trust-item {
@@ -2583,15 +2648,16 @@ a.footer-contact-item:focus-visible strong {
   .trust-item + .trust-item {
     border-left: none;
     border-top: 1px solid rgba(255, 255, 255, 0.14);
-    padding-top: 0.95rem;
+    padding-top: 0.8rem;
   }
 
   .nav-wrap {
-    min-height: 64px;
+    min-height: 68px;
   }
 
   .brand-logo {
-    height: 42px;
+    height: 48px;
+    width: auto;
   }
 }
 
