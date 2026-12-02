@@ -236,13 +236,12 @@ a.contact-detail-row:hover, a.contact-detail-row:focus-visible { transform: tran
 .footer-col:last-child { padding-right: 0; }
 .footer-col + .footer-col { border-left: 1px solid rgba(184, 147, 82, 0.32); }
 
-.footer-brand-col { display: flex; flex-direction: column; align-items: flex-start; }
-.footer-brand-link, .footer-brand-mini { display: inline-flex; align-items: center; text-decoration: none; }
-.footer-brand-logo { height: 50px; width: auto; object-fit: contain; filter: brightness(0) invert(1) sepia(0.18) saturate(0.6); opacity: 0.94; display: block; }
-.footer-brand-logo-sm { height: 34px; }
-.footer-wordmark { margin-top: 0.6rem; font-family: var(--font-heading); font-size: 1.05rem; letter-spacing: 0.14em; color: var(--seed-linen); font-weight: 500; }
-.footer-gold-rule { width: 42px; height: 1.5px; background: var(--seed-gold); margin: 0.45rem 0; display: block; }
-.footer-subtitle { font-size: 0.68rem; font-weight: 700; letter-spacing: 0.18em; text-transform: uppercase; color: var(--seed-gold-bright); }
+.footer-brand-col { display: flex; flex-direction: column; align-items: center; text-align: center; }
+.footer-brand-link, .footer-brand-mini { display: inline-flex; align-items: center; justify-content: center; text-decoration: none; }
+.footer-brand-logo { width: 100%; max-width: 240px; height: auto; max-height: 150px; object-fit: contain; filter: brightness(0) invert(1) sepia(0.18) saturate(0.6); opacity: 0.94; display: block; }
+.footer-brand-logo-sm { width: auto; max-width: none; height: 34px; max-height: 34px; }
+.footer-gold-rule { width: 48px; height: 1.5px; background: var(--seed-gold); margin: 0.55rem auto 0.5rem; display: block; }
+.footer-subtitle { font-size: 0.68rem; font-weight: 700; letter-spacing: 0.18em; text-transform: uppercase; color: var(--seed-gold-bright); text-align: center; }
 
 .footer-heading { font-family: var(--font-heading); font-size: 1.04rem; font-weight: 500; color: var(--seed-linen); margin-bottom: 0.75rem; letter-spacing: 0.02em; }
 .footer-contact-list { list-style: none; display: grid; gap: 0.35rem; }
