@@ -1720,36 +1720,8 @@ a.consult-highlight-value:hover {
   font-size: 0.9rem;
   line-height: 1.65;
   color: rgba(226, 236, 248, 0.84);
-  margin-bottom: 1.25rem;
+  margin-bottom: 0;
   max-width: 30ch;
-}
-
-.footer-socials {
-  display: flex;
-  align-items: center;
-  gap: 0.65rem;
-}
-
-.footer-social-btn {
-  width: 44px;
-  height: 44px;
-  border-radius: 10px;
-  background: rgba(255, 255, 255, 0.08);
-  border: 1px solid rgba(255, 255, 255, 0.2);
-  color: #ffffff;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  text-decoration: none;
-  transition: transform 0.2s ease, background-color 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
-}
-
-.footer-social-btn:hover,
-.footer-social-btn:focus-visible {
-  background: var(--accent);
-  border-color: var(--accent);
-  transform: translateY(-2px);
-  box-shadow: 0 8px 18px rgba(176, 14, 14, 0.35);
 }
 
 .footer-heading {
@@ -1791,8 +1763,9 @@ a.consult-highlight-value:hover {
 
 .footer-contact-item {
   display: flex;
-  align-items: flex-start;
+  align-items: center;
   gap: 0.75rem;
+  min-height: 44px;
   color: #ffffff;
   text-decoration: none;
   transition: color 0.18s ease;
@@ -2016,7 +1989,6 @@ a.footer-contact-item:focus-visible strong {
     max-width: 38ch;
   }
 
-  .footer-socials,
   .footer-payments {
     justify-content: center;
   }
