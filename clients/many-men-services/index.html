@@ -7,14 +7,14 @@
   <title>Many Men Services — Residential &amp; Commercial Cleaning in Atlanta, GA</title>
   <link rel="icon" type="image/svg+xml" href="./favicon.svg" />
   <link rel="preload" as="image" href="./assets/hero-cleaning.webp" fetchpriority="high" />
-  <link rel="stylesheet" href="./styles.css?v=0.105.0" />
+  <link rel="stylesheet" href="./styles.css?v=0.106.0" />
 </head>
 <body data-preview-mode="client">
   <aside id="proposalPreviewBar" class="proposal-bar" role="region" aria-label="Proposal preview controls">
     <div class="container proposal-bar-inner">
       <div class="proposal-bar-meta">
         <button id="bookCallBarBtn" class="proposal-badge-btn" type="button">Book a Call</button>
-        <span class="proposal-text">Prepared for <strong class="proposal-client-name">Many Men Services</strong> <span class="proposal-version">v0.105.0</span></span>
+        <span class="proposal-text">Prepared for <strong class="proposal-client-name">Many Men Services</strong> <span class="proposal-version">v0.106.0</span></span>
       </div>
     </div>
   </aside>
@@ -47,9 +47,10 @@
   </header>
 
   <main id="top">
-    <section class="hero-banner">
+    <section id="heroBanner" class="hero-banner">
       <img src="./assets/hero-cleaning.webp" alt="Sunlit modern living room with royal-blue cleaning caddy and fresh supplies" class="hero-bg" width="1440" height="810" fetchpriority="high" />
       <div class="hero-overlay" aria-hidden="true"></div>
+      <div class="hero-mobile-blob" aria-hidden="true"></div>
       <span class="hero-sparkle hero-sparkle-1" aria-hidden="true">
         <svg width="26" height="26" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l2.1 6.1L20 10.2l-5.9 2.1L12 18.4l-2.1-6.1L4 10.2l5.9-2.1z"/></svg>
       </span>
@@ -57,30 +58,36 @@
         <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l2.1 6.1L20 10.2l-5.9 2.1L12 18.4l-2.1-6.1L4 10.2l5.9-2.1z"/></svg>
       </span>
       <div class="container hero-content">
-        <p class="hero-eyebrow"><span class="eyebrow-line" aria-hidden="true"></span><span>Professional Cleaning Services</span></p>
-        <h1>A Cleaner, Fresher Space <span class="hero-accent">for You</span></h1>
+        <p class="hero-eyebrow"><span class="eyebrow-line" aria-hidden="true"></span><span>Professional Cleaning Services</span><span class="eyebrow-line eyebrow-line-right" aria-hidden="true"></span></p>
+        <h1>A Cleaner, Fresher Space <span class="hero-accent">for You<svg class="hero-gold-curve" viewBox="0 0 180 14" preserveAspectRatio="none" aria-hidden="true"><path d="M3 10C48 2 132 2 177 10" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round"/></svg></span></h1>
         <p class="hero-lead">
           Reliable, detail-oriented cleaning services for homes, apartments, and small businesses across Atlanta, GA and nearby areas.
         </p>
 
-        <div class="hero-trust-row">
-          <div class="hero-trust-item">
-            <span class="hero-trust-icon" aria-hidden="true">
-              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="m9 12 2 2 4-4"/></svg>
-            </span>
-            <span>Reliable<br />&amp; Trustworthy</span>
+        <div class="hero-focal-row">
+          <div class="hero-trust-row">
+            <div class="hero-trust-item">
+              <span class="hero-trust-icon" aria-hidden="true">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="m9 12 2 2 4-4"/></svg>
+              </span>
+              <span>Reliable<br />&amp; Trustworthy</span>
+            </div>
+            <div class="hero-trust-item">
+              <span class="hero-trust-icon" aria-hidden="true">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+              </span>
+              <span>Flexible<br />Scheduling</span>
+            </div>
+            <div class="hero-trust-item">
+              <span class="hero-trust-icon" aria-hidden="true">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l1.9 5.6L19.5 10.5l-5.6 1.9L12 18l-1.9-5.6-5.6-1.9 5.6-1.9z"/><path d="M19 16l.9 2.6L22.5 19.5l-2.6.9L19 23l-.9-2.6-2.6-.9 2.6-.9z"/></svg>
+              </span>
+              <span>Detail-Oriented<br />Cleaning</span>
+            </div>
           </div>
-          <div class="hero-trust-item">
-            <span class="hero-trust-icon" aria-hidden="true">
-              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
-            </span>
-            <span>Flexible<br />Scheduling</span>
-          </div>
-          <div class="hero-trust-item">
-            <span class="hero-trust-icon" aria-hidden="true">
-              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l1.9 5.6L19.5 10.5l-5.6 1.9L12 18l-1.9-5.6-5.6-1.9 5.6-1.9z"/><path d="M19 16l.9 2.6L22.5 19.5l-2.6.9L19 23l-.9-2.6-2.6-.9 2.6-.9z"/></svg>
-            </span>
-            <span>Detail-Oriented<br />Cleaning</span>
+
+          <div class="hero-mobile-photo">
+            <img src="./assets/hero-photo.webp" alt="Uniformed Many Men Services cleaner holding royal-blue cleaning caddy" width="760" height="1140" />
           </div>
         </div>
 
@@ -209,34 +216,42 @@
             <div class="why-feature-grid">
               <article class="why-feature-card reveal-on-scroll">
                 <span class="why-feature-icon" aria-hidden="true">
-                  <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="m9 12 2 2 4-4"/></svg>
+                  <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="m9 12 2 2 4-4"/></svg>
                 </span>
-                <h3>Reliable &amp; Trustworthy</h3>
-                <p>Consistent, vetted cleaners who treat your home and belongings with care.</p>
+                <div class="why-feature-copy">
+                  <h3>Reliable &amp; Trustworthy</h3>
+                  <p>Consistent, vetted cleaners who treat your home and belongings with care.</p>
+                </div>
               </article>
 
               <article class="why-feature-card reveal-on-scroll">
                 <span class="why-feature-icon" aria-hidden="true">
-                  <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+                  <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
                 </span>
-                <h3>Flexible Scheduling</h3>
-                <p>One-time, weekly, bi-weekly, or move-day appointments that fit your calendar.</p>
+                <div class="why-feature-copy">
+                  <h3>Flexible Scheduling</h3>
+                  <p>One-time, weekly, bi-weekly, or move-day appointments that fit your calendar.</p>
+                </div>
               </article>
 
               <article class="why-feature-card reveal-on-scroll">
                 <span class="why-feature-icon" aria-hidden="true">
-                  <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l1.9 5.6L19.5 10.5l-5.6 1.9L12 18l-1.9-5.6-5.6-1.9 5.6-1.9z"/></svg>
+                  <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l1.9 5.6L19.5 10.5l-5.6 1.9L12 18l-1.9-5.6-5.6-1.9 5.6-1.9z"/></svg>
                 </span>
-                <h3>Detail-Oriented Cleaning</h3>
-                <p>Thorough room-by-room checklists covering baseboards, counters, and fixtures.</p>
+                <div class="why-feature-copy">
+                  <h3>Detail-Oriented Cleaning</h3>
+                  <p>Thorough room-by-room checklists covering baseboards, counters, and fixtures.</p>
+                </div>
               </article>
 
               <article class="why-feature-card reveal-on-scroll">
                 <span class="why-feature-icon" aria-hidden="true">
-                  <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+                  <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
                 </span>
-                <h3>Professional &amp; Friendly</h3>
-                <p>Courteous, uniformed team focused on your complete satisfaction every visit.</p>
+                <div class="why-feature-copy">
+                  <h3>Professional &amp; Friendly</h3>
+                  <p>Courteous, uniformed team focused on your complete satisfaction every visit.</p>
+                </div>
               </article>
             </div>
           </div>
@@ -790,6 +805,6 @@
     <a class="btn btn-primary mobile-sticky-btn" href="#estimateCard">Free Quote</a>
   </div>
 
-  <script src="./app.js?v=0.105.0"></script>
+  <script src="./app.js?v=0.106.0"></script>
 </body>
 </html>

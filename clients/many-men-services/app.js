@@ -172,9 +172,9 @@
     }
   }
 
-  // Mobile Sticky Call / Quote Bar (appears after scrolling past hero CTA; yields to cookie banner)
+  // Mobile Sticky Call / Quote Bar (appears only after scrolling past .hero-banner; yields to cookie banner)
   const stickyBar = document.getElementById("mobileStickyBar");
-  const heroActions = document.getElementById("heroActions");
+  const heroBanner = document.getElementById("heroBanner") || document.querySelector(".hero-banner");
   const cookieBannerEl = document.getElementById("cookieConsentBanner");
   let heroScrolledPast = false;
 
@@ -184,14 +184,14 @@
     stickyBar.classList.toggle("is-shown", heroScrolledPast && !cookieVisible);
   }
 
-  if (stickyBar && heroActions && typeof IntersectionObserver === "function") {
+  if (stickyBar && heroBanner && typeof IntersectionObserver === "function") {
     const heroObs = new IntersectionObserver((entries) => {
       entries.forEach((entry) => {
-        heroScrolledPast = !entry.isIntersecting && entry.boundingClientRect.top < 0;
+        heroScrolledPast = !entry.isIntersecting && entry.boundingClientRect.bottom <= 0;
         syncStickyBarVisibility();
       });
     }, { threshold: 0 });
-    heroObs.observe(heroActions);
+    heroObs.observe(heroBanner);
   }
 
   // Customer Testimonials Carousel (3-card desktop / 1-card mobile, 5500ms autoplay, hover pause, swipe)
