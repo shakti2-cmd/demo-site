@@ -36,11 +36,22 @@
       <p>We do not sell personal data. Visitors may request access or deletion of contact details or clear browser storage anytime.</p>
     </div>
   </main>
-  <footer class="site-footer">
-    <div class="container footer-inner">
-      <p>&copy; 2026 Many Men Services.</p>
-      <div class="footer-links"><a href="./index.html">Home</a><a href="./terms.html">Terms</a><a href="./privacy.html">Privacy</a></div>
+  <footer class="site-footer site-footer-compact">
+    <div class="footer-legal-bar">
+      <div class="container footer-inner">
+        <div class="footer-legal-left">
+          <p class="footer-copyright">&copy; <span id="footerYear">2026</span> Many Men Services. All rights reserved.</p>
+        </div>
+        <div class="footer-links">
+          <a href="./index.html">Home</a>
+          <span class="footer-sep" aria-hidden="true"></span>
+          <a href="./terms.html">Terms of Service</a>
+          <span class="footer-sep" aria-hidden="true"></span>
+          <a href="./privacy.html">Privacy Policy</a>
+        </div>
+      </div>
     </div>
   </footer>
+  <script>var y=document.getElementById("footerYear");if(y)y.textContent=String(new Date().getFullYear());</script>
 </body>
 </html>

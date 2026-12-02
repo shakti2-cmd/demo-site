@@ -27,20 +27,91 @@
   }
 
   const form = document.getElementById("estimateForm");
+  const successPanel = document.getElementById("estimateSuccessPanel");
+  const successText = document.getElementById("estimateSuccessText");
+  const sendAnotherBtn = document.getElementById("sendAnotherBtn");
+
   if (form) {
-    const status = form.querySelector(".form-status");
+    const nameInput = document.getElementById("estName");
+    const phoneInput = document.getElementById("estPhone");
+    const emailInput = document.getElementById("estEmail");
+    const serviceSel = document.getElementById("estService");
+    const nameErr = document.getElementById("estNameError");
+    const phoneErr = document.getElementById("estPhoneError");
+    const emailErr = document.getElementById("estEmailError");
+    const serviceErr = document.getElementById("estServiceError");
+    const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
+    function clearErr(input, err) {
+      if (input) input.classList.remove("is-invalid");
+      if (err) err.textContent = "";
+    }
+
+    if (nameInput) nameInput.addEventListener("input", () => clearErr(nameInput, nameErr));
+    if (phoneInput) phoneInput.addEventListener("input", () => clearErr(phoneInput, phoneErr));
+    if (emailInput) emailInput.addEventListener("input", () => clearErr(emailInput, emailErr));
+    if (serviceSel) serviceSel.addEventListener("change", () => clearErr(serviceSel, serviceErr));
+
     form.addEventListener("submit", (event) => {
       event.preventDefault();
-      if (!form.reportValidity()) return;
-      const nameInput = form.querySelector('input[name="name"]');
-      const serviceSelect = form.querySelector('select[name="service"]');
-      const caller = nameInput ? nameInput.value.trim() : "Homeowner";
-      const service = serviceSelect ? serviceSelect.value : "Cleaning Service";
-      if (status) {
-        status.textContent = `Quote request logged for ${caller} (${service}) in this demo preview. For live Atlanta scheduling, call Many Men Services at (404) 399-4765.`;
+      clearErr(nameInput, nameErr);
+      clearErr(phoneInput, phoneErr);
+      clearErr(emailInput, emailErr);
+      clearErr(serviceSel, serviceErr);
+
+      let firstInvalid = null;
+      const caller = nameInput ? nameInput.value.trim() : "";
+      const phone = phoneInput ? phoneInput.value.trim() : "";
+      const email = emailInput ? emailInput.value.trim() : "";
+      const service = serviceSel ? serviceSel.value.trim() : "";
+
+      if (!caller) {
+        if (nameInput) nameInput.classList.add("is-invalid");
+        if (nameErr) nameErr.textContent = "Please enter your name.";
+        firstInvalid = firstInvalid || nameInput;
+      }
+      if (!phone || phone.replace(/\D/g, "").length < 7) {
+        if (phoneInput) phoneInput.classList.add("is-invalid");
+        if (phoneErr) phoneErr.textContent = "Please enter a valid phone number.";
+        firstInvalid = firstInvalid || phoneInput;
+      }
+      if (!email || !emailPattern.test(email)) {
+        if (emailInput) emailInput.classList.add("is-invalid");
+        if (emailErr) emailErr.textContent = "Please enter a valid email address.";
+        firstInvalid = firstInvalid || emailInput;
+      }
+      if (!service) {
+        if (serviceSel) serviceSel.classList.add("is-invalid");
+        if (serviceErr) serviceErr.textContent = "Please choose a cleaning service.";
+        firstInvalid = firstInvalid || serviceSel;
+      }
+
+      if (firstInvalid) {
+        firstInvalid.focus();
+        return;
+      }
+
+      if (successPanel && successText) {
+        successText.textContent = `Thank you, ${caller}! Your ${service} quote request has been logged in this preview. For immediate Atlanta scheduling, call or text Many Men Services at (404) 399-4765.`;
+        form.hidden = true;
+        successPanel.hidden = false;
       }
       form.reset();
     });
+
+    if (sendAnotherBtn && successPanel) {
+      sendAnotherBtn.addEventListener("click", () => {
+        successPanel.hidden = true;
+        form.hidden = false;
+        if (nameInput) nameInput.focus();
+      });
+    }
+  }
+
+  // Dynamic Footer Copyright Year
+  const footerYearEl = document.getElementById("footerYear");
+  if (footerYearEl) {
+    footerYearEl.textContent = String(new Date().getFullYear());
   }
 
   // Service Card & Custom Quote Preselection (#estimateForm)
