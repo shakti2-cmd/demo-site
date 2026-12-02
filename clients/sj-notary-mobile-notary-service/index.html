@@ -7,14 +7,14 @@
   <title>SJ's Mobile Notary Services — 24-Hour Mobile Notary Public</title>
   <link rel="icon" type="image/svg+xml" href="./favicon.svg" />
   <link rel="preload" as="image" href="./assets/hero-notary.webp" fetchpriority="high" />
-  <link rel="stylesheet" href="./styles.css?v=1.2.0" />
+  <link rel="stylesheet" href="./styles.css?v=1.3.0" />
 </head>
 <body data-preview-mode="client">
   <aside id="proposalPreviewBar" class="proposal-bar" role="region" aria-label="Proposal preview controls">
     <div class="container proposal-bar-inner">
       <div class="proposal-bar-meta">
         <button id="bookCallBarBtn" class="proposal-badge-btn" type="button">Book a Call</button>
-        <span class="proposal-text">Prepared for <strong class="proposal-client-name">SJ's Mobile Notary Services</strong> <span class="proposal-version">v1.2.0</span></span>
+        <span class="proposal-text">Prepared for <strong class="proposal-client-name">SJ's Mobile Notary Services</strong> <span class="proposal-version">v1.3.0</span></span>
       </div>
     </div>
   </aside>
@@ -299,70 +299,108 @@
       </div>
     </section>
 
-    <section id="faqs" class="section section-alt">
+    <section id="faqs" class="section faq-section">
       <div class="container">
-        <div class="section-head">
-          <p class="eyebrow">Frequently Asked Questions</p>
-          <h2>What to expect at your mobile signing</h2>
+        <div class="section-head section-head-center">
+          <p class="eyebrow eyebrow-flanked">Frequently Asked Questions</p>
+          <h2>What to Expect at Your Mobile Signing</h2>
         </div>
-        <div class="faq-list">
-          <div class="faq-item">
-            <button class="faq-trigger" type="button" aria-expanded="false">
-              <span>What do I need to bring to my mobile notary appointment?</span>
-              <span class="faq-icon" aria-hidden="true">+</span>
-            </button>
-            <div class="faq-panel" hidden>
-              <p>Please have an unexpired government-issued photo ID (such as a driver's license, state ID, or passport), your complete unsigned documents ready to sign in the notary's presence, and any required witnesses if specified by your document.</p>
+        <div class="faq-split">
+          <div class="faq-media reveal-on-scroll">
+            <div class="faq-media-frame">
+              <img src="./assets/hero-notary.webp" alt="Close-up of a brass notary public stamp, crimson wax seal, fountain pen, and signed legal documents" width="1600" height="900" loading="lazy" decoding="async" />
             </div>
           </div>
-          <div class="faq-item">
-            <button class="faq-trigger" type="button" aria-expanded="false">
-              <span>Do you really offer 24-hour service without an appointment?</span>
-              <span class="faq-icon" aria-hidden="true">+</span>
-            </button>
-            <div class="faq-panel" hidden>
-              <p>Yes. SJ's Mobile Notary Services provides 24-hour mobile notary coverage across Harris County and surrounding areas, accommodating urgent hospital visits, residential signings, evening hours, and weekend requests.</p>
+          <div class="faq-list">
+            <div class="faq-item is-open">
+              <button class="faq-trigger" type="button" aria-expanded="true">
+                <span>What do I need to bring to my mobile notary appointment?</span>
+                <span class="faq-icon" aria-hidden="true">
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>
+                </span>
+              </button>
+              <div class="faq-panel">
+                <p>Please have an unexpired government-issued photo ID (such as a driver's license, state ID, or passport), your complete unsigned documents ready to sign in the notary's presence, and any required witnesses if specified by your document.</p>
+              </div>
             </div>
-          </div>
-          <div class="faq-item">
-            <button class="faq-trigger" type="button" aria-expanded="false">
-              <span>Which payment methods do you accept?</span>
-              <span class="faq-icon" aria-hidden="true">+</span>
-            </button>
-            <div class="faq-panel" hidden>
-              <p>We accept Cash App Pay, Apple Pay, Google Pay, Visa, Mastercard, American Express, Discover, and JCB for fast, convenient on-site checkout.</p>
+            <div class="faq-item">
+              <button class="faq-trigger" type="button" aria-expanded="false">
+                <span>Do you really offer 24-hour service without an appointment?</span>
+                <span class="faq-icon" aria-hidden="true">
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>
+                </span>
+              </button>
+              <div class="faq-panel" hidden>
+                <p>Yes. SJ's Mobile Notary Services provides 24-hour mobile notary coverage across Harris County and surrounding areas, accommodating urgent hospital visits, residential signings, evening hours, and weekend requests.</p>
+              </div>
             </div>
-          </div>
-          <div class="faq-item">
-            <button class="faq-trigger" type="button" aria-expanded="false">
-              <span>Can a notary draft legal documents or give legal advice?</span>
-              <span class="faq-icon" aria-hidden="true">+</span>
-            </button>
-            <div class="faq-panel" hidden>
-              <p>No. A Notary Public serves as an impartial witness to verify identity and notarize signatures. We are not attorneys licensed to practice law and cannot draft legal forms or offer legal advice.</p>
+            <div class="faq-item">
+              <button class="faq-trigger" type="button" aria-expanded="false">
+                <span>Which payment methods do you accept?</span>
+                <span class="faq-icon" aria-hidden="true">
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>
+                </span>
+              </button>
+              <div class="faq-panel" hidden>
+                <p>We accept Cash App Pay, Apple Pay, Google Pay, Visa, Mastercard, American Express, Discover, and JCB for fast, convenient on-site checkout.</p>
+              </div>
+            </div>
+            <div class="faq-item">
+              <button class="faq-trigger" type="button" aria-expanded="false">
+                <span>Can a notary draft legal documents or give legal advice?</span>
+                <span class="faq-icon" aria-hidden="true">
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>
+                </span>
+              </button>
+              <div class="faq-panel" hidden>
+                <p>No. A Notary Public serves as an impartial witness to verify identity and notarize signatures. We are not attorneys licensed to practice law and cannot draft legal forms or offer legal advice.</p>
+              </div>
             </div>
           </div>
         </div>
       </div>
     </section>
 
-    <section id="consultation" class="section">
+    <section id="consultation" class="section consult-section">
+      <div class="consult-backdrop" aria-hidden="true">
+        <img src="./assets/hero-notary.webp" alt="" class="consult-bg-img" width="1600" height="900" loading="lazy" decoding="async" />
+        <div class="consult-scrim"></div>
+        <svg class="consult-wave" viewBox="0 0 640 240" preserveAspectRatio="none" focusable="false">
+          <path d="M0 70C155 45 270 145 430 165C520 176 585 158 640 140V240H0V70Z" fill="rgba(176,14,14,0.22)"/>
+          <path d="M0 135C165 110 315 205 510 198C565 196 608 188 640 176V240H0V135Z" fill="rgba(176,14,14,0.34)"/>
+        </svg>
+      </div>
       <div class="container consult-grid">
-        <div>
-          <p class="eyebrow">Request a Mobile Notary</p>
-          <h2>We are here to serve you</h2>
-          <p class="section-copy">Tell us what document you need notarized and where we should meet you across Harris County and surrounding areas. For immediate 24-hour dispatch, call directly.</p>
-          <div class="office-meta">
-            <p><strong>24-Hour Dispatch:</strong> <a href="tel:+14049190273">(404) 919-0273</a></p>
-            <p><strong>Service Area:</strong> Harris County and surrounding areas</p>
-            <p><strong>Facebook:</strong> <a href="https://www.facebook.com/SJNotaryonthego/" target="_blank" rel="noopener noreferrer">facebook.com/SJNotaryonthego</a></p>
+        <div class="consult-info">
+          <p class="eyebrow eyebrow-flanked consult-eyebrow">Request a Mobile Notary</p>
+          <h2>We Are Here to Serve You</h2>
+          <p class="section-copy">Tell us what document you need notarized and where we should meet you across Harris County and surrounding areas. For immediate 24-hour dispatch, call us directly.</p>
+          <div class="consult-highlights">
+            <div class="consult-highlight">
+              <span class="consult-highlight-icon" aria-hidden="true">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/></svg>
+              </span>
+              <div>
+                <span class="consult-highlight-label">24-Hour Dispatch</span>
+                <a class="consult-highlight-value" href="tel:+14049190273">(404) 919-0273</a>
+              </div>
+            </div>
+            <div class="consult-highlight">
+              <span class="consult-highlight-icon" aria-hidden="true">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>
+              </span>
+              <div>
+                <span class="consult-highlight-label">Service Area</span>
+                <span class="consult-highlight-value">Harris County &amp; Surrounding Areas</span>
+              </div>
+            </div>
           </div>
           <div class="payment-box" aria-label="Accepted payment methods">
             <span class="payment-label">Accepted Payments</span>
             <div class="payment-pills">
-              <span>Cash App Pay</span>
               <span>Apple Pay</span>
               <span>Google Pay</span>
+              <span>Cash App Pay</span>
               <span>Visa</span>
               <span>Mastercard</span>
               <span>Amex</span>
@@ -372,22 +410,57 @@
           </div>
         </div>
         <form id="consultForm" class="consult-form" novalidate>
-          <label for="conName">Full Name</label>
-          <input id="conName" name="name" type="text" required placeholder="Jordan Taylor" />
-          <label for="conContact">Phone Number or Email</label>
-          <input id="conContact" name="contact" type="text" required placeholder="(404) 555-0148 or name@email.com" />
-          <label for="conMatter">Document Type</label>
-          <select id="conMatter" name="matter">
-            <option value="Wills & Trusts">Wills &amp; Trusts</option>
-            <option value="Power of Attorney">Power of Attorney</option>
-            <option value="Real Estate / Deeds / Loan & Mortgage">Real Estate / Deeds / Loan &amp; Mortgage</option>
-            <option value="Medical Documents">Medical Documents</option>
-            <option value="Affidavits / Contracts / Other Legal Documents">Affidavits / Contracts / Other Legal Documents</option>
-          </select>
-          <label for="conLocation">Signing Location &amp; Preferred Time</label>
-          <input id="conLocation" name="location" type="text" required placeholder="Home / Hospital / Office — Today at 4:00 PM" />
-          <button class="btn btn-accent btn-full" type="submit">Request Mobile Notary</button>
-          <p class="form-status" role="status" aria-live="polite"></p>
+          <div class="form-field">
+            <label for="conName">Full Name <span class="req" aria-hidden="true">*</span></label>
+            <div class="input-wrap">
+              <span class="field-icon" aria-hidden="true">
+                <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+              </span>
+              <input id="conName" name="name" type="text" required placeholder="Jordan Taylor" autocomplete="name" />
+            </div>
+          </div>
+          <div class="form-field">
+            <label for="conContact">Phone Number or Email <span class="req" aria-hidden="true">*</span></label>
+            <div class="input-wrap">
+              <span class="field-icon" aria-hidden="true">
+                <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/></svg>
+              </span>
+              <input id="conContact" name="contact" type="text" required placeholder="(404) 555-0148 or name@email.com" />
+            </div>
+          </div>
+          <div class="form-field">
+            <label for="conMatter">Document Type <span class="req" aria-hidden="true">*</span></label>
+            <div class="input-wrap">
+              <span class="field-icon" aria-hidden="true">
+                <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
+              </span>
+              <select id="conMatter" name="matter" required>
+                <option value="Wills & Trusts">Wills &amp; Trusts</option>
+                <option value="Power of Attorney">Power of Attorney</option>
+                <option value="Real Estate / Deeds / Loan & Mortgage">Real Estate / Deeds / Loan &amp; Mortgage</option>
+                <option value="Medical Documents">Medical Documents</option>
+                <option value="Affidavits / Contracts / Other Legal Documents">Affidavits / Contracts / Other Legal Documents</option>
+              </select>
+            </div>
+          </div>
+          <div class="form-field">
+            <label for="conLocation">Signing Location &amp; Preferred Time <span class="req" aria-hidden="true">*</span></label>
+            <div class="input-wrap">
+              <span class="field-icon" aria-hidden="true">
+                <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+              </span>
+              <input id="conLocation" name="location" type="text" required placeholder="Home / Hospital / Office — Today at 4:00 PM" />
+            </div>
+          </div>
+          <button class="btn btn-accent btn-full consult-submit-btn" type="submit">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>
+            <span class="submit-label">Request Mobile Notary</span>
+          </button>
+          <p class="form-privacy-note">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+            <span>Your information is kept private and will only be used to coordinate your notary service.</span>
+          </p>
+          <p class="form-status" role="status" aria-live="polite" hidden></p>
         </form>
       </div>
     </section>
@@ -473,6 +546,6 @@
     </div>
   </aside>
 
-  <script src="./app.js?v=1.2.0"></script>
+  <script src="./app.js?v=1.3.0"></script>
 </body>
 </html>

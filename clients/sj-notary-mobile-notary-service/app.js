@@ -89,29 +89,73 @@
     }
   }
 
-  document.querySelectorAll(".faq-trigger").forEach((trigger) => {
+  const faqTriggers = Array.from(document.querySelectorAll(".faq-trigger"));
+  faqTriggers.forEach((trigger) => {
     trigger.addEventListener("click", () => {
-      const expanded = trigger.getAttribute("aria-expanded") === "true";
-      const panel = trigger.nextElementSibling;
-      const icon = trigger.querySelector(".faq-icon");
-      trigger.setAttribute("aria-expanded", String(!expanded));
-      if (panel) panel.hidden = expanded;
-      if (icon) icon.textContent = expanded ? "+" : "−";
+      const wasExpanded = trigger.getAttribute("aria-expanded") === "true";
+      faqTriggers.forEach((other) => {
+        other.setAttribute("aria-expanded", "false");
+        const otherPanel = other.nextElementSibling;
+        if (otherPanel) otherPanel.hidden = true;
+        const otherItem = other.closest(".faq-item");
+        if (otherItem) otherItem.classList.remove("is-open");
+      });
+      if (!wasExpanded) {
+        trigger.setAttribute("aria-expanded", "true");
+        const panel = trigger.nextElementSibling;
+        if (panel) panel.hidden = false;
+        const item = trigger.closest(".faq-item");
+        if (item) item.classList.add("is-open");
+      }
     });
   });
 
   const form = document.getElementById("consultForm");
   if (form) {
     const status = form.querySelector(".form-status");
+    const submitBtn = form.querySelector('button[type="submit"]');
+    const submitLabel = submitBtn ? submitBtn.querySelector(".submit-label") : null;
+    const fields = Array.from(form.querySelectorAll("input[required], select[required]"));
+
+    fields.forEach((field) => {
+      field.addEventListener("input", () => field.removeAttribute("aria-invalid"));
+    });
+
     form.addEventListener("submit", (event) => {
       event.preventDefault();
-      if (!form.reportValidity()) return;
+      let firstInvalid = null;
+      fields.forEach((field) => {
+        const empty = !field.value.trim();
+        field.setAttribute("aria-invalid", String(empty));
+        if (empty && !firstInvalid) firstInvalid = field;
+      });
+
+      if (firstInvalid) {
+        if (status) {
+          status.hidden = false;
+          status.className = "form-status is-error";
+          status.textContent = "Please complete all required fields (*) so we can coordinate your mobile notary visit.";
+        }
+        firstInvalid.focus();
+        return;
+      }
+
       const nameInput = form.querySelector('input[name="name"]');
       const contactName = nameInput ? nameInput.value.trim() : "Client";
-      if (status) {
-        status.textContent = `Thank you, ${contactName}. Your mobile notary request is logged in this demo preview — for live 24-hour dispatch across Harris County, call SJ's Mobile Notary Services at (404) 919-0273.`;
-      }
-      form.reset();
+      if (submitBtn) submitBtn.disabled = true;
+      if (submitLabel) submitLabel.textContent = "Sending Request...";
+
+      window.setTimeout(() => {
+        if (status) {
+          status.hidden = false;
+          status.className = "form-status is-success";
+          status.textContent = `Thank you, ${contactName}. Your mobile notary request is logged in this demo preview — for immediate 24-hour dispatch across Harris County, call SJ's Mobile Notary Services at (404) 919-0273.`;
+        }
+        if (submitBtn) submitBtn.disabled = false;
+        if (submitLabel) submitLabel.textContent = "Request Mobile Notary";
+        fields.forEach((field) => field.removeAttribute("aria-invalid"));
+        form.reset();
+      }, 280);
     });
   }
 
