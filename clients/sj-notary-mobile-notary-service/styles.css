@@ -203,32 +203,13 @@ body[data-preview-mode="template"] #proposalPreviewBar,
   gap: 0.32rem;
 }
 
-.nav-link::after {
-  content: "";
-  position: absolute;
-  left: 0;
-  right: 0;
-  bottom: 4px;
-  height: 2px;
-  border-radius: 2px;
-  background: var(--accent);
-  transform: scaleX(0);
-  transform-origin: center;
-  transition: transform 0.2s ease;
-}
-
 .nav-link:hover,
 .nav-link.is-active {
-  color: var(--navy-dark);
+  color: var(--accent);
 }
 
 .nav-link.is-active {
   font-weight: 600;
-}
-
-.nav-link.is-active::after,
-.nav-link:hover::after {
-  transform: scaleX(1);
 }
 
 .nav-chevron {
@@ -439,25 +420,8 @@ body[data-preview-mode="template"] #proposalPreviewBar,
   margin-bottom: 1.25rem;
 }
 
-.hero-highlight-wrap {
-  position: relative;
-  display: inline-block;
-  padding-bottom: 0.22rem;
-}
-
 .hero-highlight {
   color: var(--gold-soft);
-}
-
-.hero-crimson-arc {
-  position: absolute;
-  left: 50%;
-  bottom: -6px;
-  transform: translateX(-50%);
-  width: 86%;
-  height: 12px;
-  color: var(--accent);
-  pointer-events: none;
 }
 
 .hero-lead {
@@ -539,7 +503,13 @@ body[data-preview-mode="template"] #proposalPreviewBar,
   display: inline-flex;
   align-items: center;
   justify-content: center;
+  line-height: 0;
   flex-shrink: 0;
+}
+
+.trust-icon svg {
+  display: block;
+  margin: 0;
 }
 
 .trust-item strong {
@@ -863,15 +833,7 @@ body[data-preview-mode="template"] #proposalPreviewBar,
   font-size: clamp(1.9rem, 3.2vw, 2.5rem);
   line-height: 1.18;
   color: var(--navy-dark);
-  margin-bottom: 0.55rem;
-}
-
-.about-crimson-arc {
-  display: block;
-  width: 168px;
-  height: 12px;
-  color: var(--accent);
-  margin-bottom: 1.25rem;
+  margin-bottom: 1.05rem;
 }
 
 .about-lead {
@@ -1080,7 +1042,7 @@ body[data-preview-mode="template"] #proposalPreviewBar,
 }
 
 .step-item a:hover {
-  text-decoration: underline;
+  color: var(--accent-hover);
 }
 
 .step-arrow {
@@ -1475,7 +1437,6 @@ body[data-preview-mode="template"] #proposalPreviewBar,
 
 a.consult-highlight-value:hover {
   color: #E9BD76;
-  text-decoration: underline;
 }
 
 .payment-box {
@@ -1500,15 +1461,24 @@ a.consult-highlight-value:hover {
   gap: 0.5rem;
 }
 
-.payment-pills span {
-  font-size: 0.78rem;
-  font-weight: 700;
-  color: var(--navy-dark);
+.pay-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  height: 32px;
+  padding: 0 0.55rem;
   background: #ffffff;
-  border: 1px solid rgba(255, 255, 255, 0.9);
-  border-radius: 7px;
-  padding: 0.34rem 0.72rem;
+  border: 1px solid rgba(255, 255, 255, 0.92);
+  border-radius: 6px;
   box-shadow: 0 4px 10px rgba(4, 16, 30, 0.2);
+}
+
+.pay-badge img {
+  display: block;
+  height: 19px;
+  width: auto;
+  max-width: 64px;
+  object-fit: contain;
 }
 
 .consult-form {
@@ -1708,11 +1678,7 @@ a.consult-highlight-value:hover {
 .footer-brand-link {
   display: inline-flex;
   align-items: center;
-  background: #ffffff;
-  padding: 0.45rem 0.8rem;
-  border-radius: 10px;
-  box-shadow: 0 8px 20px rgba(4, 16, 30, 0.28);
-  margin-bottom: 1.15rem;
+  margin-bottom: 1.1rem;
   transition: transform 0.2s ease;
 }
 
@@ -1722,9 +1688,10 @@ a.consult-highlight-value:hover {
 
 .footer-logo {
   display: block;
-  height: 52px;
+  height: 62px;
   width: auto;
   object-fit: contain;
+  filter: drop-shadow(0 4px 12px rgba(4, 16, 30, 0.35));
 }
 
 .footer-tagline {
@@ -1768,15 +1735,7 @@ a.consult-highlight-value:hover {
   font-size: 1.12rem;
   font-weight: 700;
   color: #ffffff;
-  margin-bottom: 0.35rem;
-}
-
-.footer-heading-arc {
-  display: block;
-  width: 66px;
-  height: 8px;
-  color: var(--accent);
-  margin-bottom: 1.1rem;
+  margin-bottom: 1rem;
 }
 
 .footer-nav-list {
@@ -1888,17 +1847,17 @@ a.footer-contact-item:focus-visible strong {
 .footer-payments {
   display: flex;
   flex-wrap: wrap;
-  gap: 0.4rem;
+  gap: 0.42rem;
 }
 
-.footer-payments span {
-  font-size: 0.73rem;
-  font-weight: 700;
-  color: var(--navy-dark);
-  background: #ffffff;
-  border-radius: 6px;
-  padding: 0.26rem 0.56rem;
-  box-shadow: 0 3px 8px rgba(4, 16, 30, 0.22);
+.footer-payments .pay-badge {
+  height: 30px;
+  padding: 0 0.48rem;
+}
+
+.footer-payments .pay-badge img {
+  height: 18px;
+  max-width: 56px;
 }
 
 .footer-bottom {
@@ -1972,8 +1931,6 @@ a.footer-contact-item:focus-visible strong {
 .footer-pref-btn:hover,
 .footer-pref-btn:focus-visible {
   color: #E9BD76;
-  text-decoration: underline;
-  text-underline-offset: 3px;
 }
 
 .footer-link-sep {
@@ -2454,13 +2411,6 @@ a.footer-contact-item:focus-visible strong {
 
   #primaryNav.nav-links.is-open {
     display: flex;
-  }
-
-  #primaryNav .nav-link::after {
-    left: 0;
-    right: auto;
-    width: 36px;
-    bottom: 6px;
   }
 
   #primaryNav .nav-divider {
