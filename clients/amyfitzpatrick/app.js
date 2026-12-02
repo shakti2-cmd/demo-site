@@ -35,12 +35,67 @@
     });
   }
 
-  // Property Search Filter
+  // Property Search Filter + Mobile Swipe Carousel Pagination
   const filterForm = document.getElementById("propertyFilterForm");
   const locationSel = document.getElementById("filterLocation");
   const typeSel = document.getElementById("filterType");
   const summaryEl = document.getElementById("filterSummary");
+  const listingsGrid = document.getElementById("listingsGrid");
+  const listingsDots = document.getElementById("listingsDots");
   const listingCards = Array.from(document.querySelectorAll(".listing-card"));
+
+  function getVisibleListings() {
+    return listingCards.filter((card) => !card.hidden);
+  }
+
+  function syncListingsDots() {
+    if (!listingsGrid || !listingsDots) return;
+    const visible = getVisibleListings();
+    listingsDots.innerHTML = "";
+    if (visible.length <= 1) return;
+
+    visible.forEach((card, idx) => {
+      const dot = document.createElement("button");
+      dot.type = "button";
+      dot.className = "listings-dot" + (idx === 0 ? " is-active" : "");
+      dot.setAttribute("aria-label", `View featured property ${idx + 1}`);
+      dot.addEventListener("click", () => {
+        card.scrollIntoView({ behavior: "smooth", block: "nearest", inline: "center" });
+      });
+      listingsDots.appendChild(dot);
+    });
+  }
+
+  function updateActiveListingDot() {
+    if (!listingsGrid || !listingsDots) return;
+    const visible = getVisibleListings();
+    const dots = Array.from(listingsDots.querySelectorAll(".listings-dot"));
+    if (visible.length <= 1 || dots.length !== visible.length) return;
+    const gridCenter = listingsGrid.scrollLeft + listingsGrid.clientWidth / 2;
+    let closestIdx = 0;
+    let minDist = Infinity;
+    visible.forEach((card, idx) => {
+      const cardCenter = card.offsetLeft + card.offsetWidth / 2;
+      const dist = Math.abs(cardCenter - gridCenter);
+      if (dist < minDist) {
+        minDist = dist;
+        closestIdx = idx;
+      }
+    });
+    dots.forEach((d, i) => d.classList.toggle("is-active", i === closestIdx));
+  }
+
+  if (listingsGrid) {
+    let scrollRaf = null;
+    listingsGrid.addEventListener("scroll", () => {
+      if (scrollRaf) return;
+      scrollRaf = requestAnimationFrame(() => {
+        updateActiveListingDot();
+        scrollRaf = null;
+      });
+    }, { passive: true });
+    syncListingsDots();
+  }
 
   if (filterForm) {
     filterForm.addEventListener("submit", (e) => {
@@ -55,6 +110,8 @@
         card.hidden = !visible;
         if (visible) shown += 1;
       });
+      if (listingsGrid) listingsGrid.scrollTo({ left: 0, behavior: "auto" });
+      syncListingsDots();
       if (summaryEl) {
         summaryEl.textContent = shown > 0
           ? `Showing ${shown} matching Charleston & Lowcountry residence${shown === 1 ? "" : "s"}.`
