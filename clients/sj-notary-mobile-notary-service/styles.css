@@ -380,27 +380,6 @@ body[data-preview-mode="template"] #proposalPreviewBar,
   max-width: 650px;
 }
 
-.hero-eyebrow {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.75rem;
-  font-size: 0.8rem;
-  font-weight: 700;
-  text-transform: uppercase;
-  letter-spacing: 0.16em;
-  color: #e9bd76;
-  margin-bottom: 1.05rem;
-}
-
-.hero-eyebrow::after {
-  content: "";
-  width: 48px;
-  height: 1.5px;
-  border-radius: 2px;
-  background: #e9bd76;
-  opacity: 0.85;
-}
-
 .hero-banner h1 {
   color: #f8fafc;
   font-size: clamp(2.5rem, 4.4vw, 3.85rem);
@@ -411,23 +390,8 @@ body[data-preview-mode="template"] #proposalPreviewBar,
   margin-bottom: 1.35rem;
 }
 
-.hero-your-wrap {
-  position: relative;
-  display: inline-block;
-}
-
 .hero-highlight {
-  color: #e9bd76;
-}
-
-.hero-gold-arc {
-  position: absolute;
-  left: 0;
-  bottom: -6px;
-  width: 100%;
-  height: 10px;
-  color: #e9bd76;
-  pointer-events: none;
+  color: var(--gold-soft, #e9bd76);
 }
 
 .hero-lead {
@@ -516,23 +480,29 @@ body[data-preview-mode="template"] #proposalPreviewBar,
   border-left: 1px solid rgba(255, 255, 255, 0.16);
 }
 
-.trust-icon {
-  width: 40px;
-  height: 40px;
+.hero-trust-strip .trust-icon {
+  width: 44px;
+  height: 44px;
+  min-width: 44px;
   border-radius: 50%;
-  border: 1.5px solid rgba(212, 175, 106, 0.78);
-  background: rgba(212, 175, 106, 0.1);
-  color: var(--gold-soft);
+  border: 1.5px solid rgba(233, 189, 118, 0.8);
+  background: rgba(233, 189, 118, 0.1);
+  color: var(--gold-soft, #e9bd76);
   display: inline-flex;
   align-items: center;
   justify-content: center;
+  padding: 0;
+  margin: 0;
   line-height: 0;
   flex-shrink: 0;
 }
 
-.trust-icon svg {
+.hero-trust-strip .trust-icon svg {
   display: block;
+  position: static;
   margin: 0;
+  transform: none;
+  flex-shrink: 0;
 }
 
 .trust-item strong {
@@ -542,7 +512,7 @@ body[data-preview-mode="template"] #proposalPreviewBar,
   color: #ffffff;
 }
 
-.trust-item span {
+.trust-item > div > span {
   display: block;
   font-size: 0.76rem;
   line-height: 1.35;
@@ -2408,12 +2378,12 @@ a.footer-contact-item:focus-visible strong {
   }
 
   .nav-wrap {
-    min-height: 76px;
+    min-height: 68px;
     gap: 1rem;
   }
 
   .brand-logo {
-    height: 52px;
+    height: 46px;
   }
 
   #primaryNav.nav-links {
@@ -2451,42 +2421,43 @@ a.footer-contact-item:focus-visible strong {
 @media (max-width: 960px) {
   .hero-banner {
     min-height: auto;
-    padding: 3.25rem 0 0;
+    background: #06182c;
+    padding: 0 0 3rem;
     display: flex;
     flex-direction: column;
     align-items: stretch;
   }
 
-  .hero-content {
-    order: 1;
-    padding-bottom: 2.25rem;
-  }
-
-  .hero-copy {
-    width: 100%;
-    max-width: 680px;
-  }
-
   .hero-media {
     position: relative;
-    order: 2;
+    order: -1;
     inset: auto;
     width: 100%;
-    height: 300px;
+    height: 270px;
   }
 
   .hero-bg {
-    object-position: 70% center;
+    object-position: center center;
   }
 
   .hero-overlay {
     background: linear-gradient(
       180deg,
-      #08203a 0%,
-      rgba(8, 32, 58, 0.52) 26%,
-      rgba(6, 24, 44, 0.08) 62%,
-      rgba(6, 24, 44, 0.36) 100%
+      rgba(6, 24, 44, 0.16) 0%,
+      rgba(6, 24, 44, 0.36) 52%,
+      #06182c 100%
     );
+  }
+
+  .hero-content {
+    order: 1;
+    padding-top: 1.35rem;
+    padding-bottom: 0;
+  }
+
+  .hero-copy {
+    width: 100%;
+    max-width: 680px;
   }
 
   .metrics-grid {
@@ -2569,11 +2540,20 @@ a.footer-contact-item:focus-visible strong {
 
 @media (max-width: 640px) {
   .hero-banner {
-    padding: 2.75rem 0 0;
+    padding: 0 0 2.5rem;
+  }
+
+  .hero-media {
+    height: 220px;
+  }
+
+  .hero-bg {
+    object-position: 68% 35%;
   }
 
   .hero-content {
-    padding-bottom: 2rem;
+    padding-top: 1.1rem;
+    padding-bottom: 0;
   }
 
   .hero-banner h1 {
@@ -2606,16 +2586,12 @@ a.footer-contact-item:focus-visible strong {
     padding-top: 0.95rem;
   }
 
-  .hero-media {
-    height: 230px;
-  }
-
   .nav-wrap {
-    min-height: 70px;
+    min-height: 64px;
   }
 
   .brand-logo {
-    height: 46px;
+    height: 42px;
   }
 }
 

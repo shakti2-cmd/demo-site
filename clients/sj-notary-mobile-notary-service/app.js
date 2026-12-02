@@ -171,7 +171,7 @@
         "--accent-hover": "#8e0b0b",
         "--accent-soft": "#fdf2f2",
         "--gold": "#b08938",
-        "--gold-soft": "#d4af6a",
+        "--gold-soft": "#e9bd76",
         "--bg": "#faf8f5"
       }
     },
