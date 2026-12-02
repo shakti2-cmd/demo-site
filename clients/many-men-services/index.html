@@ -6,14 +6,14 @@
   <meta name="robots" content="noindex, nofollow" />
   <title>Many Men Services — Residential &amp; Commercial Cleaning in Atlanta, GA</title>
   <link rel="icon" type="image/svg+xml" href="./favicon.svg" />
-  <link rel="stylesheet" href="./styles.css" />
+  <link rel="stylesheet" href="./styles.css?v=0.101.0" />
 </head>
 <body data-preview-mode="client">
   <aside id="proposalPreviewBar" class="proposal-bar" role="region" aria-label="Proposal preview controls">
     <div class="container proposal-bar-inner">
       <div class="proposal-bar-meta">
         <button id="bookCallBarBtn" class="proposal-badge-btn" type="button">Book a Call</button>
-        <span class="proposal-text">Prepared for <strong class="proposal-client-name">Many Men Services</strong> <span class="proposal-version">v0.94.0</span></span>
+        <span class="proposal-text">Prepared for <strong class="proposal-client-name">Many Men Services</strong> <span class="proposal-version">v0.101.0</span></span>
       </div>
     </div>
   </aside>
@@ -30,20 +30,30 @@
         <a href="#why-us">Why Choose Us</a>
         <a href="#service-area">Service Area</a>
         <a href="#estimate">Contact</a>
-        <a class="btn btn-primary nav-call-btn" href="tel:+14043994765">
+        <a class="btn btn-primary nav-call-btn nav-call-mobile" href="tel:+14043994765">
           <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/></svg>
           <span>(404) 399-4765</span>
         </a>
       </nav>
+      <a class="btn btn-primary nav-call-btn nav-call-desktop" href="tel:+14043994765">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/></svg>
+        <span>(404) 399-4765</span>
+      </a>
     </div>
   </header>
 
   <main id="top">
     <section class="hero-banner">
-      <img src="./assets/hero-cleaning.webp" alt="Bright sunlit living room with fresh cleaning supplies caddy" class="hero-bg" width="1600" height="900" />
+      <img src="./assets/hero-cleaning.webp" alt="Sunlit modern living room with royal-blue cleaning caddy and fresh supplies" class="hero-bg" width="1440" height="810" />
       <div class="hero-overlay" aria-hidden="true"></div>
+      <span class="hero-sparkle hero-sparkle-1" aria-hidden="true">
+        <svg width="26" height="26" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l2.1 6.1L20 10.2l-5.9 2.1L12 18.4l-2.1-6.1L4 10.2l5.9-2.1z"/></svg>
+      </span>
+      <span class="hero-sparkle hero-sparkle-2" aria-hidden="true">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l2.1 6.1L20 10.2l-5.9 2.1L12 18.4l-2.1-6.1L4 10.2l5.9-2.1z"/></svg>
+      </span>
       <div class="container hero-content">
-        <p class="hero-eyebrow">Professional Cleaning Services</p>
+        <p class="hero-eyebrow"><span class="eyebrow-line" aria-hidden="true"></span><span>Professional Cleaning Services</span></p>
         <h1>A Cleaner, Fresher Space <span class="hero-accent">for You</span></h1>
         <p class="hero-lead">
           Reliable, detail-oriented cleaning services for homes, apartments, and small businesses across Atlanta, GA and nearby areas.
@@ -70,68 +80,180 @@
           </div>
         </div>
 
-        <div class="hero-actions">
-          <a class="btn btn-primary btn-lg" href="#estimate">Book a Cleaning</a>
-          <a class="btn btn-outline-primary btn-lg" href="tel:+14043994765">Call (404) 399-4765</a>
+        <div id="heroActions" class="hero-actions">
+          <a class="btn btn-primary btn-lg btn-pill" href="#estimate">Request a Free Quote &rarr;</a>
+          <a class="btn btn-outline-primary btn-lg btn-pill" href="tel:+14043994765">(404) 399-4765</a>
         </div>
+      </div>
+
+      <div class="hero-wave" aria-hidden="true">
+        <svg viewBox="0 0 1440 96" preserveAspectRatio="none" width="1440" height="96">
+          <path d="M0 78C260 102 560 40 920 52C1160 60 1320 28 1440 8V96H0Z" class="wave-fill-soft"/>
+          <path d="M0 90C300 96 640 58 1020 68C1220 73 1350 48 1440 28V96H0Z" class="wave-fill-primary"/>
+        </svg>
       </div>
     </section>
 
-    <section id="services" class="section">
-      <div class="container">
+    <section id="services" class="section services-section">
+      <div class="services-wave-top" aria-hidden="true">
+        <svg viewBox="0 0 1440 56" preserveAspectRatio="none" width="1440" height="56">
+          <path d="M0 0H1440V22C1180 56 840 6 480 34C240 52 90 36 0 18V0Z" class="wave-fill-soft"/>
+        </svg>
+      </div>
+      <div class="container services-container">
         <div class="section-head section-head-center">
-          <p class="eyebrow">Our Services</p>
+          <p class="eyebrow eyebrow-flanked"><span>Our Services</span></p>
           <h2>Cleaning Services We Offer</h2>
-          <span class="heading-underline" aria-hidden="true"></span>
+          <p class="section-subtitle">Professional, reliable cleaning for your home, apartment, or move.</p>
         </div>
+
         <div class="service-grid">
-          <article class="service-card">
-            <span class="service-icon" aria-hidden="true">
-              <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
-            </span>
-            <h3>Home Cleaning</h3>
-            <p>Keep your home fresh, clean, and comfortable with recurring or one-time visits.</p>
+          <article class="service-card reveal-on-scroll" data-service-select="Home Cleaning">
+            <div class="service-media">
+              <img src="./assets/hero-cleaning.webp" alt="Sunlit living room after thorough residential home cleaning" width="960" height="540" loading="lazy" />
+            </div>
+            <div class="service-card-body">
+              <span class="service-icon" aria-hidden="true">
+                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+              </span>
+              <h3>Home Cleaning</h3>
+              <p>Keep your home fresh, clean, and comfortable with recurring or one-time visits.</p>
+              <div class="service-card-foot">
+                <a class="service-arrow-btn" href="#estimate" data-service-select="Home Cleaning" aria-label="Request quote for Home Cleaning">&rarr;</a>
+              </div>
+            </div>
           </article>
-          <article class="service-card">
-            <span class="service-icon" aria-hidden="true">
-              <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="2" width="16" height="20" rx="2"/><path d="M9 22v-4h6v4"/><path d="M8 6h.01M16 6h.01M12 6h.01M12 10h.01M12 14h.01M16 10h.01M16 14h.01M8 10h.01M8 14h.01"/></svg>
-            </span>
-            <h3>Apartment Cleaning</h3>
-            <p>Thorough, detail-focused cleaning tailored for apartments and condos.</p>
+
+          <article class="service-card reveal-on-scroll" data-service-select="Apartment Cleaning">
+            <div class="service-media">
+              <img src="./assets/service-apartment.webp" alt="Spotless modern apartment kitchen and open living area" width="960" height="540" loading="lazy" />
+            </div>
+            <div class="service-card-body">
+              <span class="service-icon" aria-hidden="true">
+                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="2" width="16" height="20" rx="2"/><path d="M9 22v-4h6v4"/><path d="M8 6h.01M16 6h.01M12 6h.01M12 10h.01M12 14h.01M16 10h.01M16 14h.01M8 10h.01M8 14h.01"/></svg>
+              </span>
+              <h3>Apartment Cleaning</h3>
+              <p>Thorough, detail-focused cleaning tailored for apartments and condos.</p>
+              <div class="service-card-foot">
+                <a class="service-arrow-btn" href="#estimate" data-service-select="Apartment Cleaning" aria-label="Request quote for Apartment Cleaning">&rarr;</a>
+              </div>
+            </div>
           </article>
-          <article class="service-card">
-            <span class="service-icon" aria-hidden="true">
-              <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l1.9 5.6L19.5 10.5l-5.6 1.9L12 18l-1.9-5.6-5.6-1.9 5.6-1.9z"/><path d="M5 17l1 3 3 1-3 1-1 3-1-3-3-1 3-1z"/></svg>
-            </span>
-            <h3>Move-In / Move-Out Cleaning</h3>
-            <p>A deep top-to-bottom clean for a smooth and stress-free move.</p>
+
+          <article class="service-card reveal-on-scroll" data-service-select="Move-In / Move-Out Cleaning">
+            <div class="service-media">
+              <img src="./assets/service-move.webp" alt="Sparkling empty modern home ready for move-in or move-out" width="960" height="540" loading="lazy" />
+            </div>
+            <div class="service-card-body">
+              <span class="service-icon" aria-hidden="true">
+                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l1.9 5.6L19.5 10.5l-5.6 1.9L12 18l-1.9-5.6-5.6-1.9 5.6-1.9z"/><path d="M5 17l1 3 3 1-3 1-1 3-1-3-3-1 3-1z"/></svg>
+              </span>
+              <h3>Move-In / Move-Out Cleaning</h3>
+              <p>A deep top-to-bottom clean for a smooth and stress-free move.</p>
+              <div class="service-card-foot">
+                <a class="service-arrow-btn" href="#estimate" data-service-select="Move-In / Move-Out Cleaning" aria-label="Request quote for Move-In / Move-Out Cleaning">&rarr;</a>
+              </div>
+            </div>
           </article>
-          <article class="service-card">
-            <span class="service-icon" aria-hidden="true">
-              <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/></svg>
-            </span>
-            <h3>Custom Cleaning</h3>
-            <p>Need something specific? We tailor a cleaning plan to fit your space and schedule.</p>
+
+          <article class="service-card reveal-on-scroll" data-service-select="Custom Cleaning Plan">
+            <div class="service-media">
+              <img src="./assets/service-custom.webp" alt="Detailed custom kitchen island and cabinetry polishing" width="960" height="540" loading="lazy" />
+            </div>
+            <div class="service-card-body">
+              <span class="service-icon" aria-hidden="true">
+                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/></svg>
+              </span>
+              <h3>Custom Cleaning</h3>
+              <p>Need something specific? We tailor a cleaning plan to fit your space and schedule.</p>
+              <div class="service-card-foot">
+                <a class="service-arrow-btn" href="#estimate" data-service-select="Custom Cleaning Plan" aria-label="Request quote for Custom Cleaning">&rarr;</a>
+              </div>
+            </div>
           </article>
+        </div>
+
+        <div class="services-custom-cta reveal-on-scroll">
+          <h3>Need a different type of cleaning?</h3>
+          <p>Tell us your rooms, frequency, or special requests and we&rsquo;ll build a custom plan for your space.</p>
+          <a class="btn btn-outline-primary btn-pill" href="#estimate" data-service-select="Custom Cleaning Plan">Get a Custom Quote &rarr;</a>
         </div>
       </div>
     </section>
 
     <section id="why-us" class="why-band">
-      <div class="container why-grid">
-        <div class="why-photo">
-          <img src="./assets/why-choose-cleaning.webp" alt="Technician carefully wiping and sanitizing a kitchen countertop" width="410" height="118" loading="lazy" />
+      <div class="container">
+        <div class="why-split">
+          <div class="why-visual reveal-on-scroll">
+            <div class="why-organic-frame">
+              <img src="./assets/why-team.webp" alt="Friendly uniformed Many Men Services cleaning team holding a blue supply caddy" width="960" height="720" loading="lazy" />
+            </div>
+            <span class="why-sparkle" aria-hidden="true">
+              <svg width="28" height="28" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l2.1 6.1L20 10.2l-5.9 2.1L12 18.4l-2.1-6.1L4 10.2l5.9-2.1z"/></svg>
+            </span>
+          </div>
+
+          <div class="why-content">
+            <p class="eyebrow eyebrow-flanked eyebrow-left"><span>Why Choose Us</span></p>
+            <h2 class="why-title">
+              Why Choose <span class="why-title-accent">Many Men Services?
+                <svg class="title-curve" viewBox="0 0 240 12" preserveAspectRatio="none" aria-hidden="true"><path d="M2 9C65 2 175 2 238 9" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round"/></svg>
+              </span>
+            </h2>
+            <p class="why-subtitle">Dependable Atlanta cleaning professionals committed to spotless results, clear communication, and total peace of mind.</p>
+
+            <div class="why-feature-grid">
+              <article class="why-feature-card reveal-on-scroll">
+                <span class="why-feature-icon" aria-hidden="true">
+                  <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="m9 12 2 2 4-4"/></svg>
+                </span>
+                <h3>Reliable &amp; Trustworthy</h3>
+                <p>Consistent, vetted cleaners who treat your home and belongings with care.</p>
+              </article>
+
+              <article class="why-feature-card reveal-on-scroll">
+                <span class="why-feature-icon" aria-hidden="true">
+                  <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+                </span>
+                <h3>Flexible Scheduling</h3>
+                <p>One-time, weekly, bi-weekly, or move-day appointments that fit your calendar.</p>
+              </article>
+
+              <article class="why-feature-card reveal-on-scroll">
+                <span class="why-feature-icon" aria-hidden="true">
+                  <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l1.9 5.6L19.5 10.5l-5.6 1.9L12 18l-1.9-5.6-5.6-1.9 5.6-1.9z"/></svg>
+                </span>
+                <h3>Detail-Oriented Cleaning</h3>
+                <p>Thorough room-by-room checklists covering baseboards, counters, and fixtures.</p>
+              </article>
+
+              <article class="why-feature-card reveal-on-scroll">
+                <span class="why-feature-icon" aria-hidden="true">
+                  <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+                </span>
+                <h3>Professional &amp; Friendly</h3>
+                <p>Courteous, uniformed team focused on your complete satisfaction every visit.</p>
+              </article>
+            </div>
+          </div>
         </div>
-        <div class="why-heading">
-          <h2>Why Choose Many Men Services?</h2>
-          <span class="heading-underline" aria-hidden="true"></span>
+
+        <div class="why-category-strip reveal-on-scroll" aria-label="Cleaning specialties">
+          <div class="why-cat-item">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg>
+            <span>Homes &amp; Apartments</span>
+          </div>
+          <span class="why-cat-sep" aria-hidden="true"></span>
+          <div class="why-cat-item">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="8" width="18" height="13" rx="2"/><path d="M16 8V5a4 4 0 0 0-8 0v3"/></svg>
+            <span>Move-In / Move-Out</span>
+          </div>
+          <span class="why-cat-sep" aria-hidden="true"></span>
+          <div class="why-cat-item">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
+            <span>Custom Cleaning Plans</span>
+          </div>
         </div>
-        <ul class="why-list">
-          <li>Consistent, high-quality cleaning</li>
-          <li>Honest and professional service</li>
-          <li>Flexible and convenient scheduling</li>
-          <li>Your satisfaction is our priority</li>
-        </ul>
       </div>
     </section>
 
@@ -335,6 +457,11 @@
     </div>
   </aside>
 
-  <script src="./app.js"></script>
+  <div id="mobileStickyBar" class="mobile-sticky-bar" aria-label="Quick contact actions">
+    <a class="btn btn-outline-primary mobile-sticky-btn" href="tel:+14043994765">Call (404) 399-4765</a>
+    <a class="btn btn-primary mobile-sticky-btn" href="#estimate">Free Quote</a>
+  </div>
+
+  <script src="./app.js?v=0.101.0"></script>
 </body>
 </html>

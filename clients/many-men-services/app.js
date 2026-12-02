@@ -43,6 +43,58 @@
     });
   }
 
+  // Service Card & Custom Quote Preselection (#estimateForm)
+  function preselectService(serviceName) {
+    const estimateSec = document.getElementById("estimate");
+    const serviceSel = document.getElementById("estService");
+    const nameInput = document.getElementById("estName");
+    if (serviceSel && serviceName) {
+      const hasOption = Array.from(serviceSel.options).some((opt) => opt.value === serviceName);
+      if (hasOption) serviceSel.value = serviceName;
+    }
+    if (estimateSec) estimateSec.scrollIntoView({ behavior: "smooth" });
+    if (nameInput) setTimeout(() => nameInput.focus({ preventScroll: true }), 450);
+  }
+
+  document.querySelectorAll("[data-service-select]").forEach((el) => {
+    el.addEventListener("click", (e) => {
+      e.preventDefault();
+      e.stopPropagation();
+      preselectService(el.dataset.serviceSelect);
+    });
+  });
+
+  // Scroll Fade-In (IntersectionObserver, respects prefers-reduced-motion)
+  const revealEls = Array.from(document.querySelectorAll(".reveal-on-scroll"));
+  const prefersReduced = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  if (revealEls.length) {
+    if (prefersReduced || typeof IntersectionObserver !== "function") {
+      revealEls.forEach((el) => el.classList.add("is-visible"));
+    } else {
+      const observer = new IntersectionObserver((entries, obs) => {
+        entries.forEach((entry) => {
+          if (entry.isIntersecting) {
+            entry.target.classList.add("is-visible");
+            obs.unobserve(entry.target);
+          }
+        });
+      }, { threshold: 0.12 });
+      revealEls.forEach((el) => observer.observe(el));
+    }
+  }
+
+  // Mobile Sticky Call / Quote Bar (appears after scrolling past hero CTA)
+  const stickyBar = document.getElementById("mobileStickyBar");
+  const heroActions = document.getElementById("heroActions");
+  if (stickyBar && heroActions && typeof IntersectionObserver === "function") {
+    const heroObs = new IntersectionObserver((entries) => {
+      entries.forEach((entry) => {
+        stickyBar.classList.toggle("is-shown", !entry.isIntersecting && entry.boundingClientRect.top < 0);
+      });
+    }, { threshold: 0 });
+    heroObs.observe(heroActions);
+  }
+
   const PALETTES = [
     {
       name: "Many Men Royal Blue & Navy",
