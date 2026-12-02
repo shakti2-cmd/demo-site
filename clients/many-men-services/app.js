@@ -153,9 +153,19 @@
     });
   });
 
-  // Scroll Fade-In (IntersectionObserver, respects prefers-reduced-motion)
+  // Staggered Hero Reveal + Scroll Fade-In (IntersectionObserver, respects prefers-reduced-motion)
+  const heroRevealEls = Array.from(document.querySelectorAll(".hero-reveal"));
   const revealEls = Array.from(document.querySelectorAll(".reveal-on-scroll"));
   const prefersReduced = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  if (heroRevealEls.length) {
+    if (prefersReduced) {
+      heroRevealEls.forEach((el) => el.classList.add("is-visible"));
+    } else {
+      requestAnimationFrame(() => {
+        heroRevealEls.forEach((el) => el.classList.add("is-visible"));
+      });
+    }
+  }
   if (revealEls.length) {
     if (prefersReduced || typeof IntersectionObserver !== "function") {
       revealEls.forEach((el) => el.classList.add("is-visible"));
