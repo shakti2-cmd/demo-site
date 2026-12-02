@@ -527,6 +527,12 @@ body[data-preview-mode="template"] #proposalPreviewBar,
   transform: translateY(0);
 }
 
+@media (max-width: 380px) {
+  .hero-grid {
+    grid-template-columns: minmax(0, 1.24fr) minmax(118px, 0.76fr);
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .hero-cleaner-img {
     animation: none;
@@ -983,6 +989,12 @@ body[data-preview-mode="template"] #proposalPreviewBar,
 .reveal-on-scroll.is-visible {
   opacity: 1;
   transform: translateY(0);
+}
+
+@media (max-width: 380px) {
+  .hero-grid {
+    grid-template-columns: minmax(0, 1.24fr) minmax(118px, 0.76fr);
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -1657,6 +1669,12 @@ body[data-preview-mode="template"] #proposalPreviewBar,
   align-items: center;
   justify-content: center;
   flex-shrink: 0;
+}
+
+@media (max-width: 380px) {
+  .hero-grid {
+    grid-template-columns: minmax(0, 1.24fr) minmax(118px, 0.76fr);
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -2362,6 +2380,12 @@ a.contact-row-item:focus-visible {
   }
 }
 
+@media (max-width: 380px) {
+  .hero-grid {
+    grid-template-columns: minmax(0, 1.24fr) minmax(118px, 0.76fr);
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .contact-supplies-float {
     animation: none;
@@ -2847,10 +2871,21 @@ a.contact-row-item:focus-visible {
     padding: 2rem 0 4.25rem;
   }
 
+  .hero-section-bg::after {
+    background: linear-gradient(
+      90deg,
+      rgba(255, 255, 255, 0.88) 0%,
+      rgba(244, 248, 252, 0.72) 56%,
+      rgba(230, 240, 252, 0.28) 100%
+    );
+  }
+
   .hero-backdrop-shapes {
-    width: 78vw;
-    top: 80px;
-    right: -50px;
+    width: 39vw;
+    height: 50%;
+    top: 90px;
+    right: -25px;
+    opacity: 0.72;
   }
 
   .hero-sparkle-1 {
@@ -2938,17 +2973,23 @@ a.contact-row-item:focus-visible {
   .hero-media-col {
     grid-column: 2;
     grid-row: 1 / 5;
-    align-self: end;
-    justify-content: flex-end;
+    align-self: stretch;
+    position: relative;
+    min-height: 0;
     padding-right: 0;
     margin-left: 0;
     margin-bottom: 0;
   }
 
   .hero-cleaner-img {
-    width: 100%;
-    max-width: 195px;
-    max-height: 315px;
+    position: absolute;
+    right: -6px;
+    top: 0;
+    bottom: 0;
+    height: 100%;
+    width: auto;
+    max-width: none;
+    max-height: none;
     object-fit: contain;
     object-position: bottom right;
     -webkit-mask-image: linear-gradient(to bottom, #000 88%, transparent 100%);
@@ -3068,6 +3109,12 @@ a.contact-row-item:focus-visible {
 
   .footer-legal-bar {
     padding-bottom: calc(5rem + env(safe-area-inset-bottom, 0px));
+  }
+}
+
+@media (max-width: 380px) {
+  .hero-grid {
+    grid-template-columns: minmax(0, 1.24fr) minmax(118px, 0.76fr);
   }
 }
 
