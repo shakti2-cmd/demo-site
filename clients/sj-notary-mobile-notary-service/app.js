@@ -63,6 +63,32 @@
     }
   }
 
+  document.querySelectorAll(".service-card").forEach((card) => {
+    card.addEventListener("click", () => {
+      const wasActive = card.classList.contains("is-active");
+      document.querySelectorAll(".service-card.is-active").forEach((c) => c.classList.remove("is-active"));
+      if (!wasActive) card.classList.add("is-active");
+    });
+  });
+
+  const revealNodes = document.querySelectorAll(".about-reveal");
+  if (revealNodes.length) {
+    const prefersReduced = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    if (prefersReduced || typeof IntersectionObserver !== "function") {
+      revealNodes.forEach((el) => el.classList.add("is-visible"));
+    } else {
+      const revealObserver = new IntersectionObserver((entries, obs) => {
+        entries.forEach((entry) => {
+          if (entry.isIntersecting) {
+            entry.target.classList.add("is-visible");
+            obs.unobserve(entry.target);
+          }
+        });
+      }, { threshold: 0.16, rootMargin: "0px 0px -30px 0px" });
+      revealNodes.forEach((el) => revealObserver.observe(el));
+    }
+  }
+
   document.querySelectorAll(".faq-trigger").forEach((trigger) => {
     trigger.addEventListener("click", () => {
       const expanded = trigger.getAttribute("aria-expanded") === "true";
