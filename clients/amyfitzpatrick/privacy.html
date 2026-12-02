@@ -34,11 +34,37 @@
       <p>We do not sell personal information. Visitors may request access or deletion of contact details or clear browser storage anytime.</p>
     </div>
   </main>
-  <footer class="site-footer">
-    <div class="container footer-grid">
-      <div><strong>Amy FitzPatrick &mdash; Charleston Real Estate</strong><p>806 Johnnie Dodds, Charleston, SC 29464 &bull; +1 843-813-9505</p></div>
-      <div class="footer-links"><a href="./index.html">Home</a><a href="./terms.html">Terms of Service</a><a href="./privacy.html">Privacy Policy</a></div>
+  <footer id="footer" class="site-footer site-footer-compact">
+    <div class="container">
+      <div class="footer-bottom-bar footer-bottom-bar-compact">
+        <div class="footer-bottom-left">
+          <a class="footer-brand-mini" href="./index.html" aria-label="Amy FitzPatrick Charleston Real Estate Home">
+            <img src="./assets/amy-logo.webp" alt="Amy FitzPatrick monogram" class="footer-brand-logo footer-brand-logo-sm" width="64" height="36" loading="lazy" />
+          </a>
+          <div class="equal-housing-badge" aria-label="Equal Housing Opportunity">
+            <svg viewBox="0 0 32 28" width="22" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true">
+              <path d="M3 13L16 3l13 10"/>
+              <path d="M7 11.5V25h18V11.5"/>
+              <line x1="11" y1="16.5" x2="21" y2="16.5" stroke-width="2.2"/>
+              <line x1="11" y1="20.5" x2="21" y2="20.5" stroke-width="2.2"/>
+            </svg>
+            <span>EQUAL HOUSING<br />OPPORTUNITY</span>
+          </div>
+          <span class="footer-bottom-divider" aria-hidden="true"></span>
+          <p class="footer-legal-copy">&copy; <span id="footerYear">2026</span> Amy FitzPatrick &mdash; Charleston Real Estate &bull; 806 Johnnie Dodds, Charleston, SC 29464 &bull; (843) 813-9505</p>
+        </div>
+        <div class="footer-links footer-legal-row">
+          <a href="./index.html">Home</a>
+          <span class="footer-link-sep" aria-hidden="true"></span>
+          <a href="./terms.html">Terms of Service</a>
+          <span class="footer-link-sep" aria-hidden="true"></span>
+          <a href="./privacy.html">Privacy Policy</a>
+          <span class="footer-link-sep" aria-hidden="true"></span>
+          <a class="footer-back-top" href="#">Back to top &uarr;</a>
+        </div>
+      </div>
     </div>
   </footer>
+  <script>var y=document.getElementById("footerYear");if(y)y.textContent=String(new Date().getFullYear());</script>
 </body>
 </html>

@@ -483,4 +483,10 @@
     if (cookieEssentialBtn) cookieEssentialBtn.addEventListener("click", () => saveCookieChoice("essential"));
     document.querySelectorAll(".js-open-cookie-prefs").forEach((btn) => btn.addEventListener("click", () => { cookieBanner.hidden = false; }));
   }
+
+  // Dynamic Footer Copyright Year
+  const footerYearEl = document.getElementById("footerYear");
+  if (footerYearEl) {
+    footerYearEl.textContent = String(new Date().getFullYear());
+  }
 })();
