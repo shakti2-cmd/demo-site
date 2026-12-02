@@ -2452,49 +2452,48 @@ a.footer-contact-item:focus-visible strong {
   }
 
   .hero-banner {
+    position: relative;
+    overflow: hidden;
     min-height: auto;
     background: #06182c;
-    padding: 0 0 2.25rem;
-    display: flex;
-    flex-direction: column;
-    align-items: stretch;
+    padding: 0;
+    display: block;
   }
 
   .hero-media {
-    position: relative;
-    order: -1;
-    inset: auto;
+    position: absolute;
+    inset: 0;
     width: 100%;
-    height: 265px;
+    height: 100%;
+    z-index: 0;
   }
 
   .hero-bg {
-    object-position: 74% 26%;
+    object-position: 78% 24%;
   }
 
   .hero-overlay {
     background:
       linear-gradient(
-        180deg,
-        rgba(6, 24, 44, 0.14) 0%,
-        rgba(6, 24, 44, 0.58) 56%,
-        #06182c 94%
+        96deg,
+        rgba(6, 24, 44, 0.92) 0%,
+        rgba(6, 24, 44, 0.78) 54%,
+        rgba(6, 24, 44, 0.44) 100%
       ),
       linear-gradient(
-        90deg,
-        rgba(6, 24, 44, 0.52) 0%,
-        rgba(6, 24, 44, 0.18) 45%,
-        rgba(6, 24, 44, 0) 75%
+        180deg,
+        rgba(6, 24, 44, 0.34) 0%,
+        rgba(6, 24, 44, 0.68) 58%,
+        #06182c 92%
       );
   }
 
   .hero-content {
-    order: 1;
     position: relative;
     z-index: 2;
-    margin-top: -88px;
-    padding-top: 0;
-    padding-bottom: 0;
+    margin-top: 0;
+    padding-top: 1.5rem;
+    padding-bottom: 2.75rem;
   }
 
   .hero-copy {
@@ -2607,21 +2606,21 @@ a.footer-contact-item:focus-visible strong {
 
 @media (max-width: 640px) {
   .hero-banner {
-    padding: 0 0 3.75rem;
+    padding: 0;
   }
 
   .hero-media {
-    height: 245px;
+    height: 100%;
   }
 
   .hero-bg {
-    object-position: 74% 26%;
+    object-position: 78% 24%;
   }
 
   .hero-content {
-    margin-top: -78px;
-    padding-top: 0;
-    padding-bottom: 0;
+    margin-top: 0;
+    padding-top: 1.25rem;
+    padding-bottom: 2.5rem;
   }
 
   .hero-banner h1 {
