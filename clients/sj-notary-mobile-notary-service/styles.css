@@ -2465,25 +2465,35 @@ a.footer-contact-item:focus-visible strong {
     order: -1;
     inset: auto;
     width: 100%;
-    height: 225px;
+    height: 265px;
   }
 
   .hero-bg {
-    object-position: 74% 38%;
+    object-position: 74% 26%;
   }
 
   .hero-overlay {
-    background: linear-gradient(
-      180deg,
-      rgba(6, 24, 44, 0.16) 0%,
-      rgba(6, 24, 44, 0.36) 52%,
-      #06182c 100%
-    );
+    background:
+      linear-gradient(
+        180deg,
+        rgba(6, 24, 44, 0.14) 0%,
+        rgba(6, 24, 44, 0.58) 56%,
+        #06182c 94%
+      ),
+      linear-gradient(
+        90deg,
+        rgba(6, 24, 44, 0.52) 0%,
+        rgba(6, 24, 44, 0.18) 45%,
+        rgba(6, 24, 44, 0) 75%
+      );
   }
 
   .hero-content {
     order: 1;
-    padding-top: 1rem;
+    position: relative;
+    z-index: 2;
+    margin-top: -88px;
+    padding-top: 0;
     padding-bottom: 0;
   }
 
@@ -2597,19 +2607,20 @@ a.footer-contact-item:focus-visible strong {
 
 @media (max-width: 640px) {
   .hero-banner {
-    padding: 0 0 2.25rem;
+    padding: 0 0 3.75rem;
   }
 
   .hero-media {
-    height: 205px;
+    height: 245px;
   }
 
   .hero-bg {
-    object-position: 74% 38%;
+    object-position: 74% 26%;
   }
 
   .hero-content {
-    padding-top: 1rem;
+    margin-top: -78px;
+    padding-top: 0;
     padding-bottom: 0;
   }
 
