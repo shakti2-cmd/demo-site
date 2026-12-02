@@ -6,7 +6,7 @@
   <meta name="robots" content="noindex, nofollow" />
   <title>Privacy Policy &mdash; SJ's Mobile Notary Services</title>
   <link rel="icon" type="image/svg+xml" href="./favicon.svg" />
-  <link rel="stylesheet" href="./styles.css?v=1.3.0" />
+  <link rel="stylesheet" href="./styles.css?v=1.4.0" />
 </head>
 <body>
   <header class="site-header">
@@ -37,10 +37,17 @@
     </div>
   </main>
   <footer class="site-footer">
-    <div class="container footer-inner">
-      <p>&copy; 2026 SJ's Mobile Notary Services.</p>
-      <div class="footer-links"><a href="./index.html">Home</a><a href="./terms.html">Terms</a><a href="./privacy.html">Privacy</a></div>
+    <div class="container footer-main footer-inner">
+      <p class="footer-copyright">&copy; <span id="footerYear">2026</span> SJ's Mobile Notary Services. All Rights Reserved.</p>
+      <div class="footer-links">
+        <a href="./index.html">Home</a>
+        <span class="footer-link-sep" aria-hidden="true">|</span>
+        <a href="./terms.html">Terms of Service</a>
+        <span class="footer-link-sep" aria-hidden="true">|</span>
+        <a href="./privacy.html">Privacy Policy</a>
+      </div>
     </div>
   </footer>
+  <script>document.getElementById("footerYear").textContent = String(new Date().getFullYear());</script>
 </body>
 </html>
