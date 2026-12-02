@@ -2881,19 +2881,6 @@ a {
   box-shadow: 0 8px 18px rgba(124, 58, 237, 0.42);
 }
 
-.call-consult-pill {
-  font-family: var(--font-mono);
-  font-size: 0.72rem;
-  font-weight: 700;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  padding: 5px 12px;
-  border-radius: 999px;
-  background: rgba(139, 92, 246, 0.22);
-  color: #EDE9FE;
-  border: 1px solid rgba(167, 139, 250, 0.4);
-}
-
 .contact-card-title {
   font-family: var(--font-display);
   font-size: 1.38rem;
@@ -3196,8 +3183,7 @@ a {
   color: #0F172A;
 }
 
-[data-theme="light"] .contact-eyebrow,
-[data-theme="light"] .call-consult-pill {
+[data-theme="light"] .contact-eyebrow {
   background: #EDE9FE;
   color: #5B21B6;
   border-color: rgba(124, 58, 237, 0.28);
