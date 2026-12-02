@@ -14,15 +14,30 @@
   const menuBtn = document.getElementById("mobileMenuBtn");
   const nav = document.getElementById("primaryNav");
   if (menuBtn && nav) {
+    const closeMobileNav = () => {
+      nav.classList.remove("is-open");
+      menuBtn.setAttribute("aria-expanded", "false");
+    };
+
     menuBtn.addEventListener("click", () => {
       const open = nav.classList.toggle("is-open");
       menuBtn.setAttribute("aria-expanded", String(open));
     });
     nav.querySelectorAll("a").forEach((link) => {
-      link.addEventListener("click", () => {
-        nav.classList.remove("is-open");
-        menuBtn.setAttribute("aria-expanded", "false");
-      });
+      link.addEventListener("click", closeMobileNav);
+    });
+
+    const siteHeader = document.querySelector("header.site-header");
+    document.addEventListener("click", (event) => {
+      if (!nav.classList.contains("is-open")) return;
+      const insideHeader = siteHeader ? siteHeader.contains(event.target) : (nav.contains(event.target) || menuBtn.contains(event.target));
+      if (!insideHeader) closeMobileNav();
+    });
+    document.addEventListener("keydown", (event) => {
+      if (event.key === "Escape" && nav.classList.contains("is-open")) {
+        closeMobileNav();
+        menuBtn.focus();
+      }
     });
 
     const navAnchors = Array.from(nav.querySelectorAll("a.nav-link[href^='#']"));
