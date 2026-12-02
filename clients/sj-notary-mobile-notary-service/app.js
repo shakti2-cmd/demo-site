@@ -71,7 +71,7 @@
     });
   });
 
-  const revealNodes = document.querySelectorAll(".about-reveal");
+  const revealNodes = document.querySelectorAll(".about-reveal, .reveal-on-scroll");
   if (revealNodes.length) {
     const prefersReduced = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     if (prefersReduced || typeof IntersectionObserver !== "function") {
