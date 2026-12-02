@@ -285,15 +285,91 @@
   }
   startReviewAutoplay();
 
-  // Consultation Form
+  // CTA Inquiry Preselection (#contact)
+  function routeToContact(interestValue) {
+    const target = document.getElementById("contact");
+    const interestSel = document.getElementById("cInterest");
+    const nameInput = document.getElementById("cName");
+    if (interestSel && interestValue) {
+      const hasOption = Array.from(interestSel.options).some((opt) => opt.value === interestValue);
+      if (hasOption) interestSel.value = interestValue;
+    }
+    if (target) target.scrollIntoView({ behavior: "smooth" });
+    if (nameInput) {
+      setTimeout(() => nameInput.focus({ preventScroll: true }), 450);
+    }
+  }
+
+  document.querySelectorAll("a[data-inquiry-interest]").forEach((link) => {
+    link.addEventListener("click", (e) => {
+      e.preventDefault();
+      routeToContact(link.dataset.inquiryInterest);
+    });
+  });
+
+  // Consultation Form Validation & Personal Follow-Up Confirmation
   const consultForm = document.getElementById("consultForm");
   if (consultForm) {
     const status = consultForm.querySelector(".form-status");
+    const nameInput = document.getElementById("cName");
+    const emailInput = document.getElementById("cEmail");
+    const interestSel = document.getElementById("cInterest");
+    const nameErr = document.getElementById("cNameError");
+    const emailErr = document.getElementById("cEmailError");
+    const interestErr = document.getElementById("cInterestError");
+    const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
+    function clearFieldError(inputEl, errEl) {
+      if (inputEl) inputEl.classList.remove("is-invalid");
+      if (errEl) errEl.textContent = "";
+    }
+
+    if (nameInput) nameInput.addEventListener("input", () => clearFieldError(nameInput, nameErr));
+    if (emailInput) emailInput.addEventListener("input", () => clearFieldError(emailInput, emailErr));
+    if (interestSel) interestSel.addEventListener("change", () => clearFieldError(interestSel, interestErr));
+
     consultForm.addEventListener("submit", (e) => {
       e.preventDefault();
-      if (!consultForm.reportValidity()) return;
-      const nameVal = consultForm.querySelector('input[name="name"]')?.value.trim() || "there";
-      if (status) status.textContent = `Thank you, ${nameVal}. Amy will follow up shortly — or call (843) 813-9505 anytime.`;
+      clearFieldError(nameInput, nameErr);
+      clearFieldError(emailInput, emailErr);
+      clearFieldError(interestSel, interestErr);
+      if (status) {
+        status.textContent = "";
+        status.classList.remove("is-success");
+      }
+
+      let firstInvalid = null;
+      const nameVal = nameInput ? nameInput.value.trim() : "";
+      const emailVal = emailInput ? emailInput.value.trim() : "";
+      const interestVal = interestSel ? interestSel.value.trim() : "";
+
+      if (!nameVal) {
+        if (nameInput) nameInput.classList.add("is-invalid");
+        if (nameErr) nameErr.textContent = "Please enter your name.";
+        firstInvalid = firstInvalid || nameInput;
+      }
+
+      if (!emailVal || !emailPattern.test(emailVal)) {
+        if (emailInput) emailInput.classList.add("is-invalid");
+        if (emailErr) emailErr.textContent = "Please enter a valid email address.";
+        firstInvalid = firstInvalid || emailInput;
+      }
+
+      if (!interestVal) {
+        if (interestSel) interestSel.classList.add("is-invalid");
+        if (interestErr) interestErr.textContent = "Please select how Amy can help.";
+        firstInvalid = firstInvalid || interestSel;
+      }
+
+      if (firstInvalid) {
+        firstInvalid.focus();
+        return;
+      }
+
+      if (status) {
+        status.textContent = `Thank you, ${nameVal}! Your ${interestVal} inquiry has been received — Amy will personally follow up within 1 business day, or call (843) 813-9505 anytime.`;
+        status.classList.add("is-success");
+      }
       consultForm.reset();
     });
   }

@@ -13,7 +13,7 @@
     <div class="container proposal-bar-inner">
       <div class="proposal-bar-meta">
         <button id="bookCallBarBtn" class="proposal-badge-btn" type="button">Book a Call</button>
-        <span class="proposal-text">Prepared for <strong class="proposal-client-name">Amy FitzPatrick</strong> <span class="proposal-version">v0.97.0</span></span>
+        <span class="proposal-text">Prepared for <strong class="proposal-client-name">Amy FitzPatrick</strong> <span class="proposal-version">v0.98.0</span></span>
       </div>
     </div>
   </aside>
@@ -146,7 +146,7 @@
                 </span>
               </div>
               <p class="listing-desc">Timeless historic architecture featuring a classic Lowcountry piazza, sunlit living spaces, and walkable downtown access.</p>
-              <a class="listing-cta" href="#contact">View Property &rarr;</a>
+              <a class="listing-cta" href="#contact" data-inquiry-interest="Buying a Home">View Property &rarr;</a>
             </div>
           </article>
 
@@ -180,7 +180,7 @@
                 </span>
               </div>
               <p class="listing-desc">Serene coastal living framed by ancient live oaks, panoramic tidal marsh vistas, and effortless access to Folly Beach.</p>
-              <a class="listing-cta" href="#contact">View Property &rarr;</a>
+              <a class="listing-cta" href="#contact" data-inquiry-interest="Buying a Home">View Property &rarr;</a>
             </div>
           </article>
 
@@ -214,7 +214,7 @@
                 </span>
               </div>
               <p class="listing-desc">Thoughtfully updated interiors with modern coastal finishes, minutes from the Ravenel Bridge, harbor dining, and top schools.</p>
-              <a class="listing-cta" href="#contact">View Property &rarr;</a>
+              <a class="listing-cta" href="#contact" data-inquiry-interest="Buying a Home">View Property &rarr;</a>
             </div>
           </article>
         </div>
@@ -222,7 +222,7 @@
         <div id="listingsDots" class="listings-dots" aria-label="Featured properties carousel navigation"></div>
 
         <div class="center-cta">
-          <a class="btn btn-browse-listings" href="#contact">Browse All Charleston Listings &rarr;</a>
+          <a class="btn btn-browse-listings" href="#contact" data-inquiry-interest="Buying a Home">Browse All Charleston Listings &rarr;</a>
         </div>
       </div>
     </section>
@@ -336,7 +336,7 @@
                 </div>
               </div>
             </div>
-            <a class="btn btn-gold" href="#contact">Explore Rentals &amp; Investments &rarr;</a>
+            <a class="btn btn-gold" href="#contact" data-inquiry-interest="Investment / Renovation Advisory">Explore Rentals &amp; Investments &rarr;</a>
           </div>
         </div>
 
@@ -349,7 +349,7 @@
             <div class="stay-body">
               <h3>Carolina House</h3>
               <p>Entire home with 6 bedrooms, 4 baths, two full kitchens, and two spacious living &amp; dining areas for large group getaways.</p>
-              <a href="#contact">Check Availability &rarr;</a>
+              <a href="#contact" data-inquiry-interest="Airbnb / Short-Term Stay">Check Availability &rarr;</a>
             </div>
           </article>
 
@@ -361,7 +361,7 @@
             <div class="stay-body">
               <h3>Carolina North Side</h3>
               <p>Bright coastal duplex (3 bedrooms, 2 baths, full kitchen, sleeps 8) steps from Emerald Isle beaches.</p>
-              <a href="#contact">Check Availability &rarr;</a>
+              <a href="#contact" data-inquiry-interest="Airbnb / Short-Term Stay">Check Availability &rarr;</a>
             </div>
           </article>
 
@@ -373,7 +373,7 @@
             <div class="stay-body">
               <h3>Carolina South Side</h3>
               <p>Oceanside half of the duplex featuring 3 bedrooms, 4 beds, 2 full baths, and relaxed coastal living for up to 8 guests.</p>
-              <a href="#contact">Check Availability &rarr;</a>
+              <a href="#contact" data-inquiry-interest="Airbnb / Short-Term Stay">Check Availability &rarr;</a>
             </div>
           </article>
 
@@ -385,7 +385,7 @@
             <div class="stay-body">
               <h3>Charleston, SC House</h3>
               <p>Entire 4-bedroom, 4-full-bath residence sleeping 8 guests&mdash;ideal for Lowcountry retreats and family gatherings.</p>
-              <a href="#contact">Check Availability &rarr;</a>
+              <a href="#contact" data-inquiry-interest="Airbnb / Short-Term Stay">Check Availability &rarr;</a>
             </div>
           </article>
         </div>
@@ -449,19 +449,63 @@
 
     <section id="contact" class="contact-banner">
       <div class="contact-media" aria-hidden="true">
-        <img src="./assets/charleston-harbor.webp" alt="" width="1440" height="960" loading="lazy" />
+        <img src="./assets/service-buy.webp" alt="" width="960" height="540" loading="lazy" />
       </div>
       <div class="contact-scrim" aria-hidden="true"></div>
 
       <div class="container contact-inner">
         <div class="contact-copy">
-          <h2>Let&rsquo;s Talk Real Estate</h2>
-          <p>Have questions about buying, selling, relocating, or investing in Charleston? Send a quick note and I&rsquo;ll follow up personally.</p>
+          <p class="contact-kicker"><span>LET&rsquo;S TALK REAL ESTATE</span></p>
+          <h2>Ready to Buy, Sell, or Invest in Charleston?</h2>
+          <p class="contact-subtitle">I&rsquo;d love to hear about your goals and help you take the next step with confidence.</p>
+
+          <div class="contact-highlights" aria-label="Service highlights">
+            <div class="contact-highlight-item">
+              <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 10.5L12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1v-9.5z"/></svg>
+              <span>Local Market Expertise</span>
+            </div>
+            <span class="contact-highlight-divider" aria-hidden="true"></span>
+            <div class="contact-highlight-item">
+              <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 19h16"/><rect x="6" y="12" width="3" height="7"/><rect x="11" y="9" width="3" height="10"/><rect x="16" y="5" width="3" height="14"/></svg>
+              <span>Buy, Sell, or Invest</span>
+            </div>
+            <span class="contact-highlight-divider" aria-hidden="true"></span>
+            <div class="contact-highlight-item">
+              <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 14l-2.5 2.5a2 2 0 0 1-2.8 0L3 13.8a2 2 0 0 1 0-2.8L7.5 6.5a2 2 0 0 1 2.8 0L12 8.2l1.7-1.7a2 2 0 0 1 2.8 0L21 11a2 2 0 0 1 0 2.8l-4.5 4.5a2 2 0 0 1-2.8 0L11 15.6"/></svg>
+              <span>Personalized, Hands-On Service</span>
+            </div>
+          </div>
+
           <div class="contact-details">
-            <a href="tel:+18438139505">(843) 813-9505</a>
-            <a href="mailto:Amy@AmyFitzPatrick.com">Amy@AmyFitzPatrick.com</a>
-            <a href="mailto:afitzpatrickrealestate@gmail.com">afitzpatrickrealestate@gmail.com</a>
-            <span>806 Johnnie Dodds, Charleston, SC 29464</span>
+            <a class="contact-detail-row" href="tel:+18438139505">
+              <span class="contact-icon-badge" aria-hidden="true">
+                <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.12.96.36 1.9.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.91.34 1.85.58 2.81.7A2 2 0 0 1 22 16.92z"/></svg>
+              </span>
+              <span class="contact-detail-text">
+                <strong>(843) 813-9505</strong>
+                <small>Call or text Amy directly</small>
+              </span>
+            </a>
+
+            <a class="contact-detail-row" href="mailto:Amy@AmyFitzPatrick.com">
+              <span class="contact-icon-badge" aria-hidden="true">
+                <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/></svg>
+              </span>
+              <span class="contact-detail-text">
+                <strong>Amy@AmyFitzPatrick.com</strong>
+                <small>Direct email inquiries</small>
+              </span>
+            </a>
+
+            <div class="contact-detail-row">
+              <span class="contact-icon-badge" aria-hidden="true">
+                <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s-7-5.5-7-11a7 7 0 1 1 14 0c0 5.5-7 11-7 11z"/><circle cx="12" cy="10" r="2.5"/></svg>
+              </span>
+              <span class="contact-detail-text">
+                <strong>Charleston, SC &amp; the Lowcountry</strong>
+                <small>806 Johnnie Dodds, Charleston, SC 29464</small>
+              </span>
+            </div>
           </div>
         </div>
 
@@ -469,28 +513,42 @@
           <h3>Send a Message</h3>
           <div class="form-row-2">
             <div class="field">
-              <label for="cName">Your Name</label>
-              <input id="cName" name="name" type="text" required placeholder="Sarah M." />
+              <label for="cName">Your Name <span class="req-star" aria-hidden="true">*</span></label>
+              <input id="cName" name="name" type="text" required autocomplete="name" placeholder="Enter your name" aria-describedby="cNameError" />
+              <span id="cNameError" class="field-error" role="alert"></span>
             </div>
             <div class="field">
-              <label for="cPhone">Phone or Email</label>
-              <input id="cPhone" name="contact" type="text" required placeholder="(843) 555-0148" />
+              <label for="cPhone">Phone Number</label>
+              <input id="cPhone" name="phone" type="tel" autocomplete="tel" placeholder="(843) 555-0148" />
             </div>
           </div>
           <div class="field">
-            <label for="cInterest">How Can Amy Help?</label>
-            <select id="cInterest" name="interest">
-              <option value="Buying in Charleston">Buying a Home in Charleston</option>
+            <label for="cEmail">Email Address <span class="req-star" aria-hidden="true">*</span></label>
+            <input id="cEmail" name="email" type="email" required autocomplete="email" placeholder="Enter your email" aria-describedby="cEmailError" />
+            <span id="cEmailError" class="field-error" role="alert"></span>
+          </div>
+          <div class="field">
+            <label for="cInterest">How Can I Help? <span class="req-star" aria-hidden="true">*</span></label>
+            <select id="cInterest" name="interest" required aria-describedby="cInterestError">
+              <option value="Buying a Home">Buying a Home</option>
               <option value="Selling / Home Valuation">Selling / Home Valuation</option>
               <option value="Investment / Renovation Advisory">Investment / Renovation Advisory</option>
               <option value="Airbnb / Short-Term Stay">Airbnb / Short-Term Stay</option>
             </select>
+            <span id="cInterestError" class="field-error" role="alert"></span>
           </div>
           <div class="field">
-            <label for="cMsg">Notes &amp; Timeline</label>
-            <textarea id="cMsg" name="message" rows="2" placeholder="Target neighborhood, move-in date, or property questions"></textarea>
+            <label for="cMsg">Your Message</label>
+            <textarea id="cMsg" name="message" rows="3" placeholder="Tell me about your real estate goals, timeline, or any questions..."></textarea>
           </div>
-          <button class="btn btn-gold btn-full" type="submit">Send Message</button>
+          <button class="btn btn-gold btn-full btn-send-msg" type="submit">
+            <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 2L11 13"/><path d="M22 2l-7 20-4-9-9-4 20-7z"/></svg>
+            <span>Send Message</span>
+          </button>
+          <p class="form-reassurance">
+            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="M9 12l2 2 4-4"/></svg>
+            <span>Amy will personally follow up with you, usually within 1 business day.</span>
+          </p>
           <p class="form-status" role="status" aria-live="polite"></p>
         </form>
       </div>
