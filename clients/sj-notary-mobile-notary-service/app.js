@@ -24,6 +24,43 @@
         menuBtn.setAttribute("aria-expanded", "false");
       });
     });
+
+    const navAnchors = Array.from(nav.querySelectorAll("a.nav-link[href^='#']"));
+    const setActiveNav = (hash) => {
+      navAnchors.forEach((a) => {
+        const active = a.getAttribute("href") === hash;
+        a.classList.toggle("is-active", active);
+        if (active) a.setAttribute("aria-current", "page");
+        else a.removeAttribute("aria-current");
+      });
+    };
+
+    navAnchors.forEach((a) => {
+      a.addEventListener("click", () => setActiveNav(a.getAttribute("href")));
+    });
+
+    const trackedSections = ["#services", "#about", "#how-it-works", "#faqs"]
+      .map((sel) => document.querySelector(sel))
+      .filter(Boolean);
+
+    if (trackedSections.length) {
+      let ticking = false;
+      const updateActiveOnScroll = () => {
+        ticking = false;
+        const offset = window.scrollY + 140;
+        let currentHash = "#top";
+        for (const sec of trackedSections) {
+          if (sec.offsetTop <= offset) currentHash = `#${sec.id}`;
+        }
+        setActiveNav(currentHash);
+      };
+      window.addEventListener("scroll", () => {
+        if (!ticking) {
+          ticking = true;
+          window.requestAnimationFrame(updateActiveOnScroll);
+        }
+      }, { passive: true });
+    }
   }
 
   document.querySelectorAll(".faq-trigger").forEach((trigger) => {
