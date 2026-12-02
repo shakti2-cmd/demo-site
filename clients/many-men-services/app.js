@@ -95,6 +95,164 @@
     heroObs.observe(heroActions);
   }
 
+  // Customer Testimonials Carousel (3-card desktop / 1-card mobile, 5500ms autoplay, hover pause, swipe)
+  const TESTIMONIALS = [
+    {
+      name: "Jessica R.",
+      initials: "JR",
+      service: "Home Cleaning · Atlanta, GA",
+      quote: "Many Men Services made our entire home feel brand new. They arrived right on time, paid attention to every baseboard and kitchen counter, and left zero streaks."
+    },
+    {
+      name: "Marcus T.",
+      initials: "MT",
+      service: "Move-Out Cleaning · Marietta, GA",
+      quote: "Booked a move-out deep clean on short notice and got our full security deposit back without a single question. Super friendly crew and thorough from top to bottom."
+    },
+    {
+      name: "Angela P.",
+      initials: "AP",
+      service: "Apartment Cleaning · Sandy Springs, GA",
+      quote: "Scheduling was effortless and the team respected my work-from-home setup. My apartment kitchen and bathrooms have never sparkled like this."
+    },
+    {
+      name: "David K.",
+      initials: "DK",
+      service: "Recurring Home Cleaning · Atlanta, GA",
+      quote: "We switched to bi-weekly cleanings three months ago and it has been a lifesaver. Consistent quality every single visit and great communication."
+    },
+    {
+      name: "Tanya W.",
+      initials: "TW",
+      service: "Custom Cleaning Plan · Metro Atlanta",
+      quote: "They customized a plan around our busy family schedule and focused extra care on our living room and guest baths. Highly recommend to anyone in Atlanta!"
+    }
+  ];
+
+  const testiTrack = document.getElementById("testiTrack");
+  const testiDots = document.getElementById("testiDots");
+  const testiPrev = document.getElementById("testiPrev");
+  const testiNext = document.getElementById("testiNext");
+  const testiViewport = document.getElementById("testiViewport");
+  const testiSection = document.getElementById("testimonials");
+  let activeTesti = 0;
+  let testiTimer = null;
+
+  function isMobileTesti() {
+    return window.innerWidth <= 767;
+  }
+
+  function renderTestimonials() {
+    if (!testiTrack) return;
+    const count = isMobileTesti() ? 1 : 3;
+    const indices = count === 1
+      ? [activeTesti]
+      : [
+          (activeTesti - 1 + TESTIMONIALS.length) % TESTIMONIALS.length,
+          activeTesti,
+          (activeTesti + 1) % TESTIMONIALS.length
+        ];
+
+    testiTrack.innerHTML = indices.map((idx, pos) => {
+      const item = TESTIMONIALS[idx];
+      const isCenter = count === 1 || pos === 1;
+      return `
+        <article class="testi-card${isCenter ? " is-center" : ""}">
+          <div class="testi-card-top">
+            <span class="testi-stars" aria-label="5 out of 5 stars">&#9733;&#9733;&#9733;&#9733;&#9733;</span>
+            <span class="testi-quote-mark" aria-hidden="true">&ldquo;</span>
+          </div>
+          <p class="testi-quote">&ldquo;${item.quote}&rdquo;</p>
+          <div class="testi-author-row">
+            <span class="testi-avatar" aria-hidden="true">${item.initials}</span>
+            <div class="testi-author-meta">
+              <span class="testi-author-name">${item.name} <span class="testi-verified" title="Verified Client" aria-hidden="true">&#10003;</span></span>
+              <span class="testi-service-tag">${item.service}</span>
+            </div>
+          </div>
+        </article>
+      `;
+    }).join("");
+
+    if (testiDots) {
+      Array.from(testiDots.querySelectorAll(".testi-dot")).forEach((dot, i) => {
+        dot.classList.toggle("is-active", i === activeTesti);
+      });
+    }
+  }
+
+  if (testiTrack && testiDots) {
+    testiDots.innerHTML = TESTIMONIALS.map((item, i) => (
+      `<button type="button" class="testi-dot${i === 0 ? " is-active" : ""}" data-testi="${i}" aria-label="View review by ${item.name}"></button>`
+    )).join("");
+
+    testiDots.querySelectorAll(".testi-dot").forEach((dot) => {
+      dot.addEventListener("click", () => {
+        activeTesti = Number(dot.dataset.testi || 0);
+        renderTestimonials();
+        resetTestiAutoplay();
+      });
+    });
+
+    function startTestiAutoplay() {
+      if (prefersReduced || testiTimer) return;
+      testiTimer = setInterval(() => {
+        activeTesti = (activeTesti + 1) % TESTIMONIALS.length;
+        renderTestimonials();
+      }, 5500);
+    }
+
+    function stopTestiAutoplay() {
+      if (!testiTimer) return;
+      clearInterval(testiTimer);
+      testiTimer = null;
+    }
+
+    function resetTestiAutoplay() {
+      stopTestiAutoplay();
+      startTestiAutoplay();
+    }
+
+    if (testiPrev) testiPrev.addEventListener("click", () => { activeTesti = (activeTesti - 1 + TESTIMONIALS.length) % TESTIMONIALS.length; renderTestimonials(); resetTestiAutoplay(); });
+    if (testiNext) testiNext.addEventListener("click", () => { activeTesti = (activeTesti + 1) % TESTIMONIALS.length; renderTestimonials(); resetTestiAutoplay(); });
+
+    if (testiSection) {
+      testiSection.addEventListener("mouseenter", stopTestiAutoplay);
+      testiSection.addEventListener("mouseleave", startTestiAutoplay);
+      testiSection.addEventListener("focusin", stopTestiAutoplay);
+      testiSection.addEventListener("focusout", startTestiAutoplay);
+    }
+
+    if (testiViewport) {
+      let startX = 0;
+      testiViewport.addEventListener("touchstart", (e) => {
+        if (e.touches && e.touches.length) startX = e.touches[0].clientX;
+        stopTestiAutoplay();
+      }, { passive: true });
+      testiViewport.addEventListener("touchend", (e) => {
+        if (e.changedTouches && e.changedTouches.length) {
+          const dx = e.changedTouches[0].clientX - startX;
+          if (Math.abs(dx) >= 45) {
+            activeTesti = dx < 0
+              ? (activeTesti + 1) % TESTIMONIALS.length
+              : (activeTesti - 1 + TESTIMONIALS.length) % TESTIMONIALS.length;
+            renderTestimonials();
+          }
+        }
+        resetTestiAutoplay();
+      }, { passive: true });
+    }
+
+    let resizeTimer = null;
+    window.addEventListener("resize", () => {
+      clearTimeout(resizeTimer);
+      resizeTimer = setTimeout(renderTestimonials, 150);
+    });
+
+    renderTestimonials();
+    startTestiAutoplay();
+  }
+
   const PALETTES = [
     {
       name: "Many Men Royal Blue & Navy",
