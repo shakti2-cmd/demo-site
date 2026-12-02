@@ -345,7 +345,7 @@
         var pkgVal = document.getElementById('engagement') ? document.getElementById('engagement').value : '';
         var payload = {
           access_key: accessKeyInput ? accessKeyInput.value : 'f209d553-d938-409f-97e4-0d90b692a578',
-          subject: 'Small & Medium Business Website Inquiry (demo-site.noeljedayala.workers.dev)',
+          subject: 'Small & Medium Business Website Inquiry (noelayala.dev)',
           from_name: nameVal,
           name: nameVal,
           email: emailVal,
@@ -371,7 +371,7 @@
           if (!formStatus) return;
           var subject = encodeURIComponent('Website Inquiry - ' + (orgVal || nameVal));
           var plainBody = buildInquiryPlainText();
-          var mailtoHref = 'mailto:noeljedayala@gmail.com?subject=' + subject + '&body=' + encodeURIComponent(plainBody);
+          var mailtoHref = 'mailto:support@noelayala.dev?subject=' + subject + '&body=' + encodeURIComponent(plainBody);
 
           formStatus.className = 'form-status is-error';
           formStatus.innerHTML = '';
@@ -395,7 +395,7 @@
           copyBtn.textContent = 'Copy Inquiry Details';
           copyBtn.addEventListener('click', function () {
             if (navigator.clipboard && navigator.clipboard.writeText) {
-              navigator.clipboard.writeText('To: noeljedayala@gmail.com\n\n' + plainBody).then(function () {
+              navigator.clipboard.writeText('To: support@noelayala.dev\n\n' + plainBody).then(function () {
                 copyBtn.textContent = 'Copied! Paste into Email';
               });
             }
@@ -426,7 +426,7 @@
             var isSuccess = res.ok && (res.data.success === true || res.data.success === 'true');
             if (isSuccess) {
               contactForm.reset();
-              setFormStatus('Thank you! Your inquiry has been sent to Noel Ayala (noeljedayala@gmail.com).', 'is-success');
+              setFormStatus('Thank you! Your inquiry has been sent to Noel Ayala (support@noelayala.dev).', 'is-success');
             } else {
               showEmailFallback('Could not send via form right now. Send your pre-filled inquiry in one click below:');
             }
