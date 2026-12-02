@@ -130,44 +130,116 @@
     });
   });
 
-  // Client Testimonials Carousel (3 verified client reviews)
+  // Functional Service Cards (#services: Buy / Sell / Invest)
+  function handleServiceAction(action) {
+    if (action === "buy") {
+      const target = document.getElementById("listings");
+      if (target) target.scrollIntoView({ behavior: "smooth" });
+    } else if (action === "sell") {
+      const target = document.getElementById("contact");
+      const interestSel = document.getElementById("cInterest");
+      const nameInput = document.getElementById("cName");
+      if (interestSel) interestSel.value = "Selling / Home Valuation";
+      if (target) target.scrollIntoView({ behavior: "smooth" });
+      if (nameInput) {
+        setTimeout(() => nameInput.focus({ preventScroll: true }), 450);
+      }
+    } else if (action === "invest") {
+      const target = document.getElementById("airbnb");
+      if (target) target.scrollIntoView({ behavior: "smooth" });
+    }
+  }
+
+  document.querySelectorAll(".pillar-card[data-service-action]").forEach((card) => {
+    card.addEventListener("click", (e) => {
+      e.preventDefault();
+      handleServiceAction(card.dataset.serviceAction);
+    });
+    card.addEventListener("keydown", (e) => {
+      if (e.key === "Enter" || e.key === " ") {
+        e.preventDefault();
+        handleServiceAction(card.dataset.serviceAction);
+      }
+    });
+  });
+
+  // Client Testimonials Carousel (3 verified client reviews, 7000ms autoplay + 500ms crossfade + swipe)
   const REVIEWS = [
     {
-      quote: "“When relocating from out of state it is important that you have an agent working on your behalf who is available and very knowledgeable about the city. Amy worked hard for close to four months and ultimately helped us close on our dream home.”",
-      author: "Charleston Relocation Client — 5.0 ★"
+      quote: "When relocating from out of state it is important that you have an agent working on your behalf who is available and very knowledgeable about the city. Amy worked hard for close to four months and ultimately helped us close on our dream home.",
+      author: "CHARLESTON RELOCATION CLIENT",
+      avatar: "./assets/avatar-client-1.webp",
+      avatarAlt: "Charleston relocation client portrait",
+      photo: "./assets/service-buy.webp",
+      photoAlt: "Historic Charleston Lowcountry home with double piazza"
     },
     {
-      quote: "“Amy is an effective, pro-active real estate agent who recently helped my wife and I relocate across the country. She described schools, neighborhoods, culture, and history—resulting in closing on a home that met all our top priorities.”",
-      author: "Cross-Country Buyer — 5.0 ★"
+      quote: "Amy is an effective, pro-active real estate agent who recently helped my wife and I relocate across the country. She described schools, neighborhoods, culture, and history—resulting in closing on a home that met all our top priorities.",
+      author: "CROSS-COUNTRY BUYER",
+      avatar: "./assets/avatar-client-2.webp",
+      avatarAlt: "Cross-country Charleston buyer portrait",
+      photo: "./assets/charleston-harbor.webp",
+      photoAlt: "Charleston Harbor and Ravenel Bridge coastal skyline"
     },
     {
-      quote: "“Amy has been helping me to locate an investment property to purchase. She is extremely knowledgeable about the Charleston area and about current market pricing and conditions. I am a very happy customer.”",
-      author: "Charleston Investor — 5.0 ★"
+      quote: "Amy has been helping me to locate an investment property to purchase. She is extremely knowledgeable about the Charleston area and about current market pricing and conditions. I am a very happy customer.",
+      author: "CHARLESTON INVESTOR",
+      avatar: "./assets/avatar-client-3.webp",
+      avatarAlt: "Charleston real estate investor portrait",
+      photo: "./assets/service-invest.webp",
+      photoAlt: "Charleston Lowcountry marsh waterfront view under live oaks"
     }
   ];
 
+  const reviewPanel = document.getElementById("reviewCardPanel");
   const quoteEl = document.getElementById("reviewQuote");
   const authorEl = document.getElementById("reviewAuthor");
+  const avatarEl = document.getElementById("reviewAvatar");
+  const photoEl = document.getElementById("reviewPhoto");
   const revDots = Array.from(document.querySelectorAll(".rev-dot"));
   const revPrev = document.getElementById("reviewPrev");
   const revNext = document.getElementById("reviewNext");
   let activeRev = 0;
+  let fadeTimeout = null;
+  const prefersReducedMotion = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
-  function renderReview(idx) {
-    if (!quoteEl || !authorEl) return;
+  function applyReviewSlide(idx) {
     activeRev = (idx + REVIEWS.length) % REVIEWS.length;
-    quoteEl.textContent = REVIEWS[activeRev].quote;
-    authorEl.textContent = REVIEWS[activeRev].author;
+    const item = REVIEWS[activeRev];
+    if (quoteEl) quoteEl.textContent = item.quote;
+    if (authorEl) authorEl.textContent = item.author;
+    if (avatarEl) {
+      avatarEl.src = item.avatar;
+      avatarEl.alt = item.avatarAlt;
+    }
+    if (photoEl) {
+      photoEl.src = item.photo;
+      photoEl.alt = item.photoAlt;
+    }
     revDots.forEach((d, i) => d.classList.toggle("is-active", i === activeRev));
   }
 
-  renderReview(0);
+  function renderReview(idx, immediate = false) {
+    if (!quoteEl || !authorEl) return;
+    if (immediate || prefersReducedMotion || !reviewPanel) {
+      applyReviewSlide(idx);
+      return;
+    }
+    if (fadeTimeout) clearTimeout(fadeTimeout);
+    reviewPanel.classList.add("is-fading");
+    fadeTimeout = setTimeout(() => {
+      applyReviewSlide(idx);
+      reviewPanel.classList.remove("is-fading");
+      fadeTimeout = null;
+    }, 250);
+  }
+
+  renderReview(0, true);
   let reviewTimer = null;
-  const prefersReducedMotion = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
   function startReviewAutoplay() {
     if (prefersReducedMotion || reviewTimer) return;
-    reviewTimer = setInterval(() => renderReview(activeRev + 1), 5500);
+    reviewTimer = setInterval(() => renderReview(activeRev + 1), 7000);
   }
 
   function stopReviewAutoplay() {
@@ -184,6 +256,25 @@
   if (revPrev) revPrev.addEventListener("click", () => { renderReview(activeRev - 1); resetReviewAutoplay(); });
   if (revNext) revNext.addEventListener("click", () => { renderReview(activeRev + 1); resetReviewAutoplay(); });
   revDots.forEach((dot) => dot.addEventListener("click", () => { renderReview(Number(dot.dataset.rev || 0)); resetReviewAutoplay(); }));
+
+  if (reviewPanel) {
+    let touchStartX = 0;
+    reviewPanel.addEventListener("touchstart", (e) => {
+      if (e.touches && e.touches.length) touchStartX = e.touches[0].clientX;
+      stopReviewAutoplay();
+    }, { passive: true });
+    reviewPanel.addEventListener("touchend", (e) => {
+      if (!e.changedTouches || !e.changedTouches.length) {
+        startReviewAutoplay();
+        return;
+      }
+      const deltaX = e.changedTouches[0].clientX - touchStartX;
+      if (Math.abs(deltaX) >= 45) {
+        renderReview(deltaX < 0 ? activeRev + 1 : activeRev - 1);
+      }
+      resetReviewAutoplay();
+    }, { passive: true });
+  }
 
   const reviewsSection = document.getElementById("reviews");
   if (reviewsSection) {

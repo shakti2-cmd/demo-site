@@ -13,7 +13,7 @@
     <div class="container proposal-bar-inner">
       <div class="proposal-bar-meta">
         <button id="bookCallBarBtn" class="proposal-badge-btn" type="button">Book a Call</button>
-        <span class="proposal-text">Prepared for <strong class="proposal-client-name">Amy FitzPatrick</strong> <span class="proposal-version">v0.95.0</span></span>
+        <span class="proposal-text">Prepared for <strong class="proposal-client-name">Amy FitzPatrick</strong> <span class="proposal-version">v0.97.0</span></span>
       </div>
     </div>
   </aside>
@@ -227,41 +227,80 @@
       </div>
     </section>
 
-    <section id="services" class="section section-coastal">
-      <div class="container">
+    <section id="services" class="section section-coastal services-section">
+      <div class="container services-inner">
         <div class="center-head">
           <p class="section-kicker"><span>HOW I CAN HELP</span></p>
           <h2>Your Charleston Real Estate Partner</h2>
+          <p class="section-subtitle">Personalized support whether you&rsquo;re buying, selling, or investing in the Lowcountry.</p>
         </div>
 
         <div class="pillars-grid">
-          <article class="pillar-card">
-            <svg viewBox="0 0 40 40" width="40" height="40" aria-hidden="true">
-              <path d="M7 19L20 8l13 11v13H24v-8h-8v8H7V19z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/>
-            </svg>
-            <h3>Buy a Home</h3>
-            <p>From out-of-state relocations to local upgrades, find the right school district, street, and neighborhood with confidence.</p>
+          <article class="pillar-card" data-service-action="buy" tabindex="0" role="link" aria-label="Buy a Home — Start Your Home Search">
+            <div class="pillar-media">
+              <img src="./assets/service-buy.webp" alt="Historic Charleston double piazza residence with palmetto trees" width="960" height="540" loading="lazy" />
+            </div>
+            <div class="pillar-icon-badge" aria-hidden="true">
+              <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10.5L12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1v-9.5z"/></svg>
+            </div>
+            <div class="pillar-body">
+              <h3>Buy a Home</h3>
+              <p>From cross-country relocations to local neighborhood upgrades, navigate Charleston&rsquo;s streets, schools, and off-market opportunities with a dedicated advocate by your side.</p>
+              <a class="pillar-cta" href="#listings" data-service-action="buy">Start Your Home Search &rarr;</a>
+            </div>
           </article>
 
-          <article class="pillar-card">
-            <svg viewBox="0 0 40 40" width="40" height="40" aria-hidden="true">
-              <path d="M21 7l12 12-12 12L9 19V7h12z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/>
-              <circle cx="15" cy="13" r="2" fill="currentColor"/>
-            </svg>
-            <h3>Sell Your Home</h3>
-            <p>Design-minded staging, renovation ROI guidance, and strategic pricing engineered to command top market value.</p>
+          <article class="pillar-card" data-service-action="sell" tabindex="0" role="link" aria-label="Sell Your Home — Get a Home Value">
+            <div class="pillar-media">
+              <img src="./assets/service-sell.webp" alt="Amy FitzPatrick showcasing Charleston listing photography along historic street" width="960" height="960" loading="lazy" style="object-position: center 22%;" />
+            </div>
+            <div class="pillar-icon-badge" aria-hidden="true">
+              <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 4v17"/><path d="M5 6h14"/><rect x="8" y="8.5" width="11" height="7" rx="1.2"/><text x="13.5" y="13.5" text-anchor="middle" font-size="4.2" font-weight="800" fill="currentColor" stroke="none" letter-spacing="0.4">SOLD</text></svg>
+            </div>
+            <div class="pillar-body">
+              <h3>Sell Your Home</h3>
+              <p>Leverage 15+ years of Lowcountry renovation insight, design-forward staging, and data-backed pricing strategy engineered to attract qualified buyers and maximize return.</p>
+              <a class="pillar-cta" href="#contact" data-service-action="sell">Get a Home Value &rarr;</a>
+            </div>
           </article>
 
-          <article class="pillar-card">
-            <svg viewBox="0 0 40 40" width="40" height="40" aria-hidden="true">
-              <rect x="8" y="22" width="5" height="10" fill="none" stroke="currentColor" stroke-width="1.8"/>
-              <rect x="17.5" y="16" width="5" height="16" fill="none" stroke="currentColor" stroke-width="1.8"/>
-              <rect x="27" y="10" width="5" height="22" fill="none" stroke="currentColor" stroke-width="1.8"/>
-            </svg>
-            <h3>Invest in Charleston</h3>
-            <p>Identify high-performing rental properties, coordinate trusted contractors, and build long-term coastal wealth.</p>
+          <article class="pillar-card" data-service-action="invest" tabindex="0" role="link" aria-label="Invest in Charleston — Explore Investments">
+            <div class="pillar-media">
+              <img src="./assets/service-invest.webp" alt="Charleston Lowcountry live oaks and coastal waterfront marsh view" width="960" height="1200" loading="lazy" style="object-position: center 55%;" />
+            </div>
+            <div class="pillar-icon-badge" aria-hidden="true">
+              <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 18h18"/><path d="M5 14l4-4 4 3 6-7"/><path d="M15 6h4v4"/></svg>
+            </div>
+            <div class="pillar-body">
+              <h3>Invest in Charleston</h3>
+              <p>Identify high-performing short-term rentals and value-add coastal properties with vetted contractor guidance and firsthand Airbnb ownership expertise across the Lowcountry.</p>
+              <a class="pillar-cta" href="#airbnb" data-service-action="invest">Explore Investments &rarr;</a>
+            </div>
           </article>
         </div>
+
+        <div class="credibility-strip" aria-label="Key credentials">
+          <div class="cred-item">
+            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.9" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>
+            <span>15+ Years of Experience</span>
+          </div>
+          <span class="cred-divider" aria-hidden="true"></span>
+          <div class="cred-item">
+            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.9" aria-hidden="true"><path d="M12 21s-7-5.5-7-11a7 7 0 1 1 14 0c0 5.5-7 11-7 11z"/><circle cx="12" cy="10" r="2.5"/></svg>
+            <span>Local Lowcountry Expertise</span>
+          </div>
+          <span class="cred-divider" aria-hidden="true"></span>
+          <div class="cred-item">
+            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.9" aria-hidden="true"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+            <span>Personalized, Hands-On Service</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="services-skyline" aria-hidden="true">
+        <svg viewBox="0 0 1440 120" preserveAspectRatio="none" width="1440" height="120">
+          <path d="M0 120V94h48V82h26v12h34V74h18V56l7-24 7 24v18h20v20h42V80h36v14h54V88c52-24 110-54 152-76l8 76h22l8-76c42 22 100 52 152 76v6h76V78h24v16h34V68h16V46l6-22 6 22v22h18v26h48V82h32v12h44V86c52-22 104-48 148-70l8 70h22l8-70c44 22 96 48 148 70v8h58V76h30v18h46V84h34v10h54v26H0z" fill="currentColor"/>
+        </svg>
       </div>
     </section>
 
@@ -358,13 +397,27 @@
         <div class="center-head">
           <p class="section-kicker"><span>CLIENT TESTIMONIALS</span></p>
           <h2>What Our Clients Are Saying</h2>
+          <p class="section-subtitle">Real experiences from buyers, sellers, and investors in the Charleston area.</p>
         </div>
 
         <div class="review-carousel">
           <button id="reviewPrev" class="circle-arrow" type="button" aria-label="Previous testimonial">&larr;</button>
-          <div class="review-stage" aria-live="polite">
-            <blockquote id="reviewQuote" class="review-quote"></blockquote>
-            <p id="reviewAuthor" class="review-author"></p>
+          <div id="reviewCardPanel" class="review-card-panel" aria-live="polite">
+            <div class="review-copy-col">
+              <span class="review-quote-mark" aria-hidden="true">&ldquo;</span>
+              <blockquote id="reviewQuote" class="review-quote"></blockquote>
+              <div class="review-meta-row">
+                <img id="reviewAvatar" class="review-avatar" src="./assets/avatar-client-1.webp" alt="Charleston client portrait" width="56" height="56" loading="lazy" />
+                <span class="review-meta-divider" aria-hidden="true"></span>
+                <div class="review-author-group">
+                  <p id="reviewAuthor" class="review-author"></p>
+                  <p class="review-stars" aria-label="5 out of 5 stars">&#9733;&#9733;&#9733;&#9733;&#9733;</p>
+                </div>
+              </div>
+            </div>
+            <div class="review-media-col">
+              <img id="reviewPhoto" src="./assets/service-buy.webp" alt="Charleston Lowcountry residence" width="960" height="540" loading="lazy" />
+            </div>
           </div>
           <button id="reviewNext" class="circle-arrow" type="button" aria-label="Next testimonial">&rarr;</button>
         </div>
@@ -373,6 +426,23 @@
           <button class="rev-dot is-active" type="button" data-rev="0" aria-label="Testimonial 1"></button>
           <button class="rev-dot" type="button" data-rev="1" aria-label="Testimonial 2"></button>
           <button class="rev-dot" type="button" data-rev="2" aria-label="Testimonial 3"></button>
+        </div>
+
+        <div class="credibility-strip reviews-credibility" aria-label="Client trust highlights">
+          <div class="cred-item">
+            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.9" aria-hidden="true"><path d="M12 2l3 6.2 6.8 1-4.9 4.8 1.2 6.8L12 17.6 5.9 20.8l1.2-6.8L2.2 9.2 9 8.2 12 2z"/></svg>
+            <span>Trusted by Buyers &amp; Sellers</span>
+          </div>
+          <span class="cred-divider" aria-hidden="true"></span>
+          <div class="cred-item">
+            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.9" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>
+            <span>15+ Years of Local Experience</span>
+          </div>
+          <span class="cred-divider" aria-hidden="true"></span>
+          <div class="cred-item">
+            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.9" aria-hidden="true"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+            <span>Charleston Real Estate Expert</span>
+          </div>
         </div>
       </div>
     </section>
