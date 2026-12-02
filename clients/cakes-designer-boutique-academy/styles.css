@@ -23,12 +23,13 @@ body[data-preview-mode="template"] #proposalPreviewBar, #proposalPreviewBar[hidd
 .container { width: 100%; max-width: 1140px; margin: 0 auto; padding: 0 1.25rem; }
 
 /* Proposal Preview Bar (Centered two-item) */
-.proposal-bar { background: #261219; color: #fdfaf6; border-bottom: 2px solid var(--seed-champagne); padding: 0.55rem 0; }
-.proposal-bar-inner { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; text-align: center; gap: 0.75rem; }
-.proposal-bar-meta { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; text-align: center; gap: 0.75rem; font-size: 0.9rem; }
-.proposal-badge { background: var(--seed-champagne); color: #261219; font-size: 0.75rem; font-weight: 800; text-transform: uppercase; letter-spacing: 0.05em; padding: 0.25rem 0.65rem; border-radius: 999px; }
-.proposal-badge-btn { min-height: 44px; display: inline-flex; align-items: center; justify-content: center; background: var(--seed-champagne); color: #261219; font-size: 0.85rem; font-weight: 800; text-transform: uppercase; letter-spacing: 0.05em; padding: 0.4rem 1.15rem; border-radius: 999px; border: none; cursor: pointer; transition: filter 0.18s ease, transform 0.18s ease; }
+.proposal-bar { background: #261219; color: #fdfaf6; border-bottom: 2px solid var(--seed-champagne); padding: 0.4rem 0; }
+.proposal-bar-inner { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; text-align: center; gap: 0.6rem; }
+.proposal-bar-meta { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; text-align: center; gap: 0.6rem; font-size: 0.84rem; }
+.proposal-badge { background: var(--seed-champagne); color: #261219; font-size: 0.72rem; font-weight: 800; text-transform: uppercase; letter-spacing: 0.05em; padding: 0.22rem 0.6rem; border-radius: 999px; }
+.proposal-badge-btn { min-height: 30px; display: inline-flex; align-items: center; justify-content: center; background: var(--seed-champagne); color: #261219; font-size: 0.74rem; font-weight: 800; line-height: 1.2; text-transform: uppercase; letter-spacing: 0.05em; padding: 0.28rem 0.78rem; border-radius: 999px; border: none; cursor: pointer; transition: filter 0.18s ease, transform 0.18s ease; }
 .proposal-badge-btn:hover { filter: brightness(1.09); transform: translateY(-1px); }
+.proposal-badge-btn:focus-visible { outline: 2px solid #ffffff; outline-offset: 2px; }
 
 /* 1. Sticky Header */
 .site-header { position: sticky; top: 0; z-index: 40; background: rgba(253, 250, 246, 0.88); border-bottom: 1px solid transparent; transition: background-color 0.25s ease, box-shadow 0.25s ease, border-color 0.25s ease; }
@@ -181,11 +182,21 @@ body[data-preview-mode="template"] #proposalPreviewBar, #proposalPreviewBar[hidd
 .footer-brand { display: flex; align-items: center; gap: 0.85rem; }
 .footer-logo { height: 54px; width: auto; background: var(--seed-ivory); border-radius: 10px; padding: 3px; }
 .footer-brand p { font-size: 0.84rem; color: #d8c6ce; }
-.footer-links { display: flex; flex-wrap: wrap; align-items: center; gap: 0.85rem; }
-.footer-links a { color: var(--seed-champagne); text-decoration: none; font-weight: 600; min-height: 44px; display: inline-flex; align-items: center; }
-.footer-social { min-width: 44px; justify-content: center; border: 1px solid rgba(217, 181, 137, 0.4); border-radius: 50%; }
-.footer-pref-btn { background: transparent; border: 1px solid rgba(217, 181, 137, 0.45); color: var(--seed-champagne); border-radius: 6px; padding: 0 0.75rem; min-height: 44px; font-size: 0.84rem; font-weight: 600; cursor: pointer; }
+.footer-links { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; margin-left: auto; gap: 0.4rem 0.85rem; }
+.footer-links a { color: rgba(241, 230, 235, 0.78); text-decoration: none; font-size: 0.78rem; font-weight: 500; min-height: 32px; display: inline-flex; align-items: center; transition: color 0.18s ease; }
+.footer-links a:hover, .footer-links a:focus-visible { color: var(--seed-champagne); text-decoration: underline; text-underline-offset: 3px; }
+.footer-links a.footer-social { min-width: 34px; min-height: 34px; width: 34px; height: 34px; justify-content: center; color: var(--seed-champagne); border: 1px solid rgba(217, 181, 137, 0.4); border-radius: 50%; text-decoration: none; transition: background-color 0.2s ease, color 0.2s ease; }
+.footer-links a.footer-social:hover, .footer-links a.footer-social:focus-visible { background: var(--seed-champagne); color: #261219; text-decoration: none; }
+.footer-pref-btn { background: transparent; border: none; color: rgba(241, 230, 235, 0.78); padding: 0.2rem 0.15rem; min-height: 32px; display: inline-flex; align-items: center; font-family: inherit; font-size: 0.78rem; font-weight: 500; cursor: pointer; transition: color 0.18s ease; }
+.footer-pref-btn:hover, .footer-pref-btn:focus-visible { color: var(--seed-champagne); text-decoration: underline; text-underline-offset: 3px; }
 .footer-disclaimer { margin-top: 1.1rem; padding-top: 0.9rem; border-top: 1px solid rgba(255, 255, 255, 0.14); font-size: 0.8rem; color: #d8c6ce; }
+@media (max-width: 767px) {
+  .site-footer { text-align: center; }
+  .footer-grid { flex-direction: column; align-items: center; justify-content: center; text-align: center; gap: 0.85rem; }
+  .footer-brand { flex-direction: column; align-items: center; justify-content: center; text-align: center; }
+  .footer-links { margin-left: 0; justify-content: center; width: 100%; gap: 0.4rem 0.85rem; }
+  .footer-disclaimer { text-align: center; }
+}
 .mobile-sticky-cta { display: none; position: fixed; left: 1rem; right: 1rem; bottom: 1rem; z-index: 38; min-height: 48px; border-radius: 999px; background: var(--seed-burgundy); color: #ffffff; font-weight: 700; text-decoration: none; align-items: center; justify-content: center; box-shadow: 0 12px 28px rgba(0, 0, 0, 0.28); }
 
 /* Modals, Lightboxes, Customizer & Cookie */

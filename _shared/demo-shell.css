@@ -1,0 +1,485 @@
+/* Shared Demo Shell Styles (_websites/00_demo-sites/_shared/demo-shell.css)
+ * Single source of truth for proposal preview bar, calendar modal, demo disclaimer modal,
+ * cookie consent banner, brand customizer drawer, and standard desktop/mobile footer legal controls.
+ * Override --shell-* custom properties in a site's :root to match client branding.
+ */
+
+:root {
+  --shell-bar-bg: #0f172a;
+  --shell-bar-text: #f8fafc;
+  --shell-accent: var(--primary, #14b8a6);
+  --shell-accent-ink: #042f2e;
+  --shell-accent-soft: #5eead4;
+  --shell-backdrop: rgba(15, 23, 42, 0.72);
+  --shell-footer-link: rgba(226, 232, 240, 0.78);
+  --shell-footer-link-hover: #ffffff;
+}
+
+/* 1. Top Proposal Preview Bar (#proposalPreviewBar) */
+body[data-preview-mode="template"] #proposalPreviewBar,
+#proposalPreviewBar[hidden] {
+  display: none;
+}
+
+.proposal-bar {
+  position: relative;
+  z-index: 55;
+  background: var(--shell-bar-bg);
+  color: var(--shell-bar-text);
+  border-bottom: 2px solid var(--shell-accent);
+  padding: 0.4rem 0;
+}
+
+.proposal-bar-inner {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  gap: 0.6rem;
+}
+
+.proposal-bar-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  gap: 0.6rem;
+  font-size: 0.84rem;
+}
+
+.proposal-badge-btn {
+  min-height: 30px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--shell-accent);
+  color: var(--shell-accent-ink);
+  font-size: 0.74rem;
+  font-weight: 800;
+  line-height: 1.2;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  padding: 0.28rem 0.78rem;
+  border-radius: 999px;
+  border: none;
+  cursor: pointer;
+  transition: filter 0.18s ease, transform 0.18s ease;
+}
+
+.proposal-badge-btn:hover {
+  filter: brightness(1.09);
+  transform: translateY(-1px);
+}
+
+.proposal-badge-btn:focus-visible {
+  outline: 2px solid #ffffff;
+  outline-offset: 2px;
+}
+
+/* 2. Brand Customizer Drawer (#brandCustomizerDrawer) */
+.customizer-drawer {
+  position: fixed;
+  top: 50%;
+  right: 0;
+  transform: translateY(-50%);
+  z-index: 50;
+  display: flex;
+  align-items: center;
+}
+
+.customizer-toggle {
+  writing-mode: vertical-rl;
+  text-orientation: mixed;
+  min-width: 44px;
+  min-height: 132px;
+  padding: 0.85rem 0.45rem;
+  background: var(--shell-bar-bg);
+  color: #ffffff;
+  border: 1px solid var(--shell-accent);
+  border-right: none;
+  border-radius: 10px 0 0 10px;
+  font-weight: 700;
+  font-size: 0.82rem;
+  cursor: pointer;
+  box-shadow: -4px 6px 20px rgba(0, 0, 0, 0.25);
+}
+
+.customizer-panel {
+  width: min(320px, 88vw);
+  max-height: 84vh;
+  overflow-y: auto;
+  background: #ffffff;
+  color: #0f172a;
+  border: 1px solid #cbd5e1;
+  border-right: none;
+  border-radius: 12px 0 0 12px;
+  padding: 1.1rem;
+  box-shadow: -10px 12px 34px rgba(0, 0, 0, 0.26);
+}
+
+.customizer-panel[hidden] {
+  display: none;
+}
+
+.customizer-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+}
+
+.customizer-close {
+  min-width: 44px;
+  min-height: 44px;
+  border: 1px solid #cbd5e1;
+  background: #f8fafc;
+  border-radius: 8px;
+  font-size: 1.35rem;
+  cursor: pointer;
+}
+
+.customizer-note {
+  font-size: 0.82rem;
+  color: #475569;
+  margin: 0.35rem 0 0.85rem;
+}
+
+.customizer-group {
+  margin-bottom: 0.9rem;
+}
+
+.customizer-label {
+  display: block;
+  font-size: 0.78rem;
+  color: #334155;
+  margin-bottom: 0.45rem;
+}
+
+.swatch-list,
+.font-list {
+  display: grid;
+  gap: 0.4rem;
+}
+
+.swatch-btn,
+.font-btn,
+.customizer-reset {
+  width: 100%;
+  min-height: 44px;
+  padding: 0.45rem 0.65rem;
+  border-radius: 8px;
+  border: 1px solid #cbd5e1;
+  background: #f8fafc;
+  color: #0f172a;
+  font-size: 0.84rem;
+  font-weight: 600;
+  text-align: left;
+  display: flex;
+  align-items: center;
+  gap: 0.55rem;
+  cursor: pointer;
+}
+
+.swatch-btn.is-active,
+.font-btn.is-active {
+  border-color: #0f172a;
+  background: #e2e8f0;
+}
+
+.swatch-dots {
+  display: inline-flex;
+  gap: 3px;
+  flex-shrink: 0;
+}
+
+.swatch-dot {
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  border: 1px solid rgba(0, 0, 0, 0.2);
+}
+
+.customizer-reset {
+  justify-content: center;
+  background: #ffffff;
+  color: #334155;
+}
+
+/* 3. Demo Disclaimer Modal (#demoDisclaimerModal) */
+.demo-modal {
+  margin: auto;
+  border: none;
+  border-radius: 16px;
+  padding: 0;
+  width: min(480px, 92vw);
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.45);
+}
+
+.demo-modal::backdrop {
+  background: var(--shell-backdrop);
+}
+
+.demo-modal-box {
+  background: #ffffff;
+  color: #0f172a;
+  padding: 1.5rem;
+  display: grid;
+  gap: 0.85rem;
+}
+
+.demo-modal-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.demo-modal-x {
+  min-width: 44px;
+  min-height: 44px;
+  border: 1px solid #cbd5e1;
+  background: #f8fafc;
+  border-radius: 8px;
+  font-size: 1.35rem;
+  cursor: pointer;
+}
+
+.demo-modal-box p {
+  font-size: 0.94rem;
+  color: #334155;
+}
+
+/* 4. Calendar Booking Modal (#calendarBookingModal) */
+.calendar-modal {
+  margin: auto;
+  border: none;
+  border-radius: 14px;
+  padding: 0;
+  width: min(860px, 94vw);
+  max-height: 92vh;
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.45);
+  overflow: hidden;
+}
+
+.calendar-modal::backdrop {
+  background: var(--shell-backdrop);
+}
+
+.calendar-modal-box {
+  background: #ffffff;
+  color: #0f172a;
+  display: flex;
+  flex-direction: column;
+}
+
+.calendar-modal-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  padding: 0.85rem 1.15rem;
+  background: var(--shell-bar-bg);
+  color: #ffffff;
+  border-bottom: 2px solid var(--shell-accent);
+}
+
+.calendar-modal-head h2 {
+  font-size: 1.2rem;
+  color: #ffffff;
+}
+
+.calendar-modal-actions {
+  display: flex;
+  align-items: center;
+  gap: 0.55rem;
+}
+
+.calendar-newtab-link {
+  min-height: 44px;
+  padding: 0 0.85rem;
+  display: inline-flex;
+  align-items: center;
+  border-radius: 8px;
+  border: 1px solid var(--shell-accent-soft);
+  color: var(--shell-accent-soft);
+  font-size: 0.84rem;
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.calendar-modal-close {
+  min-width: 44px;
+  min-height: 44px;
+  border: 1px solid rgba(255, 255, 255, 0.35);
+  background: transparent;
+  color: #ffffff;
+  border-radius: 8px;
+  font-size: 1.35rem;
+  cursor: pointer;
+}
+
+.calendar-modal-body {
+  background: #ffffff;
+}
+
+.calendar-modal-body iframe {
+  display: block;
+  border: 0;
+  width: 100%;
+  height: min(620px, 72vh);
+  background: #ffffff;
+}
+
+/* 5. Cookie & Local Cache Consent Banner (#cookieConsentBanner) */
+.cookie-banner {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 45;
+  background: var(--shell-bar-bg);
+  color: var(--shell-bar-text);
+  border-top: 2px solid var(--shell-accent);
+  padding: 0.85rem 0;
+}
+
+.cookie-banner[hidden] {
+  display: none;
+}
+
+.cookie-inner {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.85rem;
+}
+
+.cookie-inner p {
+  font-size: 0.88rem;
+  color: #e2e8f0;
+  flex: 1 1 320px;
+}
+
+.cookie-inner a {
+  color: var(--shell-accent-soft);
+  font-weight: 700;
+}
+
+.cookie-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+}
+
+.cookie-btn {
+  min-height: 44px;
+  padding: 0 1rem;
+  border-radius: 8px;
+  font-size: 0.86rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.cookie-btn-outline {
+  background: transparent;
+  color: #f8fafc;
+  border: 1px solid #64748b;
+}
+
+.cookie-btn-solid {
+  background: var(--shell-accent);
+  color: var(--shell-accent-ink);
+  border: none;
+}
+
+/* 6. Standard Footer Legal Links & Mobile Centering */
+.footer-links {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  margin-left: auto;
+  gap: 0.4rem 0.9rem;
+}
+
+.footer-links a {
+  color: var(--shell-footer-link);
+  font-size: 0.78rem;
+  font-weight: 500;
+  text-decoration: none;
+  min-height: 32px;
+  display: inline-flex;
+  align-items: center;
+  transition: color 0.18s ease, opacity 0.18s ease;
+}
+
+.footer-links a:hover,
+.footer-links a:focus-visible {
+  color: var(--shell-footer-link-hover);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.footer-pref-btn {
+  background: transparent;
+  border: none;
+  color: var(--shell-footer-link);
+  padding: 0.2rem 0.15rem;
+  min-height: 32px;
+  display: inline-flex;
+  align-items: center;
+  font-family: inherit;
+  font-size: 0.78rem;
+  font-weight: 500;
+  cursor: pointer;
+  transition: color 0.18s ease, opacity 0.18s ease;
+}
+
+.footer-pref-btn:hover,
+.footer-pref-btn:focus-visible {
+  color: var(--shell-footer-link-hover);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+@media (max-width: 767px) {
+  .site-footer {
+    text-align: center;
+  }
+
+  .footer-grid,
+  .footer-inner,
+  .footer-top {
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    gap: 0.75rem;
+  }
+
+  .footer-brand {
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+  }
+
+  .footer-meta-items {
+    justify-content: center;
+    text-align: center;
+  }
+
+  .footer-links {
+    margin-left: 0;
+    justify-content: center;
+    width: 100%;
+    gap: 0.35rem 0.85rem;
+  }
+
+  .footer-disclaimer {
+    text-align: center;
+  }
+}

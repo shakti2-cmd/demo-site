@@ -1,0 +1,43 @@
+{
+  "slug": "amyfitzpatrick",
+  "startUrl": "https://demo-site.noeljedayala.workers.dev/clients/amyfitzpatrick/",
+  "port": 9222,
+  "format": "png",
+  "maxPages": 12,
+  "capturedAt": "2026-11-28T01:58:45Z",
+  "count": 4,
+  "pages": [
+    {
+      "index": 1,
+      "filename": "01-clients-amyfitzpatrick.png",
+      "url": "https://demo-site.noeljedayala.workers.dev/clients/amyfitzpatrick",
+      "finalUrl": "https://demo-site.noeljedayala.workers.dev/clients/amyfitzpatrick/",
+      "title": "Amy FitzPatrick \u2014 Charleston Real Estate Agent & Investor",
+      "bytes": 2661241
+    },
+    {
+      "index": 2,
+      "filename": "02-clients-amyfitzpatrick-terms-html.png",
+      "url": "https://demo-site.noeljedayala.workers.dev/clients/amyfitzpatrick/terms.html",
+      "finalUrl": "https://demo-site.noeljedayala.workers.dev/clients/amyfitzpatrick/terms",
+      "title": "Terms of Service \u2014 Amy FitzPatrick Real Estate",
+      "bytes": 68701
+    },
+    {
+      "index": 3,
+      "filename": "03-clients-amyfitzpatrick-privacy-html.png",
+      "url": "https://demo-site.noeljedayala.workers.dev/clients/amyfitzpatrick/privacy.html",
+      "finalUrl": "https://demo-site.noeljedayala.workers.dev/clients/amyfitzpatrick/privacy",
+      "title": "Privacy Policy \u2014 Amy FitzPatrick Real Estate",
+      "bytes": 64257
+    },
+    {
+      "index": 4,
+      "filename": "04-clients-amyfitzpatrick-index-html.png",
+      "url": "https://demo-site.noeljedayala.workers.dev/clients/amyfitzpatrick/index.html",
+      "finalUrl": "https://demo-site.noeljedayala.workers.dev/clients/amyfitzpatrick/",
+      "title": "Amy FitzPatrick \u2014 Charleston Real Estate Agent & Investor",
+      "bytes": 2661241
+    }
+  ]
+}

@@ -92,17 +92,18 @@ body[data-preview-mode="template"] #proposalPreviewBar,
 }
 
 .proposal-badge-btn {
-  min-height: 44px;
+  min-height: 30px;
   display: inline-flex;
   align-items: center;
   justify-content: center;
   background: var(--gold);
   color: #091526;
-  font-size: 0.85rem;
+  font-size: 0.74rem;
   font-weight: 800;
+  line-height: 1.2;
   text-transform: uppercase;
   letter-spacing: 0.05em;
-  padding: 0.4rem 1.15rem;
+  padding: 0.28rem 0.78rem;
   border-radius: 999px;
   border: none;
   cursor: pointer;
@@ -112,6 +113,11 @@ body[data-preview-mode="template"] #proposalPreviewBar,
 .proposal-badge-btn:hover {
   filter: brightness(1.08);
   transform: translateY(-1px);
+}
+
+.proposal-badge-btn:focus-visible {
+  outline: 2px solid #ffffff;
+  outline-offset: 2px;
 }
 
 /* Header */
@@ -798,30 +804,52 @@ body[data-preview-mode="template"] #proposalPreviewBar,
 }
 
 .footer-inner a {
-  color: var(--gold);
-  font-weight: 700;
-  min-height: 44px;
+  color: rgba(226, 232, 240, 0.78);
+  font-size: 0.78rem;
+  font-weight: 500;
+  text-decoration: none;
+  min-height: 32px;
   display: inline-flex;
   align-items: center;
+  transition: color 0.18s ease;
+}
+
+.footer-inner a:hover,
+.footer-inner a:focus-visible {
+  color: var(--gold);
+  text-decoration: underline;
+  text-underline-offset: 3px;
 }
 
 .footer-links {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 1rem;
+  justify-content: flex-end;
+  margin-left: auto;
+  gap: 0.4rem 0.9rem;
 }
 
 .footer-pref-btn {
   background: transparent;
-  border: 1px solid #475569;
-  color: var(--gold);
-  border-radius: 6px;
-  padding: 0 0.75rem;
-  min-height: 44px;
-  font-size: 0.85rem;
-  font-weight: 700;
+  border: none;
+  color: rgba(226, 232, 240, 0.78);
+  padding: 0.2rem 0.15rem;
+  min-height: 32px;
+  display: inline-flex;
+  align-items: center;
+  font-family: inherit;
+  font-size: 0.78rem;
+  font-weight: 500;
   cursor: pointer;
+  transition: color 0.18s ease;
+}
+
+.footer-pref-btn:hover,
+.footer-pref-btn:focus-visible {
+  color: var(--gold);
+  text-decoration: underline;
+  text-underline-offset: 3px;
 }
 
 .footer-disclaimer {
@@ -830,6 +858,38 @@ body[data-preview-mode="template"] #proposalPreviewBar,
   border-top: 1px solid rgba(255, 255, 255, 0.12);
   font-size: 0.8rem;
   color: #94a3b8;
+}
+
+@media (max-width: 767px) {
+  .site-footer {
+    text-align: center;
+  }
+
+  .footer-top,
+  .footer-inner {
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    gap: 0.75rem;
+  }
+
+  .footer-meta-items {
+    justify-content: center;
+    text-align: center;
+    gap: 0.4rem 1rem;
+  }
+
+  .footer-links {
+    margin-left: 0;
+    justify-content: center;
+    width: 100%;
+    gap: 0.35rem 0.85rem;
+  }
+
+  .footer-disclaimer {
+    text-align: center;
+  }
 }
 
 /* Customizer Drawer, Modals & Cookie Banner */
