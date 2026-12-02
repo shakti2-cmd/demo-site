@@ -123,6 +123,15 @@ body[data-preview-mode="template"] #proposalPreviewBar,
   outline-offset: 2px;
 }
 
+.proposal-version {
+  display: inline-block;
+  margin-left: 0.35rem;
+  font-size: 0.72rem;
+  font-weight: 600;
+  letter-spacing: 0.03em;
+  opacity: 0.72;
+}
+
 /* Header */
 .site-header {
   position: sticky;

@@ -30,6 +30,7 @@ body[data-preview-mode="template"] #proposalPreviewBar, #proposalPreviewBar[hidd
 .proposal-badge-btn { min-height: 30px; display: inline-flex; align-items: center; justify-content: center; background: var(--seed-gold); color: #101f1c; font-size: 0.74rem; font-weight: 800; line-height: 1.2; text-transform: uppercase; letter-spacing: 0.05em; padding: 0.28rem 0.78rem; border-radius: 999px; border: none; cursor: pointer; transition: filter 0.18s ease, transform 0.18s ease; }
 .proposal-badge-btn:hover { filter: brightness(1.1); transform: translateY(-1px); }
 .proposal-badge-btn:focus-visible { outline: 2px solid #ffffff; outline-offset: 2px; }
+.proposal-version { display: inline-block; margin-left: 0.35rem; font-size: 0.72rem; font-weight: 600; letter-spacing: 0.03em; opacity: 0.72; }
 
 /* Header */
 .site-header { position: sticky; top: 0; z-index: 40; background: rgba(250, 247, 242, 0.96); border-bottom: 1px solid var(--seed-border); backdrop-filter: blur(8px); }
