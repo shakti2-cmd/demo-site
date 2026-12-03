@@ -5244,3 +5244,80 @@ a {
     transition: none;
   }
 }
+
+
+/* ==========================================================================
+   Step 2 Optional Refinement Card (#aiQuoteClarifyBox) — Dark & Light Themes
+   ========================================================================== */
+.ai-quote-clarify {
+  padding: 0.95rem 1.1rem;
+  border-radius: var(--radius-card);
+  border: 1px dashed var(--border);
+  background: var(--surface-alt);
+  display: flex;
+  flex-direction: column;
+  gap: 0.7rem;
+}
+
+.ai-quote-clarify[hidden] {
+  display: none;
+}
+
+.ai-quote-clarify-head {
+  display: flex;
+  flex-direction: column;
+  gap: 0.2rem;
+}
+
+.ai-quote-clarify-kicker {
+  font-size: 0.7rem;
+  font-weight: 700;
+  letter-spacing: 0.07em;
+  text-transform: uppercase;
+  color: var(--accent);
+}
+
+.ai-quote-clarify-title {
+  font-size: 0.92rem;
+  font-weight: 700;
+  color: var(--text);
+  line-height: 1.35;
+}
+
+.ai-quote-clarify-list {
+  margin: 0 0 0 1.2rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.3rem;
+  font-size: 0.86rem;
+  color: var(--text-muted);
+}
+
+.ai-quote-clarify-actions {
+  display: flex;
+  justify-content: flex-end;
+}
+
+.ai-quote-clarify-actions .btn {
+  min-height: 44px;
+}
+
+.ai-quote-refine-status {
+  font-size: 0.82rem;
+  font-weight: 600;
+  color: var(--accent);
+}
+
+.ai-quote-refine-status.is-error {
+  color: #fca5a5;
+}
+
+[data-theme="light"] .ai-quote-refine-status.is-error {
+  color: #991b1b;
+}
+
+@media (max-width: 767px) {
+  .ai-quote-clarify-actions .btn {
+    width: 100%;
+  }
+}

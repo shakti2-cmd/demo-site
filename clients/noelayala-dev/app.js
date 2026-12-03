@@ -576,6 +576,11 @@
       var tierEl = document.getElementById('aiQuoteTier');
       var bulletsEl = document.getElementById('aiQuoteBullets');
       var disclaimerEl = document.getElementById('aiQuoteDisclaimer');
+      var clarifyBox = document.getElementById('aiQuoteClarifyBox');
+      var clarifyList = document.getElementById('aiQuoteClarifyList');
+      var refineInput = document.getElementById('aiQuoteRefineInput');
+      var refineBtn = document.getElementById('aiQuoteRefineBtn');
+      var refineStatus = document.getElementById('aiQuoteRefineStatus');
       var bookForm = document.getElementById('aiQuoteBookForm');
       var bookName = document.getElementById('aiBookName');
       var bookPhone = document.getElementById('aiBookPhone');
@@ -591,6 +596,49 @@
       var lastTriggerEl = null;
       var compressedImage = null; // { base64, mimeType, bytes }
       var lastEstimate = null;
+      var lastCombinedPrompt = '';
+      var hasRefined = false;
+
+      function renderQuoteResult(data, allowClarify) {
+        lastEstimate = data;
+        if (data.edgeGeo) {
+          lastEdgeGeo = data.edgeGeo;
+          updateTzNote();
+        }
+        if (rangeEl) rangeEl.textContent = data.estimateRange || 'Custom Estimate';
+        if (tierEl) tierEl.textContent = data.recommendedTier || 'Recommended Package';
+        if (bulletsEl) {
+          bulletsEl.innerHTML = '';
+          (data.summaryBullets || []).forEach(function (b) {
+            var li = document.createElement('li');
+            li.textContent = b;
+            bulletsEl.appendChild(li);
+          });
+        }
+        if (disclaimerEl) {
+          disclaimerEl.textContent = data.disclaimer || 'Non-binding ballpark estimate. Final pricing is confirmed after a brief discovery call.';
+        }
+        if (clarifyBox && clarifyList) {
+          var questions = Array.isArray(data.clarifyingQuestions) ? data.clarifyingQuestions.filter(Boolean) : [];
+          if (allowClarify && !hasRefined && questions.length > 0) {
+            clarifyList.innerHTML = '';
+            questions.forEach(function (q) {
+              var li = document.createElement('li');
+              li.textContent = q;
+              clarifyList.appendChild(li);
+            });
+            if (refineInput) refineInput.value = '';
+            if (refineStatus) {
+              refineStatus.textContent = '';
+              refineStatus.hidden = true;
+              refineStatus.classList.remove('is-error');
+            }
+            clarifyBox.hidden = false;
+          } else {
+            clarifyBox.hidden = true;
+          }
+        }
+      }
 
       function showAiStep(step) {
         step1Form.hidden = step !== 1;
@@ -807,6 +855,8 @@
           setStep1Locked(true);
           if (step1BtnLabel) step1BtnLabel.textContent = 'Estimating...';
           startThinkingStages(Boolean(compressedImage));
+          hasRefined = false;
+          lastCombinedPrompt = promptVal;
 
           var payload = {
             prompt: promptVal,
@@ -837,24 +887,7 @@
                 setErr(step1Err, msg);
                 return;
               }
-              lastEstimate = res.data;
-              if (res.data.edgeGeo) {
-                lastEdgeGeo = res.data.edgeGeo;
-                updateTzNote();
-              }
-              if (rangeEl) rangeEl.textContent = res.data.estimateRange || 'Custom Estimate';
-              if (tierEl) tierEl.textContent = res.data.recommendedTier || 'Recommended Package';
-              if (bulletsEl) {
-                bulletsEl.innerHTML = '';
-                (res.data.summaryBullets || []).forEach(function (b) {
-                  var li = document.createElement('li');
-                  li.textContent = b;
-                  bulletsEl.appendChild(li);
-                });
-              }
-              if (disclaimerEl) {
-                disclaimerEl.textContent = res.data.disclaimer || 'Non-binding ballpark estimate. Final pricing is confirmed after a brief discovery call.';
-              }
+              renderQuoteResult(res.data, true);
               showAiStep(2);
               if (bookName) bookName.focus();
             })
@@ -871,6 +904,76 @@
               if (thinkingPanel) thinkingPanel.hidden = true;
               setStep1Locked(false);
               if (step1BtnLabel) step1BtnLabel.textContent = 'Calculate AI Estimate';
+            });
+        });
+      }
+
+      if (refineBtn) {
+        refineBtn.addEventListener('click', function () {
+          var answers = refineInput ? refineInput.value.trim() : '';
+          if (!answers) {
+            if (refineStatus) {
+              refineStatus.textContent = 'Add a quick note above first, or go ahead and book below!';
+              refineStatus.classList.add('is-error');
+              refineStatus.hidden = false;
+            }
+            if (refineInput) refineInput.focus();
+            return;
+          }
+
+          var basePrompt = promptInput ? promptInput.value.trim() : lastCombinedPrompt;
+          var combined = (basePrompt ? basePrompt + '\n\nAdditional details:\n' : '') + answers;
+          lastCombinedPrompt = combined;
+
+          refineBtn.disabled = true;
+          if (refineInput) refineInput.disabled = true;
+          if (refineStatus) {
+            refineStatus.textContent = 'My dog is re-calculating your tighter estimate with his paws...';
+            refineStatus.classList.remove('is-error');
+            refineStatus.hidden = false;
+          }
+
+          var payload = {
+            prompt: combined,
+            zip: buildLocationWithTimezone(zipInput ? zipInput.value : '')
+          };
+          if (compressedImage) {
+            payload.imageBase64 = compressedImage.base64;
+            payload.imageMimeType = compressedImage.mimeType;
+          }
+
+          fetch(AI_API_BASE + '/quote', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
+            body: JSON.stringify(payload)
+          })
+            .then(function (resp) {
+              return resp.json().catch(function () { return {}; }).then(function (data) {
+                return { ok: resp.ok, data: data };
+              });
+            })
+            .then(function (res) {
+              if (!res.ok || !res.data || !res.data.ok) {
+                if (refineStatus) {
+                  refineStatus.textContent = (res.data && res.data.error) || 'Could not update estimate right now. Your original estimate is still ready below.';
+                  refineStatus.classList.add('is-error');
+                  refineStatus.hidden = false;
+                }
+                return;
+              }
+              hasRefined = true;
+              renderQuoteResult(res.data, false);
+            })
+            .catch(function () {
+              if (refineStatus) {
+                refineStatus.textContent = 'My dog lost the scent (network issue). Your original estimate is still ready below.';
+                refineStatus.classList.add('is-error');
+                refineStatus.hidden = false;
+              }
+            })
+            .finally(function () {
+              refineBtn.disabled = false;
+              if (refineInput) refineInput.disabled = false;
             });
         });
       }
@@ -897,7 +1000,7 @@
           if (bookBtnLabel) bookBtnLabel.textContent = 'Locking In Estimate...';
           if (bookThinkingPanel) bookThinkingPanel.hidden = false;
 
-          var summaryText = (promptInput ? promptInput.value.trim() : '') +
+          var summaryText = (lastCombinedPrompt || (promptInput ? promptInput.value.trim() : '')) +
             (compressedImage ? ' [Screenshot attached during AI quote]' : '');
 
           var bookPayload = {
