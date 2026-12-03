@@ -497,7 +497,12 @@
 
       function syncFloatingModalState() {
         if (!floatingBtn) return;
-        var anyOpen = Boolean(aiQuoteModal.open || (calendarModalEl && calendarModalEl.open));
+        var sjModalEl = document.getElementById('sjNotaryGuidedModal');
+        var anyOpen = Boolean(
+          aiQuoteModal.open ||
+          (calendarModalEl && calendarModalEl.open) ||
+          (sjModalEl && sjModalEl.open)
+        );
         floatingBtn.classList.toggle('is-modal-open', anyOpen);
         floatingBtn.setAttribute('aria-hidden', anyOpen ? 'true' : 'false');
         floatingBtn.tabIndex = anyOpen ? -1 : 0;
@@ -846,6 +851,10 @@
       document.querySelectorAll('[data-open-demo-ai]').forEach(function (btn) {
         btn.addEventListener('click', function () {
           var cid = btn.getAttribute('data-demo-client') || '';
+          if (cid === 'sj-notary' && typeof window.__openSjNotaryGuidedModal === 'function') {
+            window.__openSjNotaryGuidedModal(btn);
+            return;
+          }
           openAiQuoteModal(btn, cid);
         });
       });
@@ -1169,6 +1178,566 @@
             });
         });
       }
+
+      // Expose agency handoff helper for dedicated SJ Notary guided modal
+      window.__openAgencyQuotePrefilled = function (triggerEl, prefillText) {
+        openAiQuoteModal(triggerEl, '', prefillText);
+      };
+      window.__syncFloatingModalState = syncFloatingModalState;
+    }
+
+    // -----------------------------------------------------------------------
+    // Dedicated 6-Step Guided Mobile Notary Assistant (#sjNotaryGuidedModal)
+    // Separated Texas-Compliant Pricing Engine (Tex. Gov. Code 406.024)
+    // -----------------------------------------------------------------------
+    var sjModal = document.getElementById('sjNotaryGuidedModal');
+    if (sjModal) {
+      var SJ_API_BASE = 'https://api.noelayala.dev';
+
+      var SJ_NOTARY_PRICING_CONFIG = {
+        texasStatutoryFirstAct: 10.0,
+        texasStatutoryAdditionalAct: 1.0,
+        loanSigningBasePackage: 150.0,
+        baseHoustonTravelFee: 65.0,
+        extendedTexasTravelSurcharge: 20.0,
+        facilityCoordinationFee: 25.0,
+        afterHoursEmergencyFee: 35.0,
+        witnessCoordinationFee: 35.0,
+        multiDocHandlingFee: 20.0,
+        houstonZipPrefixes: ['770', '772', '773', '774', '775'],
+        texasZipMin: 75000,
+        texasZipMax: 79999
+      };
+
+      function calculateSjNotaryQuote(state) {
+        var cfg = SJ_NOTARY_PRICING_CONFIG;
+        if (!cfg || typeof cfg.texasStatutoryFirstAct !== 'number') {
+          return { requiresManualQuote: true, reason: 'Pricing configuration unavailable.' };
+        }
+
+        var zipNum = Number(state.zip || 0);
+        var isValidTxZip = zipNum >= cfg.texasZipMin && zipNum <= cfg.texasZipMax;
+        var isMoreThan10 = state.docCount === 'More than 10';
+        var idIssue = state.hasValidId === 'No';
+        var availIssue = state.allAvailable === 'No' || state.allAvailable === 'Some Signers Are Unavailable';
+
+        var docCountMap = { '1 document': 1, '2-3 documents': 3, '4-6 documents': 5, '7-10 documents': 8, 'More than 10': 11 };
+        var signerCountMap = { '1 signer': 1, '2 signers': 2, '3 signers': 3, '4 or more signers': 4 };
+        var docs = docCountMap[state.docCount] || 1;
+        var signers = signerCountMap[state.signerCount] || 1;
+        var isLoanSigning = state.docTypes.indexOf('Loan / Mortgage Documents') !== -1;
+
+        var notarialFee = isLoanSigning
+          ? cfg.loanSigningBasePackage
+          : cfg.texasStatutoryFirstAct + Math.max(0, docs * signers - 1) * cfg.texasStatutoryAdditionalAct;
+
+        var zipPrefix = String(state.zip || '').slice(0, 3);
+        var isHoustonCore = cfg.houstonZipPrefixes.indexOf(zipPrefix) !== -1;
+        var travelFee = cfg.baseHoustonTravelFee + (isValidTxZip && !isHoustonCore ? cfg.extendedTexasTravelSurcharge : 0);
+        if (state.locationType === 'Hospital / Medical Facility' || state.locationType === 'Nursing Home / Assisted Living') {
+          travelFee += cfg.facilityCoordinationFee;
+        }
+
+        var additionalFee = 0;
+        var addNotes = [];
+        var urgentDate = state.dateOption === 'ASAP (Emergency / Immediate)' || state.dateOption === 'Within 2-4 Hours';
+        var afterHoursTime = state.timeOption === 'Evening' || state.timeOption === 'Late Night / Overnight';
+        if (urgentDate || afterHoursTime) {
+          additionalFee += cfg.afterHoursEmergencyFee;
+          addNotes.push('After-hours / urgent dispatch');
+        }
+        if (state.witnesses === 'Yes, I Need Witnesses') {
+          additionalFee += cfg.witnessCoordinationFee;
+          addNotes.push('Witness coordination');
+        }
+        if (!isLoanSigning && (state.docCount === '4-6 documents' || state.docCount === '7-10 documents')) {
+          additionalFee += cfg.multiDocHandlingFee;
+          addNotes.push('Multi-document handling');
+        }
+
+        var requiresManualQuote = Boolean(isMoreThan10 || idIssue || availIssue || !isValidTxZip);
+        var total = notarialFee + travelFee + additionalFee;
+
+        var fallbackTips = [];
+        if (isLoanSigning) {
+          fallbackTips.push('Includes mobile loan signing package; statutory Texas notarial fees are itemized separately per Tex. Gov. Code 406.024.');
+        } else {
+          fallbackTips.push('Notarial fees follow Texas Gov. Code 406.024 ($10.00 first act + $1.00 each additional act), itemized separately from mobile travel.');
+        }
+        if (state.hasValidId === 'Not Sure' || state.hasValidId === 'No') {
+          fallbackTips.push('Texas notarizations require an unexpired government-issued photo ID (TX Driver License, State ID, US Passport, or Military ID).');
+        }
+        if (state.witnesses === "I'm Not Sure" || state.witnesses === 'Yes, I Need Witnesses') {
+          fallbackTips.push('Please confirm witness requirements with your document preparer; SJ\u2019s Mobile Notary can coordinate witnesses if requested.');
+        }
+        if (availIssue) {
+          fallbackTips.push('All signers must appear in person before the notary; our coordinator will review scheduling options with you.');
+        }
+
+        return {
+          requiresManualQuote: requiresManualQuote,
+          notarialFee: notarialFee,
+          travelFee: travelFee,
+          additionalFee: additionalFee,
+          total: total,
+          additionalNotes: addNotes,
+          fallbackTips: fallbackTips,
+          formattedTotal: requiresManualQuote ? 'Requires Manual Quote' : '$' + total.toFixed(2)
+        };
+      }
+
+      var SJ_STEP_NAMES = {
+        1: 'Document Type',
+        2: 'Signing Details',
+        3: 'Service Location',
+        4: 'Appointment Schedule',
+        5: 'Signing Requirements',
+        6: 'Additional Information',
+        7: 'Contact Information'
+      };
+
+      var sjState = {
+        step: 1,
+        docTypes: [],
+        docCount: '',
+        signerCount: '',
+        locationType: '',
+        zip: '',
+        dateOption: '',
+        customDate: '',
+        timeOption: '',
+        hasValidId: '',
+        allAvailable: '',
+        witnesses: '',
+        notes: '',
+        name: '',
+        phone: '',
+        email: '',
+        quote: null,
+        aiNotes: []
+      };
+
+      var sjTriggerEl = null;
+      var sjCloseBtn = document.getElementById('closeSjGuidedBtn');
+      var sjProgressWrap = document.getElementById('sjGuidedProgressWrap');
+      var sjStepCounter = document.getElementById('sjGuidedStepCounter');
+      var sjStepName = document.getElementById('sjGuidedStepName');
+      var sjProgressFill = document.getElementById('sjGuidedProgressFill');
+      var sjNav = document.getElementById('sjGuidedNav');
+      var sjBackBtn = document.getElementById('sjBackBtn');
+      var sjNextBtn = document.getElementById('sjNextBtn');
+      var sjStepErr = document.getElementById('sjStepError');
+      var sjZipInput = document.getElementById('sjZipInput');
+      var sjCustomDateWrap = document.getElementById('sjCustomDateWrap');
+      var sjCustomDate = document.getElementById('sjCustomDate');
+      var sjNotesInput = document.getElementById('sjNotesInput');
+      var sjContactName = document.getElementById('sjContactName');
+      var sjContactPhone = document.getElementById('sjContactPhone');
+      var sjContactEmail = document.getElementById('sjContactEmail');
+      var sjThinkingPanel = document.getElementById('sjGuidedThinkingPanel');
+      var sjStepQuote = document.getElementById('sjStepQuote');
+      var sjStepSuccess = document.getElementById('sjStepSuccess');
+      var sjSummaryGrid = document.getElementById('sjSummaryGrid');
+      var sjManualNotice = document.getElementById('sjManualNotice');
+      var sjCostTable = document.getElementById('sjCostTable');
+      var sjFeeNotarial = document.getElementById('sjFeeNotarial');
+      var sjFeeTravel = document.getElementById('sjFeeTravel');
+      var sjFeeAdditional = document.getElementById('sjFeeAdditional');
+      var sjFeeTotal = document.getElementById('sjFeeTotal');
+      var sjCoordinatorNotes = document.getElementById('sjCoordinatorNotes');
+      var sjStreetAddress = document.getElementById('sjStreetAddress');
+      var sjQuoteActionErr = document.getElementById('sjQuoteActionErr');
+      var sjBookThinking = document.getElementById('sjBookThinking');
+      var sjRequestApptBtn = document.getElementById('sjRequestApptBtn');
+      var sjSpeakNotaryBtn = document.getElementById('sjSpeakNotaryBtn');
+      var sjQuoteEditBtn = document.getElementById('sjQuoteEditBtn');
+      var sjSuccessTitle = document.getElementById('sjSuccessTitle');
+      var sjSuccessMsg = document.getElementById('sjSuccessMsg');
+      var sjSuccessLeadId = document.getElementById('sjSuccessLeadId');
+      var sjSuccessCloseBtn = document.getElementById('sjSuccessCloseBtn');
+      var sjSuccessConvertBtn = document.getElementById('sjSuccessConvertBtn');
+
+      if (sjCustomDate) {
+        var todayIso = new Date().toISOString().split('T')[0];
+        sjCustomDate.min = todayIso;
+      }
+
+      function setSjErr(el, msg) {
+        if (!el) return;
+        if (!msg) { el.textContent = ''; el.hidden = true; }
+        else { el.textContent = msg; el.hidden = false; }
+      }
+
+      function renderSjView(view) {
+        setSjErr(sjStepErr, '');
+        setSjErr(sjQuoteActionErr, '');
+        for (var i = 1; i <= 7; i++) {
+          var sec = document.getElementById('sjStep' + i);
+          if (sec) sec.hidden = view !== i;
+        }
+        if (sjStepQuote) sjStepQuote.hidden = view !== 'quote';
+        if (sjStepSuccess) sjStepSuccess.hidden = view !== 'success';
+
+        var isWizard = typeof view === 'number';
+        if (sjProgressWrap) sjProgressWrap.hidden = !isWizard;
+        if (sjNav) sjNav.hidden = !isWizard;
+
+        if (isWizard) {
+          sjState.step = view;
+          if (sjStepCounter) sjStepCounter.textContent = 'Step ' + view + ' of 7';
+          if (sjStepName) sjStepName.textContent = SJ_STEP_NAMES[view] || '';
+          if (sjProgressFill) sjProgressFill.style.width = ((view / 7) * 100).toFixed(2) + '%';
+          if (sjBackBtn) sjBackBtn.hidden = view === 1;
+          if (sjNextBtn) sjNextBtn.textContent = view === 7 ? 'Get My Instant Estimate' : 'Continue \u2192';
+        }
+      }
+
+      function resetSjState() {
+        sjState.step = 1;
+        sjState.docTypes = [];
+        sjState.docCount = '';
+        sjState.signerCount = '';
+        sjState.locationType = '';
+        sjState.zip = '';
+        sjState.dateOption = '';
+        sjState.customDate = '';
+        sjState.timeOption = '';
+        sjState.hasValidId = '';
+        sjState.allAvailable = '';
+        sjState.witnesses = '';
+        sjState.notes = '';
+        sjState.name = '';
+        sjState.phone = '';
+        sjState.email = '';
+        sjState.quote = null;
+        sjState.aiNotes = [];
+        sjModal.querySelectorAll('.sj-opt-card').forEach(function (c) {
+          c.classList.remove('is-selected');
+          c.setAttribute('aria-pressed', 'false');
+        });
+        if (sjZipInput) sjZipInput.value = '';
+        if (sjCustomDate) sjCustomDate.value = '';
+        if (sjCustomDateWrap) sjCustomDateWrap.hidden = true;
+        if (sjNotesInput) sjNotesInput.value = '';
+        if (sjContactName) sjContactName.value = '';
+        if (sjContactPhone) sjContactPhone.value = '';
+        if (sjContactEmail) sjContactEmail.value = '';
+        if (sjStreetAddress) sjStreetAddress.value = '';
+      }
+
+      sjModal.querySelectorAll('[data-sj-multi]').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          var val = btn.getAttribute('data-value') || '';
+          var idx = sjState.docTypes.indexOf(val);
+          if (idx === -1) {
+            sjState.docTypes.push(val);
+            btn.classList.add('is-selected');
+            btn.setAttribute('aria-pressed', 'true');
+          } else {
+            sjState.docTypes.splice(idx, 1);
+            btn.classList.remove('is-selected');
+            btn.setAttribute('aria-pressed', 'false');
+          }
+          setSjErr(sjStepErr, '');
+        });
+      });
+
+      sjModal.querySelectorAll('[data-sj-single]').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          var field = btn.getAttribute('data-sj-single');
+          var val = btn.getAttribute('data-value') || '';
+          sjState[field] = val;
+          sjModal.querySelectorAll('[data-sj-single="' + field + '"]').forEach(function (sib) {
+            var active = sib === btn;
+            sib.classList.toggle('is-selected', active);
+            sib.setAttribute('aria-pressed', active ? 'true' : 'false');
+          });
+          if (field === 'dateOption' && sjCustomDateWrap) {
+            sjCustomDateWrap.hidden = val !== 'Schedule for Another Day';
+          }
+          setSjErr(sjStepErr, '');
+        });
+      });
+
+      function validateSjStep(step) {
+        if (step === 1 && sjState.docTypes.length === 0) {
+          return 'Please select at least one document type to continue.';
+        }
+        if (step === 2 && (!sjState.docCount || !sjState.signerCount)) {
+          return 'Please select both the number of documents and the number of signers.';
+        }
+        if (step === 3) {
+          sjState.zip = sjZipInput ? sjZipInput.value.replace(/\D/g, '').slice(0, 5) : '';
+          if (sjZipInput) sjZipInput.value = sjState.zip;
+          if (!sjState.locationType) return 'Please choose where you would like the notary to meet you.';
+          if (!/^\d{5}$/.test(sjState.zip)) return 'Please enter a valid 5-digit ZIP code.';
+        }
+        if (step === 4) {
+          if (!sjState.dateOption) return 'Please select when you need the notary.';
+          if (sjState.dateOption === 'Schedule for Another Day') {
+            sjState.customDate = sjCustomDate ? sjCustomDate.value.trim() : '';
+            if (!sjState.customDate) return 'Please pick your preferred date.';
+          }
+          if (!sjState.timeOption) return 'Please select your preferred time window.';
+        }
+        if (step === 5 && (!sjState.hasValidId || !sjState.allAvailable || !sjState.witnesses)) {
+          return 'Please answer all three signing requirement questions.';
+        }
+        if (step === 6) {
+          sjState.notes = sjNotesInput ? sjNotesInput.value.trim() : '';
+        }
+        if (step === 7) {
+          sjState.name = sjContactName ? sjContactName.value.trim() : '';
+          sjState.phone = sjContactPhone ? sjContactPhone.value.trim() : '';
+          sjState.email = sjContactEmail ? sjContactEmail.value.trim() : '';
+          if (!sjState.name) return 'Please enter your full name.';
+          if (!sjState.phone) return 'Please enter your phone number so our notary can reach you.';
+        }
+        return '';
+      }
+
+      function formatSjDateSummary() {
+        var d = sjState.dateOption === 'Schedule for Another Day' && sjState.customDate
+          ? sjState.customDate
+          : sjState.dateOption;
+        return d + ' \u2022 ' + sjState.timeOption;
+      }
+
+      function buildSjStructuredPrompt(quote) {
+        return [
+          'Guided Mobile Notary Intake (SJ\'s Mobile Notary Services):',
+          '- Document Types: ' + sjState.docTypes.join(', '),
+          '- Documents: ' + sjState.docCount + ' | Signers: ' + sjState.signerCount,
+          '- Location: ' + sjState.locationType + ' (ZIP ' + sjState.zip + ')',
+          '- Schedule: ' + formatSjDateSummary(),
+          '- Valid Photo ID: ' + sjState.hasValidId + ' | Physically Available: ' + sjState.allAvailable + ' | Witnesses: ' + sjState.witnesses,
+          sjState.notes ? '- Additional Notes: ' + sjState.notes : '',
+          '- Deterministic Texas Quote Engine Result: ' + (quote.requiresManualQuote
+            ? 'Requires Manual Quote'
+            : 'Notarial $' + quote.notarialFee.toFixed(2) + ', Travel $' + quote.travelFee.toFixed(2) + ', Additional $' + quote.additionalFee.toFixed(2) + ', Estimated Total $' + quote.total.toFixed(2))
+        ].filter(Boolean).join('\n');
+      }
+
+      function renderSjQuoteScreen(quote, aiBullets) {
+        if (sjSummaryGrid) {
+          var items = [
+            ['Document Type(s)', sjState.docTypes.join(', ')],
+            ['Documents & Signers', sjState.docCount + ' \u2022 ' + sjState.signerCount],
+            ['Service Location & ZIP', sjState.locationType + ' (' + sjState.zip + ')'],
+            ['Preferred Date & Time', formatSjDateSummary()]
+          ];
+          sjSummaryGrid.innerHTML = '';
+          items.forEach(function (pair) {
+            var div = document.createElement('div');
+            div.className = 'sj-summary-item';
+            var sp = document.createElement('span');
+            sp.textContent = pair[0];
+            var st = document.createElement('strong');
+            st.textContent = pair[1];
+            div.appendChild(sp);
+            div.appendChild(st);
+            sjSummaryGrid.appendChild(div);
+          });
+        }
+
+        if (quote.requiresManualQuote) {
+          if (sjManualNotice) sjManualNotice.hidden = false;
+          if (sjCostTable) sjCostTable.hidden = true;
+        } else {
+          if (sjManualNotice) sjManualNotice.hidden = true;
+          if (sjCostTable) sjCostTable.hidden = false;
+          if (sjFeeNotarial) sjFeeNotarial.textContent = '$' + quote.notarialFee.toFixed(2);
+          if (sjFeeTravel) sjFeeTravel.textContent = '$' + quote.travelFee.toFixed(2);
+          if (sjFeeAdditional) sjFeeAdditional.textContent = '$' + quote.additionalFee.toFixed(2);
+          if (sjFeeTotal) sjFeeTotal.textContent = '$' + quote.total.toFixed(2);
+        }
+
+        if (sjCoordinatorNotes) {
+          sjCoordinatorNotes.innerHTML = '';
+          var bullets = aiBullets && aiBullets.length ? aiBullets : quote.fallbackTips;
+          bullets.forEach(function (b) {
+            var li = document.createElement('li');
+            li.textContent = b;
+            sjCoordinatorNotes.appendChild(li);
+          });
+        }
+        renderSjView('quote');
+      }
+
+      if (sjBackBtn) {
+        sjBackBtn.addEventListener('click', function () {
+          if (sjState.step > 1) renderSjView(sjState.step - 1);
+        });
+      }
+
+      if (sjNextBtn) {
+        sjNextBtn.addEventListener('click', function () {
+          var err = validateSjStep(sjState.step);
+          if (err) {
+            setSjErr(sjStepErr, err);
+            return;
+          }
+          if (sjState.step < 7) {
+            renderSjView(sjState.step + 1);
+            return;
+          }
+
+          // Step 7 -> Run deterministic pricing engine + AI coordinator summary
+          var quote = calculateSjNotaryQuote(sjState);
+          sjState.quote = quote;
+
+          if (sjNextBtn) sjNextBtn.disabled = true;
+          if (sjBackBtn) sjBackBtn.disabled = true;
+          if (sjThinkingPanel) sjThinkingPanel.hidden = false;
+
+          var controller = typeof AbortController !== 'undefined' ? new AbortController() : null;
+          var timer = controller ? setTimeout(function () { controller.abort(); }, 20000) : null;
+
+          fetch(SJ_API_BASE + '/quote', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
+            body: JSON.stringify({
+              clientId: 'sj-notary',
+              prompt: buildSjStructuredPrompt(quote),
+              zip: sjState.zip
+            }),
+            signal: controller ? controller.signal : undefined
+          })
+            .then(function (r) { return r.json().catch(function () { return {}; }); })
+            .then(function (data) {
+              sjState.aiNotes = data && data.ok && Array.isArray(data.summaryBullets) && data.summaryBullets.length
+                ? data.summaryBullets
+                : quote.fallbackTips;
+              renderSjQuoteScreen(quote, sjState.aiNotes);
+            })
+            .catch(function () {
+              sjState.aiNotes = quote.fallbackTips;
+              renderSjQuoteScreen(quote, sjState.aiNotes);
+            })
+            .finally(function () {
+              if (timer) clearTimeout(timer);
+              if (sjThinkingPanel) sjThinkingPanel.hidden = true;
+              if (sjNextBtn) sjNextBtn.disabled = false;
+              if (sjBackBtn) sjBackBtn.disabled = false;
+            });
+        });
+      }
+
+      if (sjQuoteEditBtn) {
+        sjQuoteEditBtn.addEventListener('click', function () {
+          renderSjView(7);
+        });
+      }
+
+      function submitSjBooking(mode) {
+        setSjErr(sjQuoteActionErr, '');
+        if (!sjState.name || !sjState.phone) {
+          setSjErr(sjQuoteActionErr, 'Missing contact name or phone. Tap Edit Answers to update.');
+          return;
+        }
+        if (sjRequestApptBtn) sjRequestApptBtn.disabled = true;
+        if (sjSpeakNotaryBtn) sjSpeakNotaryBtn.disabled = true;
+        if (sjQuoteEditBtn) sjQuoteEditBtn.disabled = true;
+        if (sjBookThinking) sjBookThinking.hidden = false;
+
+        var prefix = mode === 'callback'
+          ? "[DEMO: SJ's Mobile Notary Service \u2014 Speak With Notary] "
+          : "[DEMO: SJ's Mobile Notary Service] ";
+        var street = sjStreetAddress ? sjStreetAddress.value.trim() : '';
+        var summaryText = prefix +
+          'Docs: ' + sjState.docTypes.join(', ') +
+          ' (' + sjState.docCount + ', ' + sjState.signerCount + ') | ' +
+          'Location: ' + sjState.locationType + (street ? ' - ' + street : '') + ' | ' +
+          'ID: ' + sjState.hasValidId + ', Avail: ' + sjState.allAvailable + ', Witnesses: ' + sjState.witnesses +
+          (sjState.notes ? ' | Notes: ' + sjState.notes : '');
+
+        var tz = '';
+        try { tz = Intl.DateTimeFormat().resolvedOptions().timeZone || ''; } catch (e) {}
+        var zipWithTz = sjState.zip + (tz ? ' (' + tz + ')' : '');
+
+        fetch(SJ_API_BASE + '/book', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
+          body: JSON.stringify({
+            name: sjState.name,
+            phone: sjState.phone,
+            email: sjState.email,
+            zip: zipWithTz,
+            summary: summaryText,
+            estimateRange: sjState.quote ? sjState.quote.formattedTotal : 'Requires Manual Quote',
+            preferredWindow: formatSjDateSummary() + (tz ? ' (' + tz + ')' : '')
+          })
+        })
+          .then(function (r) {
+            return r.json().catch(function () { return {}; }).then(function (d) { return { ok: r.ok, data: d }; });
+          })
+          .then(function (res) {
+            if (!res.ok || !res.data || !res.data.ok) {
+              setSjErr(sjQuoteActionErr, (res.data && res.data.error) || 'Could not submit request right now. Please try again.');
+              return;
+            }
+            if (sjSuccessTitle) {
+              sjSuccessTitle.textContent = mode === 'callback'
+                ? 'Notary Callback Request Received'
+                : 'Preliminary Appointment Request Received';
+            }
+            if (sjSuccessMsg) {
+              sjSuccessMsg.textContent = mode === 'callback'
+                ? "A mobile notary coordinator from SJ's Mobile Notary Services will call you shortly to discuss your signing and confirm availability."
+                : "Your preliminary request has been submitted for verification by SJ's Mobile Notary Services. This is not an automatic final booking \u2014 our team will confirm final pricing and notary availability shortly.";
+            }
+            if (sjSuccessLeadId) {
+              sjSuccessLeadId.textContent = res.data.leadId ? 'Reference: ' + res.data.leadId : '';
+            }
+            renderSjView('success');
+            if (sjSuccessConvertBtn) sjSuccessConvertBtn.focus();
+          })
+          .catch(function () {
+            setSjErr(sjQuoteActionErr, 'Connection issue while sending request. Please try again.');
+          })
+          .finally(function () {
+            if (sjBookThinking) sjBookThinking.hidden = true;
+            if (sjRequestApptBtn) sjRequestApptBtn.disabled = false;
+            if (sjSpeakNotaryBtn) sjSpeakNotaryBtn.disabled = false;
+            if (sjQuoteEditBtn) sjQuoteEditBtn.disabled = false;
+          });
+      }
+
+      if (sjRequestApptBtn) sjRequestApptBtn.addEventListener('click', function () { submitSjBooking('appointment'); });
+      if (sjSpeakNotaryBtn) sjSpeakNotaryBtn.addEventListener('click', function () { submitSjBooking('callback'); });
+
+      function closeSjModal() {
+        if (typeof sjModal.close === 'function' && sjModal.open) sjModal.close();
+        else sjModal.removeAttribute('open');
+        if (typeof window.__syncFloatingModalState === 'function') window.__syncFloatingModalState();
+        if (sjTriggerEl && typeof sjTriggerEl.focus === 'function') sjTriggerEl.focus();
+      }
+
+      if (sjCloseBtn) sjCloseBtn.addEventListener('click', closeSjModal);
+      if (sjSuccessCloseBtn) sjSuccessCloseBtn.addEventListener('click', closeSjModal);
+      if (sjSuccessConvertBtn) {
+        sjSuccessConvertBtn.addEventListener('click', function () {
+          closeSjModal();
+          if (typeof window.__openAgencyQuotePrefilled === 'function') {
+            window.__openAgencyQuotePrefilled(
+              sjTriggerEl,
+              "I just tested SJ's Guided Mobile Notary AI Quote Assistant and want a custom AI Quote Engine built for my own business website."
+            );
+          }
+        });
+      }
+
+      sjModal.addEventListener('cancel', function (e) { e.preventDefault(); });
+
+      window.__openSjNotaryGuidedModal = function (trigger) {
+        sjTriggerEl = trigger || document.activeElement;
+        resetSjState();
+        renderSjView(1);
+        if (typeof sjModal.showModal === 'function') sjModal.showModal();
+        else sjModal.setAttribute('open', '');
+        if (typeof window.__syncFloatingModalState === 'function') window.__syncFloatingModalState();
+        if (sjCloseBtn) sjCloseBtn.focus();
+      };
     }
   });
 })();
