@@ -1,2 +1,5 @@
 clients/**/_brief/*.mp4
 clients/**/_brief/**/*.mp4
+*.gsheet
+*.gdoc
+*.gslides
