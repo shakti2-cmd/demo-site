@@ -12,12 +12,12 @@
   <meta property="og:description" content="Professional, mobile-friendly websites built for small and medium-sized businesses - without expensive agency fees." />
   <meta property="og:url" content="https://noelayala.dev/" />
   <meta name="twitter:card" content="summary" />
-  <link rel="icon" type="image/png" sizes="32x32" href="/clients/noelayala-dev/favicon.png?v=0.141.0" />
-  <link rel="apple-touch-icon" sizes="180x180" href="/clients/noelayala-dev/apple-touch-icon.png?v=0.141.0" />
+  <link rel="icon" type="image/png" sizes="32x32" href="/clients/noelayala-dev/favicon.png?v=0.142.0" />
+  <link rel="apple-touch-icon" sizes="180x180" href="/clients/noelayala-dev/apple-touch-icon.png?v=0.142.0" />
   <link rel="preload" as="image" href="/clients/noelayala-dev/assets/logo-dark.png" type="image/png" />
   <link rel="preload" as="image" href="/clients/noelayala-dev/assets/logo-light.png" type="image/png" />
   <link id="hero-bg-preload" rel="preload" as="image" href="/clients/noelayala-dev/assets/1st_section_BG.webp" type="image/webp" />
-  <link rel="stylesheet" href="/clients/noelayala-dev/styles.css?v=0.141.0" />
+  <link rel="stylesheet" href="/clients/noelayala-dev/styles.css?v=0.142.0" />
 </head>
 <body>
 
@@ -30,7 +30,7 @@
           <img class="brand-logo brand-logo-light" src="/clients/noelayala-dev/assets/logo-light.png" alt="" width="76" height="30" decoding="async" />
         </span>
         <span>
-          <span class="brand-name-row">Noel Ayala <span class="brand-version" aria-label="Version 0.141.0">v0.141.0</span></span>
+          <span class="brand-name-row">Noel Ayala <span class="brand-version" aria-label="Version 0.142.0">v0.142.0</span></span>
           <span class="brand-sub">Small &amp; Medium Business Websites</span>
         </span>
       </a>
@@ -185,9 +185,14 @@
                 <li>Added click-to-call mobile header + quick notary request form</li>
                 <li>Organized legal document categories for faster phone scanning</li>
               </ul>
-              <a href="/clients/sj-notary-mobile-notary-service/" target="_blank" rel="noopener noreferrer" class="btn btn-primary btn-sm work-link">
-                View Demo Website &#8599;
-              </a>
+              <div class="work-card-actions">
+                <a href="/clients/sj-notary-mobile-notary-service/" target="_blank" rel="noopener noreferrer" class="btn btn-primary btn-sm work-link">
+                  View Demo Website &#8599;
+                </a>
+                <button type="button" class="btn btn-secondary btn-sm work-demo-ai-btn" data-open-demo-ai data-demo-client="sj-notary">
+                  &#10024; Try Demo AI
+                </button>
+              </div>
             </div>
           </article>
 
@@ -236,9 +241,14 @@
                 <li>Added instant estimate request flow + clear Atlanta service coverage</li>
                 <li>Structured residential &amp; commercial cleaning checklists for trust</li>
               </ul>
-              <a href="/clients/many-men-services/" target="_blank" rel="noopener noreferrer" class="btn btn-primary btn-sm work-link">
-                View Demo Website &#8599;
-              </a>
+              <div class="work-card-actions">
+                <a href="/clients/many-men-services/" target="_blank" rel="noopener noreferrer" class="btn btn-primary btn-sm work-link">
+                  View Demo Website &#8599;
+                </a>
+                <button type="button" class="btn btn-secondary btn-sm work-demo-ai-btn" data-open-demo-ai data-demo-client="many-men">
+                  &#10024; Try Demo AI
+                </button>
+              </div>
             </div>
           </article>
 
@@ -287,9 +297,14 @@
                 <li>Added streamlined buyer &amp; rental inquiry capture above the fold</li>
                 <li>Showcased Charleston neighborhood expertise with crisp mobile flow</li>
               </ul>
-              <a href="/clients/amyfitzpatrick/" target="_blank" rel="noopener noreferrer" class="btn btn-primary btn-sm work-link">
-                View Demo Website &#8599;
-              </a>
+              <div class="work-card-actions">
+                <a href="/clients/amyfitzpatrick/" target="_blank" rel="noopener noreferrer" class="btn btn-primary btn-sm work-link">
+                  View Demo Website &#8599;
+                </a>
+                <button type="button" class="btn btn-secondary btn-sm work-demo-ai-btn" data-open-demo-ai data-demo-client="amy-fitzpatrick">
+                  &#10024; Try Demo AI
+                </button>
+              </div>
             </div>
           </article>
         </div>
@@ -1382,9 +1397,12 @@
     <div class="ai-quote-box">
       <div class="ai-quote-head">
         <div>
-          <span id="aiQuoteStepBadge" class="ai-quote-eyebrow">STEP 1 OF 2 &bull; INSTANT AI ESTIMATE</span>
+          <div class="ai-quote-brand-row">
+            <img id="aiQuoteBrandLogo" class="ai-quote-brand-logo" src="" alt="" hidden />
+            <span id="aiQuoteStepBadge" class="ai-quote-eyebrow">STEP 1 OF 2 &bull; INSTANT AI ESTIMATE</span>
+          </div>
           <h2 id="aiQuoteModalTitle" class="ai-quote-title">Get an Instant AI Website Quote</h2>
-          <p class="ai-quote-sub">Describe your project or upload a screenshot of your current site for a live ballpark estimate.</p>
+          <p id="aiQuoteModalSub" class="ai-quote-sub">Describe your project or upload a screenshot of your current site for a live ballpark estimate.</p>
         </div>
         <button id="closeAiQuoteModalBtn" class="ai-quote-close" type="button" aria-label="Close AI Quote modal">&times;</button>
       </div>
@@ -1555,14 +1573,42 @@
 
         <!-- FINAL CONFIRMATION STATE -->
         <div id="aiQuoteSuccess" class="ai-quote-step ai-quote-success" hidden>
-          <div class="ai-quote-success-icon" aria-hidden="true">&#10003;</div>
-          <h3 class="ai-quote-success-title">Estimate Locked In!</h3>
-          <p class="ai-quote-success-text">
-            Good boy! Your AI estimate and project details have been sprinted straight to Noel&rsquo;s desk. Expect a follow-up during your preferred window.
-          </p>
-          <p id="aiBookLeadId" class="ai-quote-lead-id"></p>
-          <div class="ai-quote-actions">
-            <button id="aiQuoteDoneBtn" type="button" class="btn btn-primary">Done</button>
+          <div id="aiQuoteSuccessAgency" class="ai-quote-success-agency">
+            <div class="ai-quote-success-icon" aria-hidden="true">&#10003;</div>
+            <h3 class="ai-quote-success-title">Estimate Locked In!</h3>
+            <p class="ai-quote-success-text">
+              Good boy! Your AI estimate and project details have been sprinted straight to Noel&rsquo;s desk. Expect a follow-up during your preferred window.
+            </p>
+            <p id="aiBookLeadId" class="ai-quote-lead-id"></p>
+            <div class="ai-quote-actions">
+              <button id="aiQuoteDoneBtn" type="button" class="btn btn-primary">Done</button>
+            </div>
+          </div>
+
+          <!-- STEP 3 DEMO WALKTHROUGH: WHAT HAPPENS NEXT IN LIVE PRODUCTION -->
+          <div id="aiQuoteSuccessDemo" class="ai-quote-demo-next" hidden>
+            <div class="ai-quote-success-icon" aria-hidden="true">&#10003;</div>
+            <span class="ai-quote-eyebrow">LIVE DEMO COMPLETE &bull; BEHIND THE SCENES</span>
+            <h3 class="ai-quote-success-title">What Happens Next in Live Production</h3>
+            <p id="aiDemoLeadId" class="ai-quote-lead-id"></p>
+            <ol class="ai-quote-demo-steps">
+              <li>
+                <strong>1. Instant Google Sheet CRM Log</strong>
+                <span>Your test lead was just logged in real time with the visitor&rsquo;s location, timezone, and AI estimate range &mdash; zero monthly CRM fees.</span>
+              </li>
+              <li>
+                <strong>2. Real-Time Email &amp; Telegram / SMS Dispatch</strong>
+                <span>The business owner receives an instant phone &amp; inbox alert with a one-tap call link and local call window.</span>
+              </li>
+              <li>
+                <strong>3. Built Custom for Your Business</strong>
+                <span>Matched to your brand colors, live pricing sheet, and service area &mdash; running on 100% free-tier edge infrastructure.</span>
+              </li>
+            </ol>
+            <div class="ai-quote-actions ai-quote-actions--split">
+              <button id="aiDemoDoneBtn" type="button" class="btn btn-secondary">Close Demo</button>
+              <button id="aiDemoConvertBtn" type="button" class="btn btn-primary">Get This AI Quote Engine on Your Site &rarr;</button>
+            </div>
           </div>
         </div>
       </div>
@@ -1615,6 +1661,6 @@
     <button type="button" class="mobile-pkg-cta" data-open-calendar>Book Call</button>
   </aside>
 
-  <script src="/clients/noelayala-dev/app.js?v=0.141.0"></script>
+  <script src="/clients/noelayala-dev/app.js?v=0.142.0"></script>
 </body>
 </html>

@@ -5321,3 +5321,172 @@ a {
     width: 100%;
   }
 }
+
+
+/* ==========================================================================
+   Portfolio Dual-Button Row & 3 Client Demo AI Modal Themes (v0.142.0)
+   ========================================================================== */
+.work-card-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.55rem;
+  margin-top: auto;
+  padding-top: 0.35rem;
+}
+
+.work-card-actions .btn {
+  min-height: 44px;
+  flex: 1 1 auto;
+  justify-content: center;
+}
+
+.ai-quote-brand-row {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.55rem;
+  margin-bottom: 0.45rem;
+}
+
+.ai-quote-brand-row .ai-quote-eyebrow {
+  margin-bottom: 0;
+}
+
+.ai-quote-brand-logo {
+  height: 26px;
+  width: auto;
+  max-width: 110px;
+  object-fit: contain;
+  border-radius: 5px;
+  padding: 2px 6px;
+  background: rgba(255, 255, 255, 0.92);
+}
+
+.ai-quote-brand-logo[hidden] {
+  display: none;
+}
+
+.ai-quote-success-agency,
+.ai-quote-demo-next {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.75rem;
+  width: 100%;
+}
+
+.ai-quote-success-agency[hidden],
+.ai-quote-demo-next[hidden] {
+  display: none;
+}
+
+.ai-quote-demo-steps {
+  list-style: none;
+  margin: 0.25rem 0;
+  padding: 0;
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 0.65rem;
+  text-align: left;
+}
+
+.ai-quote-demo-steps li {
+  padding: 0.75rem 0.9rem;
+  border-radius: 10px;
+  border: 1px solid var(--border-subtle);
+  background: var(--surface-alt);
+  display: flex;
+  flex-direction: column;
+  gap: 0.2rem;
+}
+
+.ai-quote-demo-steps li strong {
+  font-size: 0.88rem;
+  color: var(--text);
+}
+
+.ai-quote-demo-steps li span {
+  font-size: 0.82rem;
+  color: var(--text-muted);
+  line-height: 1.4;
+}
+
+/* Demo Theme 1: SJ's Mobile Notary Service (Deep Navy + Crimson + Warm Gold) */
+#aiQuoteModal[data-demo-theme="sj-notary"] {
+  --surface: #082642;
+  --surface-alt: #0D3257;
+  --text: #F8FAFC;
+  --text-muted: #CBD5E1;
+  --accent: #B00E0E;
+  --accent-hover: #DC2626;
+  --badge-bg: rgba(233, 189, 118, 0.2);
+  --badge-fg: #E9BD76;
+  --border: #254E78;
+  --border-subtle: #1A3C60;
+}
+
+#aiQuoteModal[data-demo-theme="sj-notary"] .ai-quote-range {
+  color: #E9BD76;
+}
+
+#aiQuoteModal[data-demo-theme="sj-notary"] input:-webkit-autofill,
+#aiQuoteModal[data-demo-theme="sj-notary"] textarea:-webkit-autofill,
+#aiQuoteModal[data-demo-theme="sj-notary"] select:-webkit-autofill {
+  -webkit-box-shadow: 0 0 0 1000px #0D3257 inset !important;
+  box-shadow: 0 0 0 1000px #0D3257 inset !important;
+  -webkit-text-fill-color: #F8FAFC !important;
+}
+
+/* Demo Theme 2: Many Men Services (Crisp White + Soft Ice Blue + Royal Blue + Deep Navy) */
+#aiQuoteModal[data-demo-theme="many-men"] {
+  --surface: #FFFFFF;
+  --surface-alt: #F2F7FF;
+  --text: #0F2038;
+  --text-muted: #475569;
+  --accent: #0052C2;
+  --accent-hover: #003E96;
+  --badge-bg: #E0ECFF;
+  --badge-fg: #0052C2;
+  --border: #BFDBFE;
+  --border-subtle: #DBEAFE;
+}
+
+#aiQuoteModal[data-demo-theme="many-men"] input:-webkit-autofill,
+#aiQuoteModal[data-demo-theme="many-men"] textarea:-webkit-autofill,
+#aiQuoteModal[data-demo-theme="many-men"] select:-webkit-autofill {
+  -webkit-box-shadow: 0 0 0 1000px #F2F7FF inset !important;
+  box-shadow: 0 0 0 1000px #F2F7FF inset !important;
+  -webkit-text-fill-color: #0F2038 !important;
+}
+
+/* Demo Theme 3: Amy FitzPatrick (Warm Linen + Charleston Pine + Lowcountry Gold) */
+#aiQuoteModal[data-demo-theme="amy-fitzpatrick"] {
+  --surface: #FAF7F2;
+  --surface-alt: #F1EBE0;
+  --text: #1B3B2B;
+  --text-muted: #4A6355;
+  --accent: #1B3B2B;
+  --accent-hover: #28553F;
+  --badge-bg: rgba(197, 155, 39, 0.2);
+  --badge-fg: #8A6914;
+  --border: #D6C9B3;
+  --border-subtle: #E5DCCB;
+}
+
+#aiQuoteModal[data-demo-theme="amy-fitzpatrick"] .ai-quote-title,
+#aiQuoteModal[data-demo-theme="amy-fitzpatrick"] .ai-quote-range {
+  font-family: Georgia, "Times New Roman", serif;
+}
+
+#aiQuoteModal[data-demo-theme="amy-fitzpatrick"] .ai-quote-range {
+  color: #9A7416;
+}
+
+#aiQuoteModal[data-demo-theme="amy-fitzpatrick"] input:-webkit-autofill,
+#aiQuoteModal[data-demo-theme="amy-fitzpatrick"] textarea:-webkit-autofill,
+#aiQuoteModal[data-demo-theme="amy-fitzpatrick"] select:-webkit-autofill {
+  -webkit-box-shadow: 0 0 0 1000px #F1EBE0 inset !important;
+  box-shadow: 0 0 0 1000px #F1EBE0 inset !important;
+  -webkit-text-fill-color: #1B3B2B !important;
+}

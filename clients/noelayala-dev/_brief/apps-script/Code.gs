@@ -1,0 +1,311 @@
+/**
+ * AI Quote Engine — noelayala.dev (Phase 2 Google Apps Script Router)
+ * Bound Spreadsheet ID: 1H5k_2CG2AP2X5M00OzhJZ_a6o6M7a-o52IBgO4E1rIw
+ *
+ * Zero hardcoded secrets. Configure optional/required keys in:
+ *   Project Settings -> Script Properties
+ *   - NOTIFY_EMAIL        (optional; defaults to Session.getActiveUser().getEmail())
+ *   - TELEGRAM_BOT_TOKEN  (optional; Telegram Bot API token)
+ *   - TELEGRAM_CHAT_ID    (optional; Telegram chat/channel ID)
+ *   - APPS_SCRIPT_SECRET  (optional; shared secret checked on doPost when set)
+ *
+ * Deploy as Web App:
+ *   Execute as: Me
+ *   Who has access: Anyone
+ */
+
+const LEADS_SHEET_NAME = "Leads";
+const SETTINGS_SHEET_NAME = "Settings & Pricing";
+const DEMO_SHEET_NAME = "Demo";
+
+/**
+ * GET /exec — Returns structured JSON from the "Settings & Pricing" tab (A2:B).
+ */
+function doGet(e) {
+  try {
+    const ss = SpreadsheetApp.getActiveSpreadsheet();
+    const sheet = ss.getSheetByName(SETTINGS_SHEET_NAME);
+    if (!sheet) {
+      return jsonResponse({ ok: false, error: "Sheet not found: " + SETTINGS_SHEET_NAME });
+    }
+
+    const lastRow = sheet.getLastRow();
+    const rawMap = {};
+    if (lastRow >= 2) {
+      const rows = sheet.getRange(2, 1, lastRow - 1, 2).getValues();
+      for (let i = 0; i < rows.length; i++) {
+        const key = String(rows[i][0] || "").trim();
+        const val = String(rows[i][1] || "").trim();
+        if (key) {
+          rawMap[key] = val;
+        }
+      }
+    }
+
+    const businessName = rawMap["Business_Name"] || "";
+    const allowedRegions = rawMap["Allowed_Regions"] || "ALL";
+    const baseTiersRaw = rawMap["Base_Tiers"] || "";
+    const surchargesRaw = rawMap["Surcharges_And_Addons"] || "";
+    const aiRules = rawMap["AI_Rules"] || "";
+    const aiModel = rawMap["AI_Model"] || "";
+
+    const settingsPayload = Object.assign({}, rawMap, {
+      Business_Name: businessName,
+      Allowed_Regions: allowedRegions,
+      Base_Tiers: baseTiersRaw,
+      Surcharges_And_Addons: surchargesRaw,
+      AI_Rules: aiRules,
+      AI_Model: aiModel,
+      parsed: {
+        baseTiers: splitPipeList_(baseTiersRaw),
+        surchargesAndAddons: splitPipeList_(surchargesRaw),
+      },
+    });
+
+    const demos = {};
+    const demoSheet = ss.getSheetByName(DEMO_SHEET_NAME);
+    if (demoSheet) {
+      const demoLastRow = demoSheet.getLastRow();
+      if (demoLastRow >= 2) {
+        const demoRows = demoSheet.getRange(2, 1, demoLastRow - 1, 7).getValues();
+        for (let i = 0; i < demoRows.length; i++) {
+          const clientId = String(demoRows[i][0] || "").trim().toLowerCase();
+          if (!clientId) continue;
+          const dBase = String(demoRows[i][3] || "").trim();
+          const dSurcharges = String(demoRows[i][4] || "").trim();
+          const dStarters = String(demoRows[i][6] || "").trim();
+          demos[clientId] = {
+            Client_ID: clientId,
+            Business_Name: String(demoRows[i][1] || "").trim(),
+            Allowed_Regions: String(demoRows[i][2] || "ALL").trim() || "ALL",
+            Base_Tiers: dBase,
+            Surcharges_And_Addons: dSurcharges,
+            AI_Rules: String(demoRows[i][5] || "").trim(),
+            Starter_Prompts: splitPipeList_(dStarters),
+            parsed: {
+              baseTiers: splitPipeList_(dBase),
+              surchargesAndAddons: splitPipeList_(dSurcharges),
+            },
+          };
+        }
+      }
+    }
+
+    return jsonResponse({
+      ok: true,
+      updatedAt: new Date().toISOString(),
+      settings: settingsPayload,
+      demos: demos,
+    });
+  } catch (err) {
+    return jsonResponse({ ok: false, error: String(err && err.message ? err.message : err) });
+  }
+}
+
+/**
+ * POST /exec — Validates optional secret, appends lead to "Leads", emails NOTIFY_EMAIL,
+ * and sends a Telegram alert when TELEGRAM_BOT_TOKEN + TELEGRAM_CHAT_ID are configured.
+ */
+function doPost(e) {
+  try {
+    const props = PropertiesService.getScriptProperties();
+    const expectedSecret = (props.getProperty("APPS_SCRIPT_SECRET") || "").trim();
+
+    let payload = {};
+    if (e && e.postData && e.postData.contents) {
+      payload = JSON.parse(e.postData.contents);
+    }
+
+    if (expectedSecret) {
+      const providedSecret = String(
+        payload.secret || (e && e.parameter && e.parameter.secret) || ""
+      ).trim();
+      if (providedSecret !== expectedSecret) {
+        return jsonResponse({ ok: false, error: "Unauthorized: invalid APPS_SCRIPT_SECRET" });
+      }
+    }
+
+    const name = String(payload.name || "").trim();
+    const phone = String(payload.phone || "").trim();
+    const email = String(payload.email || "").trim();
+    const zip = String(payload.zip || "").trim();
+    const summary = String(payload.summary || "").trim();
+    const estimateRange = String(payload.estimateRange || "").trim();
+    const preferredWindow = String(payload.preferredWindow || "").trim();
+
+    if (!name && !phone && !email) {
+      return jsonResponse({
+        ok: false,
+        error: "Missing required contact info (provide at least name, phone, or email).",
+      });
+    }
+
+    const ss = SpreadsheetApp.getActiveSpreadsheet();
+    const leadsSheet = ss.getSheetByName(LEADS_SHEET_NAME);
+    if (!leadsSheet) {
+      return jsonResponse({ ok: false, error: "Sheet not found: " + LEADS_SHEET_NAME });
+    }
+
+    const tz = Session.getScriptTimeZone() || "UTC";
+    const timestamp = Utilities.formatDate(new Date(), tz, "yyyy-MM-dd HH:mm:ss");
+
+    const rowValues = [
+      timestamp,
+      escapeFormula_(name),
+      escapeFormula_(phone),
+      escapeFormula_(email),
+      escapeFormula_(zip),
+      escapeFormula_(summary),
+      escapeFormula_(estimateRange),
+      escapeFormula_(preferredWindow),
+      "New Lead",
+    ];
+
+    leadsSheet.appendRow(rowValues);
+    const appendedRow = leadsSheet.getLastRow();
+
+    // 1. Gmail Alert
+    let emailSent = false;
+    try {
+      const notifyEmail =
+        (props.getProperty("NOTIFY_EMAIL") || "").trim() ||
+        Session.getActiveUser().getEmail();
+      if (notifyEmail) {
+        const subject = "New AI Quote Lead: " + (name || phone || email) + (estimateRange ? " (" + estimateRange + ")" : "");
+        const telHref = buildTelHref_(phone);
+        const plainBody = [
+          "New AI Quote Engine Lead (noelayala.dev)",
+          "----------------------------------------",
+          "Timestamp: " + timestamp,
+          "Name: " + (name || "N/A"),
+          "Phone: " + (phone || "N/A"),
+          "Email: " + (email || "N/A"),
+          "ZIP: " + (zip || "N/A"),
+          "Estimated Price Range: " + (estimateRange || "N/A"),
+          "Preferred Window: " + (preferredWindow || "N/A"),
+          "Items / Photo Summary: " + (summary || "N/A"),
+          "Row: #" + appendedRow,
+        ].join("\n");
+
+        const phoneHtml = phone
+          ? '<a href="' + escapeHtml_(telHref) + '">' + escapeHtml_(phone) + "</a>"
+          : "N/A";
+        const emailHtml = email
+          ? '<a href="mailto:' + escapeHtml_(email) + '">' + escapeHtml_(email) + "</a>"
+          : "N/A";
+
+        const htmlBody =
+          '<div style="font-family:Arial,sans-serif;line-height:1.5;color:#111827;">' +
+          '<h2 style="margin:0 0 12px;color:#0f172a;">New AI Quote Lead — noelayala.dev</h2>' +
+          '<table style="border-collapse:collapse;width:100%;max-width:560px;">' +
+          rowHtml_("Timestamp", escapeHtml_(timestamp)) +
+          rowHtml_("Name", escapeHtml_(name || "N/A")) +
+          rowHtml_("Phone", phoneHtml) +
+          rowHtml_("Email", emailHtml) +
+          rowHtml_("ZIP", escapeHtml_(zip || "N/A")) +
+          rowHtml_("Estimated Range", "<strong>" + escapeHtml_(estimateRange || "N/A") + "</strong>") +
+          rowHtml_("Preferred Window", escapeHtml_(preferredWindow || "N/A")) +
+          rowHtml_("Summary", escapeHtml_(summary || "N/A")) +
+          rowHtml_("Sheet Row", "#" + appendedRow) +
+          "</table>" +
+          "</div>";
+
+        GmailApp.sendEmail(notifyEmail, subject, plainBody, { htmlBody: htmlBody });
+        emailSent = true;
+      }
+    } catch (mailErr) {
+      Logger.log("GmailApp alert skipped/failed: " + mailErr);
+    }
+
+    // 2. Optional Telegram Ping (never fails the Sheet write)
+    let telegramSent = false;
+    try {
+      const botToken = (props.getProperty("TELEGRAM_BOT_TOKEN") || "").trim();
+      const chatId = (props.getProperty("TELEGRAM_CHAT_ID") || "").trim();
+      if (botToken && chatId) {
+        const tgText = [
+          "🚀 New AI Quote Lead (noelayala.dev)",
+          "• Name: " + (name || "N/A"),
+          "• Phone: " + (phone || "N/A"),
+          "• Email: " + (email || "N/A"),
+          "• ZIP: " + (zip || "N/A"),
+          "• Estimate: " + (estimateRange || "N/A"),
+          "• Window: " + (preferredWindow || "N/A"),
+          "• Summary: " + (summary || "N/A"),
+          "• Row: #" + appendedRow,
+        ].join("\n");
+
+        const tgUrl = "https://api.telegram.org/bot" + encodeURIComponent(botToken) + "/sendMessage";
+        const tgResp = UrlFetchApp.fetch(tgUrl, {
+          method: "post",
+          contentType: "application/json",
+          payload: JSON.stringify({
+            chat_id: chatId,
+            text: tgText,
+            disable_web_page_preview: true,
+          }),
+          muteHttpExceptions: true,
+        });
+        telegramSent = tgResp.getResponseCode() >= 200 && tgResp.getResponseCode() < 300;
+      }
+    } catch (tgErr) {
+      Logger.log("Telegram ping skipped/failed: " + tgErr);
+    }
+
+    return jsonResponse({
+      ok: true,
+      row: appendedRow,
+      emailSent: emailSent,
+      telegramSent: telegramSent,
+    });
+  } catch (err) {
+    return jsonResponse({ ok: false, error: String(err && err.message ? err.message : err) });
+  }
+}
+
+function escapeFormula_(value) {
+  const s = String(value || "");
+  if (s.startsWith("+") || s.startsWith("=")) {
+    return "'" + s;
+  }
+  return s;
+}
+
+function splitPipeList_(raw) {
+  if (!raw) return [];
+  return String(raw)
+    .split("|")
+    .map(function (item) {
+      return item.trim();
+    })
+    .filter(Boolean);
+}
+
+function buildTelHref_(phone) {
+  const cleaned = String(phone || "").replace(/[^+\d]/g, "");
+  return "tel:" + cleaned;
+}
+
+function escapeHtml_(str) {
+  return String(str || "")
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;");
+}
+
+function rowHtml_(label, valueHtml) {
+  return (
+    '<tr><td style="padding:6px 10px;border:1px solid #e5e7eb;font-weight:600;background:#f8fafc;width:160px;">' +
+    label +
+    '</td><td style="padding:6px 10px;border:1px solid #e5e7eb;">' +
+    valueHtml +
+    "</td></tr>"
+  );
+}
+
+function jsonResponse(obj) {
+  return ContentService.createTextOutput(JSON.stringify(obj)).setMimeType(
+    ContentService.MimeType.JSON
+  );
+}

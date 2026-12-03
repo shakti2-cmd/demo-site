@@ -454,10 +454,18 @@
       var MAX_IMG_DIM = 1400;
 
       var closeAiBtn = document.getElementById('closeAiQuoteModalBtn');
+      var brandLogoEl = document.getElementById('aiQuoteBrandLogo');
+      var modalTitleEl = document.getElementById('aiQuoteModalTitle');
+      var modalSubEl = document.getElementById('aiQuoteModalSub');
       var stepBadge = document.getElementById('aiQuoteStepBadge');
       var step1Form = document.getElementById('aiQuoteStep1');
       var step2Wrap = document.getElementById('aiQuoteStep2');
       var successWrap = document.getElementById('aiQuoteSuccess');
+      var successAgencyWrap = document.getElementById('aiQuoteSuccessAgency');
+      var successDemoWrap = document.getElementById('aiQuoteSuccessDemo');
+      var demoLeadIdEl = document.getElementById('aiDemoLeadId');
+      var demoDoneBtn = document.getElementById('aiDemoDoneBtn');
+      var demoConvertBtn = document.getElementById('aiDemoConvertBtn');
       var promptInput = document.getElementById('aiQuotePrompt');
       var zipInput = document.getElementById('aiQuoteZip');
       var fileInput = document.getElementById('aiQuoteFile');
@@ -598,6 +606,92 @@
       var lastEstimate = null;
       var lastCombinedPrompt = '';
       var hasRefined = false;
+      var activeDemoId = '';
+
+      var AGENCY_CONFIG = {
+        title: 'Get an Instant AI Website Quote',
+        sub: 'Describe your project or upload a screenshot of your current site for a live ballpark estimate.',
+        placeholder: 'Example: 5-page roofing website in Atlanta with quote request form, service areas, and Google reviews...',
+        chips: [
+          { label: 'New 5-page business website', prompt: 'I need a new 5-page business website with mobile-first design, contact form, and fast loading.' },
+          { label: 'Modernize my existing site', prompt: 'I want to modernize my existing small business website so it looks clean on mobile and converts more leads.' },
+          { label: 'Add AI Quote Engine to my site', prompt: 'I want to add an AI Quote Engine to my website so customers get instant estimates and book calls automatically.' }
+        ]
+      };
+
+      var DEMO_CONFIGS = {
+        'sj-notary': {
+          name: "SJ's Mobile Notary Service",
+          logo: '/clients/sj-notary-mobile-notary-service/assets/logo-nav.webp',
+          title: "SJ's Mobile Notary — Live AI Quote Demo",
+          sub: 'Test how a 24/7 mobile notary prospect gets an instant travel + signing estimate.',
+          placeholder: 'Example: Need a mobile notary tonight at 8 PM in Atlanta for a Power of Attorney + 2 witnesses...',
+          chips: [
+            { label: '24/7 Hospital POA Signing', prompt: 'Need an urgent mobile notary at an Atlanta hospital tonight for a Power of Attorney with 1 witness.' },
+            { label: 'Real Estate Loan Closing', prompt: 'Looking for a mobile loan signing agent for a refinance package in Marietta this Friday afternoon.' },
+            { label: 'Apostille & Courier', prompt: 'Need apostille handling and mobile notarization for 2 birth certificates in Metro Atlanta.' }
+          ]
+        },
+        'many-men': {
+          name: 'Many Men Services',
+          logo: '/clients/many-men-services/assets/logo.webp',
+          title: 'Many Men Services — Live AI Quote Demo',
+          sub: 'Test how a cleaning prospect gets an instant residential or commercial estimate.',
+          placeholder: 'Example: 3-bedroom, 2.5-bath move-out deep clean in Atlanta plus inside oven and fridge...',
+          chips: [
+            { label: '3-Bed Move-Out Deep Clean', prompt: 'Need a move-out deep clean for a 3-bedroom, 2.5-bath home in Atlanta including inside fridge and oven.' },
+            { label: 'Bi-Weekly Home Cleaning', prompt: 'Looking for recurring bi-weekly standard cleaning for a 2,100 sq ft house with 1 dog.' },
+            { label: 'Commercial Office Clean', prompt: 'Need weekly evening cleaning for a 3,500 sq ft office suite in Midtown Atlanta.' }
+          ]
+        },
+        'amy-fitzpatrick': {
+          name: 'Amy FitzPatrick Real Estate',
+          logo: '/clients/amyfitzpatrick/assets/amy-logo.webp',
+          title: 'Amy FitzPatrick — Live AI Quote Demo',
+          sub: 'Test how a Charleston buyer, seller, or investor gets instant Lowcountry guidance.',
+          placeholder: 'Example: Relocating to Mount Pleasant, SC looking for a 4-bed home around $850k this summer...',
+          chips: [
+            { label: 'Charleston Buyer Search', prompt: 'Relocating to Charleston, SC and looking for a 3-4 bedroom home near Mount Pleasant with a $750k-$900k budget.' },
+            { label: 'Vacation Rental ROI Review', prompt: 'Interested in buying a short-term vacation rental near Folly Beach or Isle of Palms and want an ROI review.' },
+            { label: 'Home Selling & Net Sheet', prompt: 'Planning to sell our 3-bedroom home in West Ashley this spring and want a listing strategy and net-sheet estimate.' }
+          ]
+        }
+      };
+
+      function applyModalTheme(demoId, prefillPrompt) {
+        activeDemoId = demoId && DEMO_CONFIGS[demoId] ? demoId : '';
+        var cfg = activeDemoId ? DEMO_CONFIGS[activeDemoId] : AGENCY_CONFIG;
+        if (activeDemoId) {
+          aiQuoteModal.setAttribute('data-demo-theme', activeDemoId);
+          if (brandLogoEl) {
+            brandLogoEl.src = cfg.logo;
+            brandLogoEl.alt = cfg.name;
+            brandLogoEl.hidden = false;
+          }
+        } else {
+          aiQuoteModal.removeAttribute('data-demo-theme');
+          if (brandLogoEl) {
+            brandLogoEl.src = '';
+            brandLogoEl.hidden = true;
+          }
+        }
+        if (modalTitleEl) modalTitleEl.textContent = cfg.title;
+        if (modalSubEl) modalSubEl.textContent = cfg.sub;
+        if (promptInput) {
+          promptInput.placeholder = cfg.placeholder;
+          promptInput.value = prefillPrompt || '';
+        }
+        quoteChips.forEach(function (chip, idx) {
+          var item = cfg.chips[idx];
+          if (item) {
+            chip.textContent = item.label;
+            chip.setAttribute('data-quote-chip', item.prompt);
+            chip.hidden = false;
+          } else {
+            chip.hidden = true;
+          }
+        });
+      }
 
       function renderQuoteResult(data, allowClarify) {
         lastEstimate = data;
@@ -716,8 +810,9 @@
         });
       }
 
-      function openAiQuoteModal(trigger) {
+      function openAiQuoteModal(trigger, demoId, prefillPrompt) {
         lastTriggerEl = trigger || document.activeElement;
+        applyModalTheme(demoId || '', prefillPrompt || '');
         setErr(step1Err, '');
         setErr(step2Err, '');
         showAiStep(1);
@@ -744,12 +839,29 @@
 
       document.querySelectorAll('[data-open-ai-quote]').forEach(function (btn) {
         btn.addEventListener('click', function () {
-          openAiQuoteModal(btn);
+          openAiQuoteModal(btn, '');
+        });
+      });
+
+      document.querySelectorAll('[data-open-demo-ai]').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          var cid = btn.getAttribute('data-demo-client') || '';
+          openAiQuoteModal(btn, cid);
         });
       });
 
       if (closeAiBtn) closeAiBtn.addEventListener('click', closeAiQuoteModal);
       if (doneBtn) doneBtn.addEventListener('click', closeAiQuoteModal);
+      if (demoDoneBtn) demoDoneBtn.addEventListener('click', closeAiQuoteModal);
+      if (demoConvertBtn) {
+        demoConvertBtn.addEventListener('click', function () {
+          openAiQuoteModal(
+            lastTriggerEl,
+            '',
+            'I just tested the live Demo AI Quote Engine and want to add a Tier 1 AI Quote Engine Add-On to my own business website.'
+          );
+        });
+      }
 
       // Lock Escape & outside clicks so visitors only close via X or explicit modal buttons
       aiQuoteModal.addEventListener('cancel', function (e) {
@@ -862,6 +974,7 @@
             prompt: promptVal,
             zip: zipVal
           };
+          if (activeDemoId) payload.clientId = activeDemoId;
           if (compressedImage) {
             payload.imageBase64 = compressedImage.base64;
             payload.imageMimeType = compressedImage.mimeType;
@@ -937,6 +1050,7 @@
             prompt: combined,
             zip: buildLocationWithTimezone(zipInput ? zipInput.value : '')
           };
+          if (activeDemoId) payload.clientId = activeDemoId;
           if (compressedImage) {
             payload.imageBase64 = compressedImage.base64;
             payload.imageMimeType = compressedImage.mimeType;
@@ -1000,7 +1114,11 @@
           if (bookBtnLabel) bookBtnLabel.textContent = 'Locking In Estimate...';
           if (bookThinkingPanel) bookThinkingPanel.hidden = false;
 
-          var summaryText = (lastCombinedPrompt || (promptInput ? promptInput.value.trim() : '')) +
+          var demoPrefix = activeDemoId && DEMO_CONFIGS[activeDemoId]
+            ? '[DEMO: ' + DEMO_CONFIGS[activeDemoId].name + '] '
+            : '';
+          var summaryText = demoPrefix +
+            (lastCombinedPrompt || (promptInput ? promptInput.value.trim() : '')) +
             (compressedImage ? ' [Screenshot attached during AI quote]' : '');
 
           var bookPayload = {
@@ -1028,14 +1146,17 @@
                 setErr(step2Err, (res.data && res.data.error) || 'Could not submit booking right now. Please try again.');
                 return;
               }
-              if (leadIdEl) {
-                leadIdEl.textContent = res.data.leadId ? 'Reference: ' + res.data.leadId : '';
-              }
+              var refText = res.data.leadId ? 'Reference: ' + res.data.leadId : '';
+              if (leadIdEl) leadIdEl.textContent = refText;
+              if (demoLeadIdEl) demoLeadIdEl.textContent = refText;
+              if (successAgencyWrap) successAgencyWrap.hidden = Boolean(activeDemoId);
+              if (successDemoWrap) successDemoWrap.hidden = !activeDemoId;
               bookForm.reset();
               step1Form.reset();
               clearImage();
               showAiStep(3);
-              if (doneBtn) doneBtn.focus();
+              if (activeDemoId && demoConvertBtn) demoConvertBtn.focus();
+              else if (doneBtn) doneBtn.focus();
             })
             .catch(function () {
               setErr(step2Err, 'Connection issue while booking. Please try again or email support@noelayala.dev.');
