@@ -6197,3 +6197,68 @@ a {
     width: 100%;
   }
 }
+
+
+/* ==========================================================================
+   SJ Notary Sample ZIP Link, Out-of-Area Note & Mobile CTA Height Parity (v0.144.0)
+   ========================================================================== */
+.sj-zip-helper-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.4rem 0.75rem;
+}
+
+.sj-sample-zip-btn {
+  border: none;
+  background: transparent;
+  padding: 0.2rem 0;
+  font-family: var(--font-sans);
+  font-size: 0.8rem;
+  font-weight: 700;
+  color: #B00E0E;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+  cursor: pointer;
+}
+
+.sj-sample-zip-btn:hover {
+  color: #082642;
+}
+
+.sj-sample-zip-btn:focus-visible {
+  outline: 2px solid #082642;
+  outline-offset: 2px;
+  border-radius: 4px;
+}
+
+.sj-out-of-area-note {
+  padding: 0.75rem 0.95rem;
+  background: #FFFBEB;
+  border-top: 1px solid #FDE68A;
+  color: #92400E;
+  font-size: 0.82rem;
+  font-weight: 600;
+  line-height: 1.45;
+}
+
+.sj-out-of-area-note[hidden] {
+  display: none;
+}
+
+@media (max-width: 767px) {
+  .sj-quote-ctas .sj-btn,
+  .sj-quote-ctas .sj-btn-primary,
+  .sj-quote-ctas .sj-btn-crimson,
+  .sj-quote-ctas .sj-btn-ghost,
+  .ai-quote-actions .btn {
+    flex: 0 0 auto;
+    width: 100%;
+    min-height: 44px;
+    height: auto;
+    padding: 0.65rem 1rem;
+    font-size: 0.9rem;
+    line-height: 1.25;
+  }
+}

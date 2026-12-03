@@ -1215,8 +1215,6 @@
           return { requiresManualQuote: true, reason: 'Pricing configuration unavailable.' };
         }
 
-        var zipNum = Number(state.zip || 0);
-        var isValidTxZip = zipNum >= cfg.texasZipMin && zipNum <= cfg.texasZipMax;
         var isMoreThan10 = state.docCount === 'More than 10';
         var idIssue = state.hasValidId === 'No';
         var availIssue = state.allAvailable === 'No' || state.allAvailable === 'Some Signers Are Unavailable';
@@ -1233,13 +1231,16 @@
 
         var zipPrefix = String(state.zip || '').slice(0, 3);
         var isHoustonCore = cfg.houstonZipPrefixes.indexOf(zipPrefix) !== -1;
-        var travelFee = cfg.baseHoustonTravelFee + (isValidTxZip && !isHoustonCore ? cfg.extendedTexasTravelSurcharge : 0);
-        if (state.locationType === 'Hospital / Medical Facility' || state.locationType === 'Nursing Home / Assisted Living') {
-          travelFee += cfg.facilityCoordinationFee;
-        }
+        var isOutOfArea = !isHoustonCore;
+        var isFacility = state.locationType === 'Hospital / Medical Facility' || state.locationType === 'Nursing Home / Assisted Living';
+        var travelFee = isOutOfArea ? null : cfg.baseHoustonTravelFee + (isFacility ? cfg.facilityCoordinationFee : 0);
 
         var additionalFee = 0;
         var addNotes = [];
+        if (isOutOfArea && isFacility) {
+          additionalFee += cfg.facilityCoordinationFee;
+          addNotes.push('Hospital / facility coordination');
+        }
         var urgentDate = state.dateOption === 'ASAP (Emergency / Immediate)' || state.dateOption === 'Within 2-4 Hours';
         var afterHoursTime = state.timeOption === 'Evening' || state.timeOption === 'Late Night / Overnight';
         if (urgentDate || afterHoursTime) {
@@ -1255,14 +1256,19 @@
           addNotes.push('Multi-document handling');
         }
 
-        var requiresManualQuote = Boolean(isMoreThan10 || idIssue || availIssue || !isValidTxZip);
-        var total = notarialFee + travelFee + additionalFee;
+        // Reserve full-quote manual review strictly for >10 docs or statutory compliance blockers
+        var requiresManualQuote = Boolean(isMoreThan10 || idIssue || availIssue);
+        var serviceSubtotal = notarialFee + additionalFee;
+        var total = isOutOfArea ? serviceSubtotal : serviceSubtotal + travelFee;
 
         var fallbackTips = [];
         if (isLoanSigning) {
           fallbackTips.push('Includes mobile loan signing package; statutory Texas notarial fees are itemized separately per Tex. Gov. Code 406.024.');
         } else {
           fallbackTips.push('Notarial fees follow Texas Gov. Code 406.024 ($10.00 first act + $1.00 each additional act), itemized separately from mobile travel.');
+        }
+        if (isOutOfArea) {
+          fallbackTips.push('ZIP ' + state.zip + ' is outside our standard Greater Houston area; distance fee will be confirmed manually along with service coverage.');
         }
         if (state.hasValidId === 'Not Sure' || state.hasValidId === 'No') {
           fallbackTips.push('Texas notarizations require an unexpired government-issued photo ID (TX Driver License, State ID, US Passport, or Military ID).');
@@ -1274,15 +1280,23 @@
           fallbackTips.push('All signers must appear in person before the notary; our coordinator will review scheduling options with you.');
         }
 
+        var formattedTotal = requiresManualQuote
+          ? 'Requires Manual Quote'
+          : isOutOfArea
+          ? '$' + serviceSubtotal.toFixed(2) + ' + Distance Fee (TBD)'
+          : '$' + total.toFixed(2);
+
         return {
           requiresManualQuote: requiresManualQuote,
+          isOutOfArea: isOutOfArea,
           notarialFee: notarialFee,
           travelFee: travelFee,
           additionalFee: additionalFee,
+          serviceSubtotal: serviceSubtotal,
           total: total,
           additionalNotes: addNotes,
           fallbackTips: fallbackTips,
-          formattedTotal: requiresManualQuote ? 'Requires Manual Quote' : '$' + total.toFixed(2)
+          formattedTotal: formattedTotal
         };
       }
 
@@ -1328,6 +1342,7 @@
       var sjNextBtn = document.getElementById('sjNextBtn');
       var sjStepErr = document.getElementById('sjStepError');
       var sjZipInput = document.getElementById('sjZipInput');
+      var sjSampleZipBtn = document.getElementById('sjSampleZipBtn');
       var sjCustomDateWrap = document.getElementById('sjCustomDateWrap');
       var sjCustomDate = document.getElementById('sjCustomDate');
       var sjNotesInput = document.getElementById('sjNotesInput');
@@ -1340,6 +1355,7 @@
       var sjSummaryGrid = document.getElementById('sjSummaryGrid');
       var sjManualNotice = document.getElementById('sjManualNotice');
       var sjCostTable = document.getElementById('sjCostTable');
+      var sjOutOfAreaNote = document.getElementById('sjOutOfAreaNote');
       var sjFeeNotarial = document.getElementById('sjFeeNotarial');
       var sjFeeTravel = document.getElementById('sjFeeTravel');
       var sjFeeAdditional = document.getElementById('sjFeeAdditional');
@@ -1360,6 +1376,14 @@
       if (sjCustomDate) {
         var todayIso = new Date().toISOString().split('T')[0];
         sjCustomDate.min = todayIso;
+      }
+      if (sjSampleZipBtn && sjZipInput) {
+        sjSampleZipBtn.addEventListener('click', function () {
+          sjZipInput.value = '77002';
+          sjState.zip = '77002';
+          setSjErr(sjStepErr, '');
+          sjZipInput.focus();
+        });
       }
 
       function setSjErr(el, msg) {
@@ -1514,6 +1538,8 @@
           sjState.notes ? '- Additional Notes: ' + sjState.notes : '',
           '- Deterministic Texas Quote Engine Result: ' + (quote.requiresManualQuote
             ? 'Requires Manual Quote'
+            : quote.isOutOfArea
+            ? 'Notarial $' + quote.notarialFee.toFixed(2) + ', Travel Manual Quote (Outside Greater Houston), Additional $' + quote.additionalFee.toFixed(2) + ', Estimated Total ' + quote.formattedTotal
             : 'Notarial $' + quote.notarialFee.toFixed(2) + ', Travel $' + quote.travelFee.toFixed(2) + ', Additional $' + quote.additionalFee.toFixed(2) + ', Estimated Total $' + quote.total.toFixed(2))
         ].filter(Boolean).join('\n');
       }
@@ -1543,13 +1569,28 @@
         if (quote.requiresManualQuote) {
           if (sjManualNotice) sjManualNotice.hidden = false;
           if (sjCostTable) sjCostTable.hidden = true;
+          if (sjOutOfAreaNote) sjOutOfAreaNote.hidden = true;
         } else {
           if (sjManualNotice) sjManualNotice.hidden = true;
           if (sjCostTable) sjCostTable.hidden = false;
           if (sjFeeNotarial) sjFeeNotarial.textContent = '$' + quote.notarialFee.toFixed(2);
-          if (sjFeeTravel) sjFeeTravel.textContent = '$' + quote.travelFee.toFixed(2);
+          if (sjFeeTravel) {
+            sjFeeTravel.textContent = quote.isOutOfArea
+              ? "Manual Quote (Outside SJ's Area)"
+              : '$' + quote.travelFee.toFixed(2);
+          }
           if (sjFeeAdditional) sjFeeAdditional.textContent = '$' + quote.additionalFee.toFixed(2);
-          if (sjFeeTotal) sjFeeTotal.textContent = '$' + quote.total.toFixed(2);
+          if (sjFeeTotal) sjFeeTotal.textContent = quote.formattedTotal;
+          if (sjOutOfAreaNote) {
+            if (quote.isOutOfArea) {
+              sjOutOfAreaNote.textContent =
+                'ZIP ' + sjState.zip +
+                " is outside our standard Greater Houston service area \u2014 distance fee requires a manual quote, and our team will confirm whether SJ's Mobile Notary Services covers this location.";
+              sjOutOfAreaNote.hidden = false;
+            } else {
+              sjOutOfAreaNote.hidden = true;
+            }
+          }
         }
 
         if (sjCoordinatorNotes) {
@@ -1644,12 +1685,16 @@
           ? "[DEMO: SJ's Mobile Notary Service \u2014 Speak With Notary] "
           : "[DEMO: SJ's Mobile Notary Service] ";
         var street = sjStreetAddress ? sjStreetAddress.value.trim() : '';
+        var outOfAreaFlag = sjState.quote && sjState.quote.isOutOfArea
+          ? ' [Outside Standard Area \u2014 Verify Coverage & Distance]'
+          : '';
         var summaryText = prefix +
           'Docs: ' + sjState.docTypes.join(', ') +
           ' (' + sjState.docCount + ', ' + sjState.signerCount + ') | ' +
           'Location: ' + sjState.locationType + (street ? ' - ' + street : '') + ' | ' +
           'ID: ' + sjState.hasValidId + ', Avail: ' + sjState.allAvailable + ', Witnesses: ' + sjState.witnesses +
-          (sjState.notes ? ' | Notes: ' + sjState.notes : '');
+          (sjState.notes ? ' | Notes: ' + sjState.notes : '') +
+          outOfAreaFlag;
 
         var tz = '';
         try { tz = Intl.DateTimeFormat().resolvedOptions().timeZone || ''; } catch (e) {}
