@@ -5138,3 +5138,109 @@ a {
   caret-color: #18181B;
   transition: background-color 9999s ease-out 0s;
 }
+
+
+/* ==========================================================================
+   Floating Right-Edge AI Quote Sidebar Widget (.ai-quote-fab) & TZ Note
+   ========================================================================== */
+.ai-quote-tz-note {
+  display: block;
+  margin-top: 0.25rem;
+  font-size: 0.76rem;
+  color: var(--text-muted);
+  line-height: 1.35;
+}
+
+.ai-quote-fab {
+  position: fixed;
+  right: 0;
+  top: 50%;
+  z-index: 900;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-height: 44px;
+  padding: 0.85rem 0.7rem;
+  writing-mode: vertical-rl;
+  text-orientation: mixed;
+  transform: translateY(-50%) translateX(115%);
+  border: 1px solid rgba(196, 181, 253, 0.45);
+  border-right: none;
+  border-radius: 12px 0 0 12px;
+  background: linear-gradient(180deg, rgba(124, 58, 237, 0.94) 0%, rgba(109, 40, 217, 0.94) 100%);
+  color: #FFFFFF;
+  font-family: var(--font-sans);
+  font-size: 0.84rem;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  cursor: pointer;
+  box-shadow: -6px 8px 24px rgba(15, 23, 42, 0.45);
+  backdrop-filter: blur(8px);
+  opacity: 0;
+  pointer-events: none;
+  transition: transform 0.25s ease, opacity 0.25s ease, background 0.15s ease, box-shadow 0.15s ease;
+}
+
+.ai-quote-fab.is-visible {
+  transform: translateY(-50%) translateX(0);
+  opacity: 1;
+  pointer-events: auto;
+}
+
+.ai-quote-fab.is-modal-open {
+  opacity: 0 !important;
+  pointer-events: none !important;
+  transform: translateY(-50%) translateX(115%) !important;
+}
+
+.ai-quote-fab:hover {
+  background: linear-gradient(180deg, #8B5CF6 0%, #7C3AED 100%);
+  box-shadow: -8px 10px 28px rgba(124, 58, 237, 0.45);
+}
+
+.ai-quote-fab:focus-visible {
+  outline: 2px solid var(--accent-hover);
+  outline-offset: 2px;
+}
+
+[data-theme="light"] .ai-quote-fab {
+  border-color: rgba(109, 40, 217, 0.35);
+  background: linear-gradient(180deg, #7C3AED 0%, #5B21B6 100%);
+  box-shadow: -4px 8px 20px rgba(91, 33, 182, 0.28);
+}
+
+.ai-quote-fab-icon {
+  flex-shrink: 0;
+  transform: rotate(90deg);
+}
+
+@media (max-width: 767px) {
+  .ai-quote-fab {
+    top: auto;
+    right: 0.85rem;
+    bottom: calc(5.25rem + env(safe-area-inset-bottom, 0px));
+    writing-mode: horizontal-tb;
+    padding: 0.65rem 1rem;
+    border-right: 1px solid rgba(196, 181, 253, 0.45);
+    border-radius: 999px;
+    transform: translateY(140%);
+  }
+
+  .ai-quote-fab.is-visible {
+    transform: translateY(0);
+  }
+
+  .ai-quote-fab.is-modal-open {
+    transform: translateY(140%) !important;
+  }
+
+  .ai-quote-fab-icon {
+    transform: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ai-quote-fab {
+    transition: none;
+  }
+}

@@ -12,12 +12,12 @@
   <meta property="og:description" content="Professional, mobile-friendly websites built for small and medium-sized businesses - without expensive agency fees." />
   <meta property="og:url" content="https://noelayala.dev/" />
   <meta name="twitter:card" content="summary" />
-  <link rel="icon" type="image/png" sizes="32x32" href="/clients/noelayala-dev/favicon.png?v=0.139.0" />
-  <link rel="apple-touch-icon" sizes="180x180" href="/clients/noelayala-dev/apple-touch-icon.png?v=0.139.0" />
+  <link rel="icon" type="image/png" sizes="32x32" href="/clients/noelayala-dev/favicon.png?v=0.140.0" />
+  <link rel="apple-touch-icon" sizes="180x180" href="/clients/noelayala-dev/apple-touch-icon.png?v=0.140.0" />
   <link rel="preload" as="image" href="/clients/noelayala-dev/assets/logo-dark.png" type="image/png" />
   <link rel="preload" as="image" href="/clients/noelayala-dev/assets/logo-light.png" type="image/png" />
   <link id="hero-bg-preload" rel="preload" as="image" href="/clients/noelayala-dev/assets/1st_section_BG.webp" type="image/webp" />
-  <link rel="stylesheet" href="/clients/noelayala-dev/styles.css?v=0.139.0" />
+  <link rel="stylesheet" href="/clients/noelayala-dev/styles.css?v=0.140.0" />
 </head>
 <body>
 
@@ -30,7 +30,7 @@
           <img class="brand-logo brand-logo-light" src="/clients/noelayala-dev/assets/logo-light.png" alt="" width="76" height="30" decoding="async" />
         </span>
         <span>
-          <span class="brand-name-row">Noel Ayala <span class="brand-version" aria-label="Version 0.139.0">v0.139.0</span></span>
+          <span class="brand-name-row">Noel Ayala <span class="brand-version" aria-label="Version 0.140.0">v0.140.0</span></span>
           <span class="brand-sub">Small &amp; Medium Business Websites</span>
         </span>
       </a>
@@ -1408,8 +1408,8 @@
 
           <div class="ai-quote-row-2">
             <div class="ai-quote-field">
-              <label for="aiQuoteZip" class="ai-quote-label">ZIP Code or Region <span class="ai-quote-opt">(optional)</span></label>
-              <input id="aiQuoteZip" name="zip" type="text" maxlength="40" placeholder="e.g. 30301 or Remote / US" />
+              <label for="aiQuoteZip" class="ai-quote-label">City, Country, or Postal Code <span class="ai-quote-opt">(optional)</span></label>
+              <input id="aiQuoteZip" name="zip" type="text" maxlength="80" placeholder="e.g. Austin TX, London UK, or 30301" />
             </div>
 
             <div class="ai-quote-field">
@@ -1496,8 +1496,9 @@
                   <option value="Morning (9 AM - 12 PM)">Morning (9 AM &ndash; 12 PM)</option>
                   <option value="Afternoon (12 PM - 4 PM)" selected>Afternoon (12 PM &ndash; 4 PM)</option>
                   <option value="Evening (4 PM - 7 PM)">Evening (4 PM &ndash; 7 PM)</option>
-                  <option value="Email First / Flexible">Email First / Flexible</option>
+                  <option value="Async Email / Chat First (No Call Needed)">Async Email / Chat First (No Call Needed)</option>
                 </select>
+                <span id="aiQuoteTzNote" class="ai-quote-tz-note"></span>
               </div>
             </div>
 
@@ -1579,12 +1580,24 @@
     </div>
   </footer>
 
+  <!-- FLOATING AI QUOTE SIDEBAR WIDGET -->
+  <button id="aiQuoteFloatingBtn" type="button" class="ai-quote-fab" data-open-ai-quote aria-label="Get Instant AI Quote">
+    <svg class="ai-quote-fab-icon" viewBox="0 0 24 24" width="18" height="18" fill="currentColor" aria-hidden="true">
+      <circle cx="7.5" cy="8.5" r="2.1"></circle>
+      <circle cx="12" cy="6.5" r="2.1"></circle>
+      <circle cx="16.5" cy="8.5" r="2.1"></circle>
+      <circle cx="5.5" cy="13" r="1.9"></circle>
+      <path d="M12 11.2c-2.6 0-4.8 2.1-4.8 4.4 0 1.4 1.1 2.4 2.6 2.4 1 0 1.6-.4 2.2-.4s1.2.4 2.2.4c1.5 0 2.6-1 2.6-2.4 0-2.3-2.2-4.4-4.8-4.4z"></path>
+    </svg>
+    <span class="ai-quote-fab-text">Get Instant AI Quote</span>
+  </button>
+
   <!-- STICKY MOBILE BOTTOM ACTION BAR (<= 767px) -->
   <aside id="mobilePackagesBar" class="mobile-pkg-bar" aria-label="Quick mobile actions" hidden>
     <a href="#packages" class="mobile-pkg-link">See Pricing &darr;</a>
     <button type="button" class="mobile-pkg-cta" data-open-calendar>Book Call</button>
   </aside>
 
-  <script src="/clients/noelayala-dev/app.js?v=0.139.0"></script>
+  <script src="/clients/noelayala-dev/app.js?v=0.140.0"></script>
 </body>
 </html>

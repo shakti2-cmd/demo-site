@@ -473,8 +473,104 @@
       var thinkingSub = document.getElementById('aiQuoteThinkingSub');
       var bookThinkingPanel = document.getElementById('aiBookThinkingPanel');
       var quoteChips = document.querySelectorAll('[data-quote-chip]');
+      var floatingBtn = document.getElementById('aiQuoteFloatingBtn');
+      var heroActionsEl = document.getElementById('heroActions');
+      var calendarModalEl = document.getElementById('calendarBookingModal');
+      var tzNoteEl = document.getElementById('aiQuoteTzNote');
       var stageTimers = [];
       var QUOTE_TIMEOUT_MS = 25000;
+      var detectedTz = '';
+      try {
+        detectedTz = (Intl.DateTimeFormat().resolvedOptions().timeZone || '').trim();
+      } catch (e) {
+        detectedTz = '';
+      }
+      var lastEdgeGeo = null;
+
+      function syncFloatingModalState() {
+        if (!floatingBtn) return;
+        var anyOpen = Boolean(aiQuoteModal.open || (calendarModalEl && calendarModalEl.open));
+        floatingBtn.classList.toggle('is-modal-open', anyOpen);
+        floatingBtn.setAttribute('aria-hidden', anyOpen ? 'true' : 'false');
+        floatingBtn.tabIndex = anyOpen ? -1 : 0;
+      }
+
+      if (floatingBtn) {
+        if (heroActionsEl && typeof IntersectionObserver !== 'undefined') {
+          var fabObserver = new IntersectionObserver(function (entries) {
+            var inView = entries.some(function (entry) { return entry.isIntersecting; });
+            floatingBtn.classList.toggle('is-visible', !inView);
+          }, { threshold: 0.1 });
+          fabObserver.observe(heroActionsEl);
+        } else {
+          floatingBtn.classList.add('is-visible');
+        }
+        if (calendarModalEl) {
+          calendarModalEl.addEventListener('close', syncFloatingModalState);
+          document.querySelectorAll('[data-open-calendar]').forEach(function (btn) {
+            btn.addEventListener('click', function () { setTimeout(syncFloatingModalState, 0); });
+          });
+        }
+      }
+
+      function updateTzNote() {
+        if (!tzNoteEl) return;
+        var tz = detectedTz || (lastEdgeGeo && lastEdgeGeo.timezone) || '';
+        tzNoteEl.textContent = tz
+          ? 'Detected timezone: ' + tz + ' \u2014 we\u2019ll call in your local time'
+          : 'Times shown in your local time';
+      }
+      updateTzNote();
+
+      function formatLocalHourToPht(localHour, timeZone) {
+        try {
+          var now = new Date();
+          var targetLocal = new Date(now.getFullYear(), now.getMonth(), now.getDate(), localHour, 0, 0);
+          var phtFmt = new Intl.DateTimeFormat('en-US', {
+            timeZone: 'Asia/Manila',
+            hour: 'numeric',
+            minute: '2-digit',
+            hour12: true
+          });
+          return phtFmt.format(targetLocal);
+        } catch (e) {
+          return '';
+        }
+      }
+
+      function formatPreferredWindowWithPht(rawWindow) {
+        var tz = detectedTz || (lastEdgeGeo && lastEdgeGeo.timezone) || 'Local';
+        var ranges = {
+          'Morning (9 AM - 12 PM)': { label: 'Morning', local: '9 AM \u2013 12 PM', start: 9, end: 12 },
+          'Afternoon (12 PM - 4 PM)': { label: 'Afternoon', local: '12 PM \u2013 4 PM', start: 12, end: 16 },
+          'Evening (4 PM - 7 PM)': { label: 'Evening', local: '4 PM \u2013 7 PM', start: 16, end: 19 }
+        };
+        var cfg = ranges[rawWindow];
+        if (!cfg) {
+          return rawWindow + (tz ? ' (' + tz + ')' : '');
+        }
+        var phtStart = formatLocalHourToPht(cfg.start, tz);
+        var phtEnd = formatLocalHourToPht(cfg.end, tz);
+        if (phtStart && phtEnd) {
+          return cfg.label + ' (' + cfg.local + ' ' + tz + ' | ' + phtStart + ' \u2013 ' + phtEnd + ' PHT)';
+        }
+        return cfg.label + ' (' + cfg.local + ' ' + tz + ')';
+      }
+
+      function buildLocationWithTimezone(typedLocation) {
+        var clean = String(typedLocation || '').trim();
+        var tz = detectedTz || (lastEdgeGeo && lastEdgeGeo.timezone) || '';
+        if (clean) {
+          if (tz && clean.indexOf(tz) === -1) return clean + ' (' + tz + ')';
+          return clean;
+        }
+        if (lastEdgeGeo) {
+          var place = [lastEdgeGeo.city, lastEdgeGeo.country].filter(Boolean).join(', ');
+          if (place && tz) return place + ' (' + tz + ')';
+          if (place) return place;
+        }
+        return tz;
+      }
 
       var rangeEl = document.getElementById('aiQuoteRange');
       var tierEl = document.getElementById('aiQuoteTier');
@@ -582,6 +678,7 @@
         } else {
           aiQuoteModal.setAttribute('open', '');
         }
+        syncFloatingModalState();
         if (promptInput) promptInput.focus();
       }
 
@@ -591,6 +688,7 @@
         } else {
           aiQuoteModal.removeAttribute('open');
         }
+        syncFloatingModalState();
         if (lastTriggerEl && typeof lastTriggerEl.focus === 'function') {
           lastTriggerEl.focus();
         }
@@ -740,6 +838,10 @@
                 return;
               }
               lastEstimate = res.data;
+              if (res.data.edgeGeo) {
+                lastEdgeGeo = res.data.edgeGeo;
+                updateTzNote();
+              }
               if (rangeEl) rangeEl.textContent = res.data.estimateRange || 'Custom Estimate';
               if (tierEl) tierEl.textContent = res.data.recommendedTier || 'Recommended Package';
               if (bulletsEl) {
@@ -802,10 +904,10 @@
             name: nameVal,
             phone: phoneVal,
             email: emailVal,
-            zip: zipInput ? zipInput.value.trim() : '',
+            zip: buildLocationWithTimezone(zipInput ? zipInput.value : ''),
             summary: summaryText.trim(),
             estimateRange: (lastEstimate && lastEstimate.estimateRange) || '',
-            preferredWindow: windowVal
+            preferredWindow: formatPreferredWindowWithPht(windowVal)
           };
 
           fetch(AI_API_BASE + '/book', {
