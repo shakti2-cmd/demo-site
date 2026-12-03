@@ -605,8 +605,9 @@
       if (closeAiBtn) closeAiBtn.addEventListener('click', closeAiQuoteModal);
       if (doneBtn) doneBtn.addEventListener('click', closeAiQuoteModal);
 
-      aiQuoteModal.addEventListener('click', function (e) {
-        if (e.target === aiQuoteModal) closeAiQuoteModal();
+      // Lock Escape & outside clicks so visitors only close via X or explicit modal buttons
+      aiQuoteModal.addEventListener('cancel', function (e) {
+        e.preventDefault();
       });
 
       document.querySelectorAll('[data-quote-chip]').forEach(function (chip) {
@@ -675,20 +676,20 @@
         if (thinkingSub) thinkingSub.textContent = 'Usually takes 3\u20138 seconds';
 
         if (hasImg) {
-          if (thinkingTitle) thinkingTitle.textContent = 'Compressing screenshot for AI vision...';
+          if (thinkingTitle) thinkingTitle.textContent = 'My dog is squinting at your screenshot...';
           stageTimers.push(setTimeout(function () {
-            if (thinkingTitle) thinkingTitle.textContent = 'Checking live package tiers & surcharges...';
+            if (thinkingTitle) thinkingTitle.textContent = 'My dog is digging up our latest studio rates...';
           }, 800));
         } else {
-          if (thinkingTitle) thinkingTitle.textContent = 'Checking live package tiers & surcharges...';
+          if (thinkingTitle) thinkingTitle.textContent = 'My dog is digging up our latest studio rates...';
         }
 
         stageTimers.push(setTimeout(function () {
-          if (thinkingTitle) thinkingTitle.textContent = 'Gemini AI is analyzing your project scope...';
+          if (thinkingTitle) thinkingTitle.textContent = 'My dog is thinking really hard about your quote...';
         }, 2200));
 
         stageTimers.push(setTimeout(function () {
-          if (thinkingTitle) thinkingTitle.textContent = 'Finalizing your non-binding estimate range...';
+          if (thinkingTitle) thinkingTitle.textContent = 'Almost there \u2014 my dog is double-checking the math with his paws...';
         }, 5500));
       }
 
@@ -757,9 +758,9 @@
             })
             .catch(function (err) {
               if (err && err.name === 'AbortError') {
-                setErr(step1Err, 'Request timed out \u2014 tap Calculate AI Estimate to retry.');
+                setErr(step1Err, 'My dog got distracted by a squirrel (timed out) \u2014 tap Calculate AI Estimate to try again!');
               } else {
-                setErr(step1Err, 'Network error contacting the AI Quote Engine. Please check your connection and try again.');
+                setErr(step1Err, 'My dog lost the scent (network issue). Please check your connection and try again.');
               }
             })
             .finally(function () {

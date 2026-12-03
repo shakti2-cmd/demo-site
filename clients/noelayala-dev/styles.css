@@ -5081,3 +5081,60 @@ a {
     background: var(--accent);
   }
 }
+
+
+/* ==========================================================================
+   Dark-Mode Typing & Browser Autofill Fix (#aiQuoteModal & #contactForm)
+   ========================================================================== */
+.ai-quote-modal input[type="text"],
+.ai-quote-modal input[type="tel"],
+.ai-quote-modal input[type="email"],
+.ai-quote-modal textarea,
+.ai-quote-modal select,
+.ai-quote-modal input[type="text"]:focus,
+.ai-quote-modal input[type="tel"]:focus,
+.ai-quote-modal input[type="email"]:focus,
+.ai-quote-modal textarea:focus,
+.ai-quote-modal select:focus {
+  background-color: var(--surface-alt);
+  color: var(--text);
+  caret-color: var(--text);
+}
+
+[data-theme="dark"] .ai-quote-modal input:-webkit-autofill,
+[data-theme="dark"] .ai-quote-modal input:-webkit-autofill:hover,
+[data-theme="dark"] .ai-quote-modal input:-webkit-autofill:focus,
+[data-theme="dark"] .ai-quote-modal textarea:-webkit-autofill,
+[data-theme="dark"] .ai-quote-modal textarea:-webkit-autofill:hover,
+[data-theme="dark"] .ai-quote-modal textarea:-webkit-autofill:focus,
+[data-theme="dark"] .ai-quote-modal select:-webkit-autofill,
+[data-theme="dark"] .ai-quote-modal select:-webkit-autofill:hover,
+[data-theme="dark"] .ai-quote-modal select:-webkit-autofill:focus,
+[data-theme="dark"] #contactForm input:-webkit-autofill,
+[data-theme="dark"] #contactForm input:-webkit-autofill:hover,
+[data-theme="dark"] #contactForm input:-webkit-autofill:focus,
+[data-theme="dark"] #contactForm textarea:-webkit-autofill,
+[data-theme="dark"] #contactForm select:-webkit-autofill {
+  -webkit-box-shadow: 0 0 0 1000px #0E1322 inset !important;
+  box-shadow: 0 0 0 1000px #0E1322 inset !important;
+  -webkit-text-fill-color: #F1F5F9 !important;
+  caret-color: #F1F5F9;
+  transition: background-color 9999s ease-out 0s;
+}
+
+[data-theme="light"] .ai-quote-modal input:-webkit-autofill,
+[data-theme="light"] .ai-quote-modal input:-webkit-autofill:hover,
+[data-theme="light"] .ai-quote-modal input:-webkit-autofill:focus,
+[data-theme="light"] .ai-quote-modal textarea:-webkit-autofill,
+[data-theme="light"] .ai-quote-modal select:-webkit-autofill,
+[data-theme="light"] #contactForm input:-webkit-autofill,
+[data-theme="light"] #contactForm input:-webkit-autofill:hover,
+[data-theme="light"] #contactForm input:-webkit-autofill:focus,
+[data-theme="light"] #contactForm textarea:-webkit-autofill,
+[data-theme="light"] #contactForm select:-webkit-autofill {
+  -webkit-box-shadow: 0 0 0 1000px #F3EFEA inset !important;
+  box-shadow: 0 0 0 1000px #F3EFEA inset !important;
+  -webkit-text-fill-color: #18181B !important;
+  caret-color: #18181B;
+  transition: background-color 9999s ease-out 0s;
+}
