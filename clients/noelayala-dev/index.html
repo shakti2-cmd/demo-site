@@ -12,12 +12,12 @@
   <meta property="og:description" content="Professional, mobile-friendly websites built for small and medium-sized businesses - without expensive agency fees." />
   <meta property="og:url" content="https://noelayala.dev/" />
   <meta name="twitter:card" content="summary" />
-  <link rel="icon" type="image/png" sizes="32x32" href="/clients/noelayala-dev/favicon.png?v=0.132.4" />
-  <link rel="apple-touch-icon" sizes="180x180" href="/clients/noelayala-dev/apple-touch-icon.png?v=0.132.4" />
+  <link rel="icon" type="image/png" sizes="32x32" href="/clients/noelayala-dev/favicon.png?v=0.137.0" />
+  <link rel="apple-touch-icon" sizes="180x180" href="/clients/noelayala-dev/apple-touch-icon.png?v=0.137.0" />
   <link rel="preload" as="image" href="/clients/noelayala-dev/assets/logo-dark.png" type="image/png" />
   <link rel="preload" as="image" href="/clients/noelayala-dev/assets/logo-light.png" type="image/png" />
   <link id="hero-bg-preload" rel="preload" as="image" href="/clients/noelayala-dev/assets/1st_section_BG.webp" type="image/webp" />
-  <link rel="stylesheet" href="/clients/noelayala-dev/styles.css?v=0.132.4" />
+  <link rel="stylesheet" href="/clients/noelayala-dev/styles.css?v=0.137.0" />
 </head>
 <body>
 
@@ -30,7 +30,7 @@
           <img class="brand-logo brand-logo-light" src="/clients/noelayala-dev/assets/logo-light.png" alt="" width="76" height="30" decoding="async" />
         </span>
         <span>
-          <span class="brand-name-row">Noel Ayala <span class="brand-version" aria-label="Version 0.132.4">v0.132.4</span></span>
+          <span class="brand-name-row">Noel Ayala <span class="brand-version" aria-label="Version 0.137.0">v0.137.0</span></span>
           <span class="brand-sub">Small &amp; Medium Business Websites</span>
         </span>
       </a>
@@ -67,8 +67,14 @@
           <p class="hero-lead">
             Professional, mobile-friendly websites built for small and medium-sized businesses. Get a polished online presence, showcase your services, and make it easier for customers to contact you - without expensive agency fees.
           </p>
-          <div class="hero-cta-row">
-            <button type="button" class="btn btn-primary hero-cta-btn" data-open-calendar>
+          <div id="heroActions" class="hero-cta-row">
+            <button type="button" class="btn btn-primary hero-cta-btn" data-open-ai-quote>
+              <svg class="btn-icon" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M12 3l1.9 5.8L20 11l-6.1 2.2L12 19l-1.9-5.8L4 11l6.1-2.2L12 3z"></path>
+              </svg>
+              <span>Get Instant AI Quote</span>
+            </button>
+            <button type="button" class="btn btn-secondary hero-cta-btn" data-open-calendar>
               <svg class="btn-icon" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                 <rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect>
                 <line x1="16" y1="2" x2="16" y2="6"></line>
@@ -442,6 +448,11 @@
             <button type="button" class="fit-pill" data-fit-filter="option-a" aria-pressed="false">Hands-Off Care</button>
             <button type="button" class="fit-pill" data-fit-filter="option-b" aria-pressed="false">Lowest Upfront ($0&ndash;$99)</button>
             <button type="button" class="fit-pill" data-fit-filter="option-c" aria-pressed="false">Lowest Long-Term Cost</button>
+          </div>
+          <div class="packages-ai-cta-wrap">
+            <button type="button" class="btn btn-primary btn-sm" data-open-ai-quote>
+              &#10024; Not sure which tier? Get Instant AI Quote
+            </button>
           </div>
         </div>
 
@@ -1366,6 +1377,133 @@
     </div>
   </dialog>
 
+  <!-- 2-STEP AI QUOTE & BOOKING MODAL -->
+  <dialog id="aiQuoteModal" class="ai-quote-modal" aria-labelledby="aiQuoteModalTitle">
+    <div class="ai-quote-box">
+      <div class="ai-quote-head">
+        <div>
+          <span id="aiQuoteStepBadge" class="ai-quote-eyebrow">STEP 1 OF 2 &bull; INSTANT AI ESTIMATE</span>
+          <h2 id="aiQuoteModalTitle" class="ai-quote-title">Get an Instant AI Website Quote</h2>
+          <p class="ai-quote-sub">Describe your project or upload a screenshot of your current site for a live ballpark estimate.</p>
+        </div>
+        <button id="closeAiQuoteModalBtn" class="ai-quote-close" type="button" aria-label="Close AI Quote modal">&times;</button>
+      </div>
+
+      <div class="ai-quote-body">
+        <!-- STEP 1: PROJECT & OPTIONAL SCREENSHOT -->
+        <form id="aiQuoteStep1" class="ai-quote-step" novalidate>
+          <div class="ai-quote-chips-wrap">
+            <span class="ai-quote-label">Quick starters:</span>
+            <div class="ai-quote-chips" role="group" aria-label="Starter project prompts">
+              <button type="button" class="ai-quote-chip" data-quote-chip="I need a new 5-page business website with mobile-first design, contact form, and fast loading.">New 5-page business website</button>
+              <button type="button" class="ai-quote-chip" data-quote-chip="I want to modernize my existing small business website so it looks clean on mobile and converts more leads.">Modernize my existing site</button>
+              <button type="button" class="ai-quote-chip" data-quote-chip="I want to add an AI Quote Engine to my website so customers get instant estimates and book calls automatically.">Add AI Quote Engine to my site</button>
+            </div>
+          </div>
+
+          <div class="ai-quote-field">
+            <label for="aiQuotePrompt" class="ai-quote-label">Tell us about your website project <span aria-hidden="true">*</span></label>
+            <textarea id="aiQuotePrompt" name="prompt" rows="4" required placeholder="Example: 5-page roofing website in Atlanta with quote request form, service areas, and Google reviews..."></textarea>
+          </div>
+
+          <div class="ai-quote-row-2">
+            <div class="ai-quote-field">
+              <label for="aiQuoteZip" class="ai-quote-label">ZIP Code or Region <span class="ai-quote-opt">(optional)</span></label>
+              <input id="aiQuoteZip" name="zip" type="text" maxlength="40" placeholder="e.g. 30301 or Remote / US" />
+            </div>
+
+            <div class="ai-quote-field">
+              <label for="aiQuoteFile" class="ai-quote-label">Screenshot / Photo <span class="ai-quote-opt">(optional, auto-compressed)</span></label>
+              <input id="aiQuoteFile" type="file" accept="image/jpeg,image/png,image/webp" class="ai-quote-file-input" />
+            </div>
+          </div>
+
+          <div id="aiQuoteImgPreviewWrap" class="ai-quote-preview" hidden>
+            <img id="aiQuoteImgPreview" src="" alt="Uploaded project screenshot preview" />
+            <div class="ai-quote-preview-info">
+              <span id="aiQuoteImgMeta" class="ai-quote-preview-meta">Image ready</span>
+              <button id="aiQuoteImgRemoveBtn" type="button" class="ai-quote-remove-btn">Remove image</button>
+            </div>
+          </div>
+
+          <div id="aiQuoteStep1Error" class="ai-quote-error" role="alert" hidden></div>
+
+          <div class="ai-quote-actions">
+            <button id="aiQuoteSubmitBtn" type="submit" class="btn btn-primary ai-quote-submit">
+              <span id="aiQuoteSubmitLabel">Calculate AI Estimate</span>
+            </button>
+          </div>
+        </form>
+
+        <!-- STEP 2: ESTIMATE RESULT & 1-CLICK BOOKING -->
+        <div id="aiQuoteStep2" class="ai-quote-step" hidden>
+          <div class="ai-quote-result-card">
+            <div class="ai-quote-result-top">
+              <div>
+                <span class="ai-quote-result-kicker">ESTIMATED BALLPARK RANGE</span>
+                <div id="aiQuoteRange" class="ai-quote-range">$497 one-time</div>
+              </div>
+              <span id="aiQuoteTier" class="ai-quote-tier-badge">Recommended Tier</span>
+            </div>
+            <ul id="aiQuoteBullets" class="ai-quote-bullets"></ul>
+            <p id="aiQuoteDisclaimer" class="ai-quote-disclaimer"></p>
+          </div>
+
+          <form id="aiQuoteBookForm" class="ai-quote-book-form" novalidate>
+            <h3 class="ai-quote-book-heading">Lock In This Estimate &amp; Request a Call</h3>
+            <div class="ai-quote-row-2">
+              <div class="ai-quote-field">
+                <label for="aiBookName" class="ai-quote-label">Your Name <span aria-hidden="true">*</span></label>
+                <input id="aiBookName" name="name" type="text" required autocomplete="name" placeholder="Jane Doe" />
+              </div>
+              <div class="ai-quote-field">
+                <label for="aiBookPhone" class="ai-quote-label">Phone Number</label>
+                <input id="aiBookPhone" name="phone" type="tel" autocomplete="tel" placeholder="(555) 123-4567" />
+              </div>
+            </div>
+            <div class="ai-quote-row-2">
+              <div class="ai-quote-field">
+                <label for="aiBookEmail" class="ai-quote-label">Email Address</label>
+                <input id="aiBookEmail" name="email" type="email" autocomplete="email" placeholder="you@business.com" />
+              </div>
+              <div class="ai-quote-field">
+                <label for="aiBookWindow" class="ai-quote-label">Preferred Call Window</label>
+                <select id="aiBookWindow" name="preferredWindow">
+                  <option value="Morning (9 AM - 12 PM)">Morning (9 AM &ndash; 12 PM)</option>
+                  <option value="Afternoon (12 PM - 4 PM)" selected>Afternoon (12 PM &ndash; 4 PM)</option>
+                  <option value="Evening (4 PM - 7 PM)">Evening (4 PM &ndash; 7 PM)</option>
+                  <option value="Email First / Flexible">Email First / Flexible</option>
+                </select>
+              </div>
+            </div>
+
+            <div id="aiQuoteStep2Error" class="ai-quote-error" role="alert" hidden></div>
+
+            <div class="ai-quote-actions ai-quote-actions--split">
+              <button id="aiQuoteBackBtn" type="button" class="btn btn-secondary">&larr; Back / Edit Details</button>
+              <button id="aiBookSubmitBtn" type="submit" class="btn btn-primary ai-quote-submit">
+                <span id="aiBookSubmitLabel">Lock In Estimate &amp; Book Call</span>
+              </button>
+            </div>
+          </form>
+        </div>
+
+        <!-- FINAL CONFIRMATION STATE -->
+        <div id="aiQuoteSuccess" class="ai-quote-step ai-quote-success" hidden>
+          <div class="ai-quote-success-icon" aria-hidden="true">&#10003;</div>
+          <h3 class="ai-quote-success-title">Estimate Locked In!</h3>
+          <p class="ai-quote-success-text">
+            Thanks! Your AI estimate and project details have been sent to Noel Ayala. Expect a follow-up during your preferred window.
+          </p>
+          <p id="aiBookLeadId" class="ai-quote-lead-id"></p>
+          <div class="ai-quote-actions">
+            <button id="aiQuoteDoneBtn" type="button" class="btn btn-primary">Done</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </dialog>
+
   <footer class="site-footer">
     <div class="container">
       <div class="footer-inner">
@@ -1400,6 +1538,6 @@
     <button type="button" class="mobile-pkg-cta" data-open-calendar>Book Call</button>
   </aside>
 
-  <script src="/clients/noelayala-dev/app.js?v=0.132.4"></script>
+  <script src="/clients/noelayala-dev/app.js?v=0.137.0"></script>
 </body>
 </html>
