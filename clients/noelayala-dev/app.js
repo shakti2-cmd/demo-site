@@ -1256,8 +1256,31 @@
           addNotes.push('Multi-document handling');
         }
 
-        // Reserve full-quote manual review strictly for >10 docs or statutory compliance blockers
-        var requiresManualQuote = Boolean(isMoreThan10 || idIssue || availIssue);
+        // Collect any review flags (never hide the itemized cost table unless pricing config is missing)
+        var reviewReasons = [];
+        if (isOutOfArea) {
+          reviewReasons.push(
+            'ZIP ' + state.zip +
+            " is outside our standard Greater Houston service area \u2014 distance fee requires a manual quote, and our team will confirm whether SJ's Mobile Notary Services covers this location."
+          );
+        }
+        if (idIssue) {
+          reviewReasons.push(
+            'Signer photo ID verification needed \u2014 Texas law requires an unexpired government-issued photo ID or credible witness verification.'
+          );
+        }
+        if (availIssue) {
+          reviewReasons.push(
+            'Signer availability review \u2014 all signers must appear in person before the notary; our coordinator will confirm split/alternate scheduling.'
+          );
+        }
+        if (isMoreThan10) {
+          reviewReasons.push(
+            'High-volume signing (10+ documents) \u2014 base estimate shown for 11 acts; final bulk discount or multi-package rate will be confirmed by our team.'
+          );
+        }
+
+        var requiresManualQuote = false;
         var serviceSubtotal = notarialFee + additionalFee;
         var total = isOutOfArea ? serviceSubtotal : serviceSubtotal + travelFee;
 
@@ -1265,10 +1288,7 @@
         if (isLoanSigning) {
           fallbackTips.push('Includes mobile loan signing package; statutory Texas notarial fees are itemized separately per Tex. Gov. Code 406.024.');
         } else {
-          fallbackTips.push('Notarial fees follow Texas Gov. Code 406.024 ($10.00 first act + $1.00 each additional act), itemized separately from mobile travel.');
-        }
-        if (isOutOfArea) {
-          fallbackTips.push('ZIP ' + state.zip + ' is outside our standard Greater Houston area; distance fee will be confirmed manually along with service coverage.');
+          fallbackTips.push('Notarial fees follow Texas Gov. Code 406.024, itemized separately from mobile travel.');
         }
         if (state.hasValidId === 'Not Sure' || state.hasValidId === 'No') {
           fallbackTips.push('Texas notarizations require an unexpired government-issued photo ID (TX Driver License, State ID, US Passport, or Military ID).');
@@ -1280,15 +1300,14 @@
           fallbackTips.push('All signers must appear in person before the notary; our coordinator will review scheduling options with you.');
         }
 
-        var formattedTotal = requiresManualQuote
-          ? 'Requires Manual Quote'
-          : isOutOfArea
+        var formattedTotal = isOutOfArea
           ? '$' + serviceSubtotal.toFixed(2) + ' + Distance Fee (TBD)'
           : '$' + total.toFixed(2);
 
         return {
           requiresManualQuote: requiresManualQuote,
           isOutOfArea: isOutOfArea,
+          reviewReasons: reviewReasons,
           notarialFee: notarialFee,
           travelFee: travelFee,
           additionalFee: additionalFee,
@@ -1540,7 +1559,8 @@
             ? 'Requires Manual Quote'
             : quote.isOutOfArea
             ? 'Notarial $' + quote.notarialFee.toFixed(2) + ', Travel Manual Quote (Outside Greater Houston), Additional $' + quote.additionalFee.toFixed(2) + ', Estimated Total ' + quote.formattedTotal
-            : 'Notarial $' + quote.notarialFee.toFixed(2) + ', Travel $' + quote.travelFee.toFixed(2) + ', Additional $' + quote.additionalFee.toFixed(2) + ', Estimated Total $' + quote.total.toFixed(2))
+            : 'Notarial $' + quote.notarialFee.toFixed(2) + ', Travel $' + quote.travelFee.toFixed(2) + ', Additional $' + quote.additionalFee.toFixed(2) + ', Estimated Total ' + quote.formattedTotal),
+          '- Coordinator Instruction: Summarize practical preparation tips only in summaryBullets; do NOT repeat or invent raw dollar numbers (the itemized table already displays them).'
         ].filter(Boolean).join('\n');
       }
 
@@ -1582,10 +1602,14 @@
           if (sjFeeAdditional) sjFeeAdditional.textContent = '$' + quote.additionalFee.toFixed(2);
           if (sjFeeTotal) sjFeeTotal.textContent = quote.formattedTotal;
           if (sjOutOfAreaNote) {
-            if (quote.isOutOfArea) {
-              sjOutOfAreaNote.textContent =
-                'ZIP ' + sjState.zip +
-                " is outside our standard Greater Houston service area \u2014 distance fee requires a manual quote, and our team will confirm whether SJ's Mobile Notary Services covers this location.";
+            var reasons = Array.isArray(quote.reviewReasons) ? quote.reviewReasons : [];
+            if (reasons.length > 0) {
+              sjOutOfAreaNote.innerHTML = '';
+              reasons.forEach(function (msg) {
+                var p = document.createElement('p');
+                p.textContent = msg;
+                sjOutOfAreaNote.appendChild(p);
+              });
               sjOutOfAreaNote.hidden = false;
             } else {
               sjOutOfAreaNote.hidden = true;

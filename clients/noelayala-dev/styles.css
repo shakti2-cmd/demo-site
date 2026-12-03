@@ -6262,3 +6262,49 @@ a {
     line-height: 1.25;
   }
 }
+
+
+/* ==========================================================================
+   Exact 44px CTA Button Height & Centering Parity (Desktop + Mobile, v0.145.0)
+   ========================================================================== */
+.sj-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  height: 44px;
+  min-height: 44px;
+  padding: 0 1rem;
+  line-height: 1.2;
+}
+
+.sj-quote-ctas .sj-btn,
+.sj-quote-ctas .sj-btn-primary,
+.sj-quote-ctas .sj-btn-crimson,
+.sj-quote-ctas .sj-btn-ghost {
+  height: 44px;
+  min-height: 44px;
+  padding: 0 1rem;
+  line-height: 1.2;
+}
+
+.sj-out-of-area-note p {
+  margin: 0;
+}
+
+.sj-out-of-area-note p + p {
+  margin-top: 0.45rem;
+}
+
+@media (max-width: 767px) {
+  .sj-quote-ctas .sj-btn,
+  .sj-quote-ctas .sj-btn-primary,
+  .sj-quote-ctas .sj-btn-crimson,
+  .sj-quote-ctas .sj-btn-ghost {
+    flex: 0 0 auto;
+    width: 100%;
+    height: 44px;
+    min-height: 44px;
+    padding: 0 1rem;
+    line-height: 1.2;
+  }
+}
