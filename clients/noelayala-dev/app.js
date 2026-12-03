@@ -12,7 +12,7 @@
     if (preloadLink) {
       preloadLink.setAttribute(
         'href',
-        theme === 'light' ? './assets/1st_section_BG_light.webp' : './assets/1st_section_BG.webp'
+        theme === 'light' ? '/clients/noelayala-dev/assets/1st_section_BG_light.webp' : '/clients/noelayala-dev/assets/1st_section_BG.webp'
       );
     }
     var toggleBtn = document.getElementById('theme-toggle');
@@ -35,7 +35,7 @@
     var activeTheme = root.getAttribute('data-theme') || defaultTheme;
     applyTheme(activeTheme);
     var altHeroBg = new Image();
-    altHeroBg.src = activeTheme === 'light' ? './assets/1st_section_BG.webp' : './assets/1st_section_BG_light.webp';
+    altHeroBg.src = activeTheme === 'light' ? '/clients/noelayala-dev/assets/1st_section_BG.webp' : '/clients/noelayala-dev/assets/1st_section_BG_light.webp';
 
     var toggleBtn = document.getElementById('theme-toggle');
     if (toggleBtn) {
