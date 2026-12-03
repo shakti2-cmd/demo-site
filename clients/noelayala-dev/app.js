@@ -468,6 +468,13 @@
       var step1Err = document.getElementById('aiQuoteStep1Error');
       var step1Btn = document.getElementById('aiQuoteSubmitBtn');
       var step1BtnLabel = document.getElementById('aiQuoteSubmitLabel');
+      var thinkingPanel = document.getElementById('aiQuoteThinkingPanel');
+      var thinkingTitle = document.getElementById('aiQuoteThinkingTitle');
+      var thinkingSub = document.getElementById('aiQuoteThinkingSub');
+      var bookThinkingPanel = document.getElementById('aiBookThinkingPanel');
+      var quoteChips = document.querySelectorAll('[data-quote-chip]');
+      var stageTimers = [];
+      var QUOTE_TIMEOUT_MS = 25000;
 
       var rangeEl = document.getElementById('aiQuoteRange');
       var tierEl = document.getElementById('aiQuoteTier');
@@ -623,7 +630,11 @@
             .then(function (res) {
               compressedImage = res;
               if (previewImg) previewImg.src = res.dataUrl;
-              if (previewMeta) previewMeta.textContent = file.name + ' (' + Math.max(1, Math.round(res.bytes / 1024)) + ' KB)';
+              if (previewMeta) {
+                var kb = Math.max(1, Math.round(res.bytes / 1024));
+                previewMeta.innerHTML = '<span class="ai-quote-ready-badge">&#10003; Ready (' + kb + ' KB)</span> ' +
+                  file.name.replace(/[<>&"]/g, '');
+              }
               if (previewWrap) previewWrap.hidden = false;
             })
             .catch(function (err) {
@@ -643,6 +654,44 @@
         });
       }
 
+      function clearStageTimers() {
+        while (stageTimers.length) {
+          clearTimeout(stageTimers.pop());
+        }
+      }
+
+      function setStep1Locked(locked) {
+        if (step1Btn) step1Btn.disabled = locked;
+        if (promptInput) promptInput.disabled = locked;
+        if (zipInput) zipInput.disabled = locked;
+        if (fileInput) fileInput.disabled = locked;
+        if (removeImgBtn) removeImgBtn.disabled = locked;
+        quoteChips.forEach(function (c) { c.disabled = locked; });
+      }
+
+      function startThinkingStages(hasImg) {
+        clearStageTimers();
+        if (thinkingPanel) thinkingPanel.hidden = false;
+        if (thinkingSub) thinkingSub.textContent = 'Usually takes 3\u20138 seconds';
+
+        if (hasImg) {
+          if (thinkingTitle) thinkingTitle.textContent = 'Compressing screenshot for AI vision...';
+          stageTimers.push(setTimeout(function () {
+            if (thinkingTitle) thinkingTitle.textContent = 'Checking live package tiers & surcharges...';
+          }, 800));
+        } else {
+          if (thinkingTitle) thinkingTitle.textContent = 'Checking live package tiers & surcharges...';
+        }
+
+        stageTimers.push(setTimeout(function () {
+          if (thinkingTitle) thinkingTitle.textContent = 'Gemini AI is analyzing your project scope...';
+        }, 2200));
+
+        stageTimers.push(setTimeout(function () {
+          if (thinkingTitle) thinkingTitle.textContent = 'Finalizing your non-binding estimate range...';
+        }, 5500));
+      }
+
       if (step1Form) {
         step1Form.addEventListener('submit', function (e) {
           e.preventDefault();
@@ -656,8 +705,9 @@
             return;
           }
 
-          if (step1Btn) step1Btn.disabled = true;
-          if (step1BtnLabel) step1BtnLabel.textContent = 'Calculating AI Estimate...';
+          setStep1Locked(true);
+          if (step1BtnLabel) step1BtnLabel.textContent = 'Estimating...';
+          startThinkingStages(Boolean(compressedImage));
 
           var payload = {
             prompt: promptVal,
@@ -668,10 +718,14 @@
             payload.imageMimeType = compressedImage.mimeType;
           }
 
+          var controller = typeof AbortController !== 'undefined' ? new AbortController() : null;
+          var timeoutId = controller ? setTimeout(function () { controller.abort(); }, QUOTE_TIMEOUT_MS) : null;
+
           fetch(AI_API_BASE + '/quote', {
             method: 'POST',
             headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
-            body: JSON.stringify(payload)
+            body: JSON.stringify(payload),
+            signal: controller ? controller.signal : undefined
           })
             .then(function (resp) {
               return resp.json().catch(function () { return {}; }).then(function (data) {
@@ -701,11 +755,18 @@
               showAiStep(2);
               if (bookName) bookName.focus();
             })
-            .catch(function () {
-              setErr(step1Err, 'Network error contacting the AI Quote Engine. Please check your connection and try again.');
+            .catch(function (err) {
+              if (err && err.name === 'AbortError') {
+                setErr(step1Err, 'Request timed out \u2014 tap Calculate AI Estimate to retry.');
+              } else {
+                setErr(step1Err, 'Network error contacting the AI Quote Engine. Please check your connection and try again.');
+              }
             })
             .finally(function () {
-              if (step1Btn) step1Btn.disabled = false;
+              if (timeoutId) clearTimeout(timeoutId);
+              clearStageTimers();
+              if (thinkingPanel) thinkingPanel.hidden = true;
+              setStep1Locked(false);
               if (step1BtnLabel) step1BtnLabel.textContent = 'Calculate AI Estimate';
             });
         });
@@ -729,7 +790,9 @@
           }
 
           if (bookBtn) bookBtn.disabled = true;
+          if (backBtn) backBtn.disabled = true;
           if (bookBtnLabel) bookBtnLabel.textContent = 'Locking In Estimate...';
+          if (bookThinkingPanel) bookThinkingPanel.hidden = false;
 
           var summaryText = (promptInput ? promptInput.value.trim() : '') +
             (compressedImage ? ' [Screenshot attached during AI quote]' : '');
@@ -772,7 +835,9 @@
               setErr(step2Err, 'Connection issue while booking. Please try again or email support@noelayala.dev.');
             })
             .finally(function () {
+              if (bookThinkingPanel) bookThinkingPanel.hidden = true;
               if (bookBtn) bookBtn.disabled = false;
+              if (backBtn) backBtn.disabled = false;
               if (bookBtnLabel) bookBtnLabel.textContent = 'Lock In Estimate & Book Call';
             });
         });
