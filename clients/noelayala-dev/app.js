@@ -943,20 +943,20 @@
         if (thinkingSub) thinkingSub.textContent = 'Usually takes 3\u20138 seconds';
 
         if (hasImg) {
-          if (thinkingTitle) thinkingTitle.textContent = 'My dog is squinting at your screenshot...';
+          if (thinkingTitle) thinkingTitle.textContent = 'Squinting at your screenshot with digital binoculars...';
           stageTimers.push(setTimeout(function () {
-            if (thinkingTitle) thinkingTitle.textContent = 'My dog is digging up our latest studio rates...';
+            if (thinkingTitle) thinkingTitle.textContent = 'Dusting off our latest studio rate sheet...';
           }, 800));
         } else {
-          if (thinkingTitle) thinkingTitle.textContent = 'My dog is digging up our latest studio rates...';
+          if (thinkingTitle) thinkingTitle.textContent = 'Dusting off our latest studio rate sheet...';
         }
 
         stageTimers.push(setTimeout(function () {
-          if (thinkingTitle) thinkingTitle.textContent = 'My dog is thinking really hard about your quote...';
+          if (thinkingTitle) thinkingTitle.textContent = 'Crunching numbers on a pocket abacus...';
         }, 2200));
 
         stageTimers.push(setTimeout(function () {
-          if (thinkingTitle) thinkingTitle.textContent = 'Almost there \u2014 my dog is double-checking the math with his paws...';
+          if (thinkingTitle) thinkingTitle.textContent = 'Almost there \u2014 triple-checking the math...';
         }, 5500));
       }
 
@@ -1015,9 +1015,9 @@
             })
             .catch(function (err) {
               if (err && err.name === 'AbortError') {
-                setErr(step1Err, 'My dog got distracted by a squirrel (timed out) \u2014 tap Calculate AI Estimate to try again!');
+                setErr(step1Err, 'Whoa, the signal blinked (timed out) \u2014 tap Calculate AI Estimate to try again!');
               } else {
-                setErr(step1Err, 'My dog lost the scent (network issue). Please check your connection and try again.');
+                setErr(step1Err, 'Hit a quick network hiccup. Please check your connection and try again.');
               }
             })
             .finally(function () {
@@ -1050,7 +1050,7 @@
           refineBtn.disabled = true;
           if (refineInput) refineInput.disabled = true;
           if (refineStatus) {
-            refineStatus.textContent = 'My dog is re-calculating your tighter estimate with his paws...';
+            refineStatus.textContent = 'Recalculating your tighter estimate on the pocket abacus...';
             refineStatus.classList.remove('is-error');
             refineStatus.hidden = false;
           }
@@ -1089,7 +1089,7 @@
             })
             .catch(function () {
               if (refineStatus) {
-                refineStatus.textContent = 'My dog lost the scent (network issue). Your original estimate is still ready below.';
+                refineStatus.textContent = 'Hit a quick network hiccup. Your original estimate is still ready below.';
                 refineStatus.classList.add('is-error');
                 refineStatus.hidden = false;
               }
@@ -1130,6 +1130,18 @@
             (lastCombinedPrompt || (promptInput ? promptInput.value.trim() : '')) +
             (compressedImage ? ' [Screenshot attached during AI quote]' : '');
 
+          var aiNotesParts = [];
+          if (lastEstimate) {
+            if (lastEstimate.recommendedTier) aiNotesParts.push('Tier: ' + lastEstimate.recommendedTier);
+            if (Array.isArray(lastEstimate.summaryBullets) && lastEstimate.summaryBullets.length) {
+              aiNotesParts.push('Bullets: ' + lastEstimate.summaryBullets.join(' | '));
+            }
+            if (Array.isArray(lastEstimate.clarifyingQuestions) && lastEstimate.clarifyingQuestions.length) {
+              aiNotesParts.push('Clarifying Qs: ' + lastEstimate.clarifyingQuestions.join(' | '));
+            }
+            if (lastEstimate.disclaimer) aiNotesParts.push('Disclaimer: ' + lastEstimate.disclaimer);
+          }
+
           var bookPayload = {
             name: nameVal,
             phone: phoneVal,
@@ -1137,7 +1149,8 @@
             zip: buildLocationWithTimezone(zipInput ? zipInput.value : ''),
             summary: summaryText.trim(),
             estimateRange: (lastEstimate && lastEstimate.estimateRange) || '',
-            preferredWindow: formatPreferredWindowWithPht(windowVal)
+            preferredWindow: formatPreferredWindowWithPht(windowVal),
+            aiNotes: aiNotesParts.join(' || ')
           };
 
           fetch(AI_API_BASE + '/book', {
@@ -1724,6 +1737,18 @@
         try { tz = Intl.DateTimeFormat().resolvedOptions().timeZone || ''; } catch (e) {}
         var zipWithTz = sjState.zip + (tz ? ' (' + tz + ')' : '');
 
+        var sjAiNotesParts = [];
+        var renderedBullets = (sjState.aiNotes && sjState.aiNotes.length)
+          ? sjState.aiNotes
+          : (sjState.quote && sjState.quote.fallbackTips ? sjState.quote.fallbackTips : []);
+        if (renderedBullets.length) {
+          sjAiNotesParts.push('Coordinator Notes: ' + renderedBullets.join(' | '));
+        }
+        if (sjState.quote && Array.isArray(sjState.quote.reviewReasons) && sjState.quote.reviewReasons.length) {
+          sjAiNotesParts.push('Review Notices: ' + sjState.quote.reviewReasons.join(' | '));
+        }
+        sjAiNotesParts.push("Disclaimer: This is a preliminary estimate, not a confirmed appointment or final invoice. Final pricing and availability will be verified by SJ's Mobile Notary Services.");
+
         fetch(SJ_API_BASE + '/book', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
@@ -1734,7 +1759,8 @@
             zip: zipWithTz,
             summary: summaryText,
             estimateRange: sjState.quote ? sjState.quote.formattedTotal : 'Requires Manual Quote',
-            preferredWindow: formatSjDateSummary() + (tz ? ' (' + tz + ')' : '')
+            preferredWindow: formatSjDateSummary() + (tz ? ' (' + tz + ')' : ''),
+            aiNotes: sjAiNotesParts.join(' || ')
           })
         })
           .then(function (r) {

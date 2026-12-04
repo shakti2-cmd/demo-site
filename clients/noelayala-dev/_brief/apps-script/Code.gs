@@ -132,6 +132,7 @@ function doPost(e) {
     const summary = String(payload.summary || "").trim();
     const estimateRange = String(payload.estimateRange || "").trim();
     const preferredWindow = String(payload.preferredWindow || "").trim();
+    const aiNotes = String(payload.aiNotes || "").trim();
 
     if (!name && !phone && !email) {
       return jsonResponse({
@@ -159,6 +160,7 @@ function doPost(e) {
       escapeFormula_(estimateRange),
       escapeFormula_(preferredWindow),
       "New Lead",
+      escapeFormula_(aiNotes),
     ];
 
     leadsSheet.appendRow(rowValues);
@@ -184,6 +186,7 @@ function doPost(e) {
           "Estimated Price Range: " + (estimateRange || "N/A"),
           "Preferred Window: " + (preferredWindow || "N/A"),
           "Items / Photo Summary: " + (summary || "N/A"),
+          "AI Notes Given: " + (aiNotes || "N/A"),
           "Row: #" + appendedRow,
         ].join("\n");
 
@@ -206,6 +209,7 @@ function doPost(e) {
           rowHtml_("Estimated Range", "<strong>" + escapeHtml_(estimateRange || "N/A") + "</strong>") +
           rowHtml_("Preferred Window", escapeHtml_(preferredWindow || "N/A")) +
           rowHtml_("Summary", escapeHtml_(summary || "N/A")) +
+          rowHtml_("AI Notes Given", escapeHtml_(aiNotes || "N/A")) +
           rowHtml_("Sheet Row", "#" + appendedRow) +
           "</table>" +
           "</div>";
@@ -223,6 +227,7 @@ function doPost(e) {
       const botToken = (props.getProperty("TELEGRAM_BOT_TOKEN") || "").trim();
       const chatId = (props.getProperty("TELEGRAM_CHAT_ID") || "").trim();
       if (botToken && chatId) {
+        const tgAiNotes = aiNotes.length > 900 ? aiNotes.slice(0, 897) + "..." : aiNotes;
         const tgText = [
           "🚀 New AI Quote Lead (noelayala.dev)",
           "• Name: " + (name || "N/A"),
@@ -232,8 +237,9 @@ function doPost(e) {
           "• Estimate: " + (estimateRange || "N/A"),
           "• Window: " + (preferredWindow || "N/A"),
           "• Summary: " + (summary || "N/A"),
+          tgAiNotes ? "• AI Notes Given: " + tgAiNotes : "",
           "• Row: #" + appendedRow,
-        ].join("\n");
+        ].filter(Boolean).join("\n");
 
         const tgUrl = "https://api.telegram.org/bot" + encodeURIComponent(botToken) + "/sendMessage";
         const tgResp = UrlFetchApp.fetch(tgUrl, {
