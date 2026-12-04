@@ -131,6 +131,7 @@ function doPost(e) {
     const zip = String(payload.zip || "").trim();
     const summary = String(payload.summary || "").trim();
     const estimateRange = String(payload.estimateRange || "").trim();
+    const grandTotal = String(payload.grandTotal || payload.estimateRange || "").trim();
     const preferredWindow = String(payload.preferredWindow || "").trim();
     const aiNotes = String(payload.aiNotes || "").trim();
 
@@ -184,8 +185,9 @@ function doPost(e) {
           "Email: " + (email || "N/A"),
           "ZIP: " + (zip || "N/A"),
           "Estimated Price Range: " + (estimateRange || "N/A"),
+          "Grand Total: " + (grandTotal || "N/A"),
           "Preferred Window: " + (preferredWindow || "N/A"),
-          "Items / Photo Summary: " + (summary || "N/A"),
+          "Items / Mini-Receipt:\n" + (summary || "N/A"),
           "AI Notes Given: " + (aiNotes || "N/A"),
           "Row: #" + appendedRow,
         ].join("\n");
@@ -207,8 +209,9 @@ function doPost(e) {
           rowHtml_("Email", emailHtml) +
           rowHtml_("ZIP", escapeHtml_(zip || "N/A")) +
           rowHtml_("Estimated Range", "<strong>" + escapeHtml_(estimateRange || "N/A") + "</strong>") +
+          rowHtml_("Grand Total", '<strong style="color:#6d28d9;font-size:15px;">' + escapeHtml_(grandTotal || "N/A") + "</strong>") +
           rowHtml_("Preferred Window", escapeHtml_(preferredWindow || "N/A")) +
-          rowHtml_("Summary", escapeHtml_(summary || "N/A")) +
+          rowHtml_("Summary / Mini-Receipt", escapeHtml_(summary || "N/A").replace(/\r?\n/g, "<br>")) +
           rowHtml_("AI Notes Given", escapeHtml_(aiNotes || "N/A")) +
           rowHtml_("Sheet Row", "#" + appendedRow) +
           "</table>" +
@@ -235,6 +238,7 @@ function doPost(e) {
           "• Email: " + (email || "N/A"),
           "• ZIP: " + (zip || "N/A"),
           "• Estimate: " + (estimateRange || "N/A"),
+          "• Grand Total: " + (grandTotal || "N/A"),
           "• Window: " + (preferredWindow || "N/A"),
           "• Summary: " + (summary || "N/A"),
           tgAiNotes ? "• AI Notes Given: " + tgAiNotes : "",

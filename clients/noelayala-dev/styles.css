@@ -6119,13 +6119,6 @@ a {
   border-top: 1px solid var(--border-subtle);
 }
 
-#aiQuoteModal .ai-receipt-actions {
-  display: flex;
-  align-items: center;
-  gap: 0.65rem;
-  flex-wrap: wrap;
-}
-
 #aiQuoteModal .ai-footer-note {
   display: inline-flex;
   align-items: center;
@@ -6187,14 +6180,8 @@ a {
     grid-template-columns: 1fr;
   }
 
-  #aiQuoteModal .ai-quote-footer,
-  #aiQuoteModal .ai-quote-footer--receipt {
+  #aiQuoteModal .ai-quote-footer {
     flex-direction: column-reverse;
-    align-items: stretch;
-  }
-
-  #aiQuoteModal .ai-receipt-actions {
-    flex-direction: column;
     align-items: stretch;
   }
 

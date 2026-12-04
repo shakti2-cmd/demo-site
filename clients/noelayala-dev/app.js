@@ -483,7 +483,6 @@
       var step3NextBtn = document.getElementById('aiStep3NextBtn');
       var step3NextLabel = document.getElementById('aiStep3NextLabel');
       var step4BackBtn = document.getElementById('aiStep4BackBtn');
-      var downloadQuoteBtn = document.getElementById('aiDownloadQuoteBtn');
       var openProposalBtn = document.getElementById('aiOpenProposalBtn');
       var step5BackBtn = document.getElementById('aiStep5BackBtn');
 
@@ -922,56 +921,27 @@
         return { sel: sel, rec: rec };
       }
 
-      function escapeHtml(str) {
-        return String(str || '')
-          .replace(/&/g, '&amp;')
-          .replace(/</g, '&lt;')
-          .replace(/>/g, '&gt;')
-          .replace(/"/g, '&quot;');
+      function syncStep2ToStep3() {
+        var readiness = getCheckedRadio('aiReadiness', 'Yes, I have a logo, branding, and content ready.');
+        var brandCb = aiQuoteModal.querySelector('[data-ai-addon="branding"]');
+        var contentCb = aiQuoteModal.querySelector('[data-ai-addon="content"]');
+        if (brandCb) {
+          brandCb.checked = readiness.indexOf('need branding') !== -1 || readiness.indexOf('help with everything') !== -1;
+        }
+        if (contentCb) {
+          contentCb.checked = readiness.indexOf('help with content') !== -1 || readiness.indexOf('help with everything') !== -1;
+        }
+        var migCb = aiQuoteModal.querySelector('[data-ai-addon="migration"]');
+        if (migCb && extraPagesSel && extraPagesSel.value === '15-plus') {
+          migCb.checked = true;
+        }
       }
 
-      function downloadReceiptHtml() {
-        var data = renderReceiptView();
-        var rec = data.rec;
-        var dateStr = new Date().toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' });
-        var linesHtml = rec.lines.map(function (ln) {
-          return '<tr><td style="padding:10px 0;border-bottom:1px solid #e4e4e7;"><strong>' + escapeHtml(ln.label) + '</strong><br><span style="color:#52525b;font-size:13px;">' + escapeHtml(ln.desc) + '</span></td><td style="padding:10px 0;border-bottom:1px solid #e4e4e7;text-align:right;font-weight:700;white-space:nowrap;">' + escapeHtml(ln.amount) + '</td></tr>';
-        }).join('');
-        var summaryHtml = rec.summaryRows.map(function (r) {
-          return '<tr><td style="padding:6px 0;color:#52525b;">' + escapeHtml(r.label) + '</td><td style="padding:6px 0;text-align:right;font-weight:600;">' + escapeHtml(r.value) + '</td></tr>';
-        }).join('');
-        var payHtml = rec.paymentRows.map(function (p) {
-          return '<tr><td style="padding:6px 0;color:#52525b;">' + escapeHtml(p.label) + '</td><td style="padding:6px 0;text-align:right;font-weight:700;">' + escapeHtml(p.value) + '</td></tr>';
-        }).join('');
-
-        var docHtml = '<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><title>Noel Ayala Website Estimate</title></head>' +
-          '<body style="font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:#faf8f5;color:#18181b;padding:32px 16px;margin:0;">' +
-          '<div style="max-width:680px;margin:0 auto;background:#ffffff;border:1px solid #d4d4d8;border-radius:16px;overflow:hidden;">' +
-          '<div style="background:linear-gradient(135deg,#4c1d95,#7c3aed);color:#fff;padding:24px 28px;">' +
-          '<div style="font-size:12px;font-weight:700;letter-spacing:0.08em;text-transform:uppercase;opacity:0.85;">Noel Ayala Web Services &bull; Preliminary Estimate</div>' +
-          '<h1 style="margin:6px 0 4px;font-size:24px;">' + escapeHtml(rec.pkgName) + '</h1>' +
-          '<div style="font-size:14px;opacity:0.9;">Generated ' + escapeHtml(dateStr) + ' &bull; https://noelayala.dev/</div>' +
-          '</div><div style="padding:24px 28px;">' +
-          '<h2 style="font-size:15px;margin:0 0 10px;color:#5b21b6;">Project Summary</h2>' +
-          '<table style="width:100%;border-collapse:collapse;font-size:14px;margin-bottom:22px;">' + summaryHtml + '</table>' +
-          '<h2 style="font-size:15px;margin:0 0 10px;color:#5b21b6;">Itemized Estimate</h2>' +
-          '<table style="width:100%;border-collapse:collapse;font-size:14px;margin-bottom:14px;">' + linesHtml + '</table>' +
-          '<div style="display:flex;justify-content:space-between;align-items:baseline;padding:12px 0;border-top:2px solid #7c3aed;font-size:18px;font-weight:800;"><span>Estimated Project Total</span><span style="color:#7c3aed;">' + escapeHtml(rec.totalStr) + '</span></div>' +
-          '<h2 style="font-size:15px;margin:18px 0 10px;color:#5b21b6;">Payment Breakdown &amp; Care Plan</h2>' +
-          '<table style="width:100%;border-collapse:collapse;font-size:14px;margin-bottom:14px;">' + payHtml +
-          '<tr><td style="padding:6px 0;color:#52525b;">Ongoing Care Plan</td><td style="padding:6px 0;text-align:right;font-weight:700;color:#7c3aed;">' + escapeHtml(rec.careLabel) + '</td></tr></table>' +
-          '<p style="font-size:12px;color:#52525b;border-top:1px solid #e4e4e7;padding-top:14px;margin:18px 0 0;">This is a preliminary, non-binding estimate. Final pricing is confirmed after a brief discovery review. Questions? Email support@noelayala.dev.</p>' +
-          '</div></div></body></html>';
-
-        var blob = new Blob([docHtml], { type: 'text/html;charset=utf-8' });
-        var dlUrl = URL.createObjectURL(blob);
-        var a = document.createElement('a');
-        a.href = dlUrl;
-        a.download = 'Noel-Ayala-Website-Estimate.html';
-        document.body.appendChild(a);
-        a.click();
-        document.body.removeChild(a);
-        setTimeout(function () { URL.revokeObjectURL(dlUrl); }, 1000);
+      aiQuoteModal.querySelectorAll('input[name="aiReadiness"]').forEach(function (r) {
+        r.addEventListener('change', syncStep2ToStep3);
+      });
+      if (extraPagesSel) {
+        extraPagesSel.addEventListener('change', syncStep2ToStep3);
       }
 
       function updateStepperUI(step) {
@@ -1154,7 +1124,6 @@
       if (step2NextBtn) step2NextBtn.addEventListener('click', function () { showAiStep(3); });
       if (step3BackBtn) step3BackBtn.addEventListener('click', function () { showAiStep(2); });
       if (step4BackBtn) step4BackBtn.addEventListener('click', function () { showAiStep(3); });
-      if (downloadQuoteBtn) downloadQuoteBtn.addEventListener('click', downloadReceiptHtml);
       if (openProposalBtn) {
         openProposalBtn.addEventListener('click', function () {
           setErr(step5Err, '');
@@ -1272,16 +1241,35 @@
           if (sel.context) summaryParts.push('Context: ' + sel.context);
 
           var lineSummary = rec.lines.map(function (ln) {
-            return ln.label + ' (' + ln.amount + ')';
-          }).join(' | ');
+            return '• ' + ln.label + ': ' + ln.amount;
+          }).join('\n');
           var paySummary = rec.paymentRows.map(function (pr) {
             return pr.label + ': ' + pr.value;
           }).join(' | ');
 
+          var grandTotalStr = rec.pkgName === 'Custom Enterprise Scope'
+            ? rec.totalStr + ' (Custom Enterprise Scope)'
+            : sel.plan === 'option-b'
+            ? rec.totalStr + ' setup + $79 \u2013 $99/mo'
+            : sel.plan === 'option-a'
+            ? rec.totalStr + ' one-time (+ $49/mo Care Plan)'
+            : rec.totalStr + ' one-time (' + rec.careLabel + ')';
+
+          var emailSummaryLines = [
+            'Plan: ' + rec.pkgName,
+            'Business: ' + sel.businessType + ' | ' + sel.structure + ' (' + sel.extraPages + ')',
+            '--- Itemized Receipt ---',
+            lineSummary,
+            'Grand Total: ' + grandTotalStr
+          ];
+          if (sel.goals.length) emailSummaryLines.push('Goals: ' + sel.goals.join(', '));
+          if (sel.url) emailSummaryLines.push('URL: ' + sel.url);
+          if (sel.context) emailSummaryLines.push('Context: ' + sel.context);
+
           var aiNotesParts = [
             'Package: ' + rec.pkgName,
-            'Itemized: ' + lineSummary,
-            'Total: ' + rec.totalStr,
+            'Grand Total: ' + grandTotalStr,
+            'Itemized: ' + rec.lines.map(function (ln) { return ln.label + ' (' + ln.amount + ')'; }).join(' | '),
             'Payments: ' + paySummary,
             'Care Plan: ' + rec.careLabel,
             'Design: ' + sel.design,
@@ -1297,8 +1285,9 @@
             phone: phoneVal,
             email: emailVal,
             zip: buildLocationWithTimezone(),
-            summary: summaryParts.join(' | '),
+            summary: emailSummaryLines.join('\n'),
             estimateRange: rec.totalStr + ' (' + rec.careLabel + ')',
+            grandTotal: grandTotalStr,
             preferredWindow: formatPreferredWindowWithPht(windowVal),
             aiNotes: aiNotesParts.join(' || ')
           };
@@ -1917,6 +1906,7 @@
             zip: zipWithTz,
             summary: summaryText,
             estimateRange: sjState.quote ? sjState.quote.formattedTotal : 'Requires Manual Quote',
+            grandTotal: sjState.quote ? sjState.quote.formattedTotal : 'Requires Manual Quote',
             preferredWindow: formatSjDateSummary() + (tz ? ' (' + tz + ')' : ''),
             aiNotes: sjAiNotesParts.join(' || ')
           })
@@ -2480,6 +2470,7 @@
               zip: locWithTz,
               summary: summaryText,
               estimateRange: mmState.quote ? mmState.quote.formattedTotal : '',
+              grandTotal: mmState.quote ? mmState.quote.formattedTotal : '',
               preferredWindow: phtWindow,
               aiNotes: aiNotesParts.join(' || ')
             })
@@ -2863,6 +2854,7 @@
               zip: locWithTz,
               summary: summaryText,
               estimateRange: cfg.estimateLabel + ' (' + amyState.budget + ')',
+              grandTotal: cfg.estimateLabel + ' (' + amyState.budget + ')',
               preferredWindow: 'Prefer ' + amyState.contactMethod + ' \u2022 ' + amyState.timeline + (tz ? ' (' + tz + ')' : ''),
               aiNotes: aiNotesStr
             })
