@@ -450,50 +450,96 @@
     var aiQuoteModal = document.getElementById('aiQuoteModal');
     if (aiQuoteModal) {
       var AI_API_BASE = 'https://api.noelayala.dev';
-      var MAX_IMG_BYTES = 800 * 1024;
-      var MAX_IMG_DIM = 1400;
+      var QUOTE_TIMEOUT_MS = 18000;
 
       var closeAiBtn = document.getElementById('closeAiQuoteModalBtn');
-      var brandLogoEl = document.getElementById('aiQuoteBrandLogo');
       var modalTitleEl = document.getElementById('aiQuoteModalTitle');
       var modalSubEl = document.getElementById('aiQuoteModalSub');
-      var stepBadge = document.getElementById('aiQuoteStepBadge');
-      var step1Form = document.getElementById('aiQuoteStep1');
-      var step2Wrap = document.getElementById('aiQuoteStep2');
-      var successWrap = document.getElementById('aiQuoteSuccess');
-      var successAgencyWrap = document.getElementById('aiQuoteSuccessAgency');
-      var successDemoWrap = document.getElementById('aiQuoteSuccessDemo');
-      var demoLeadIdEl = document.getElementById('aiDemoLeadId');
-      var demoDoneBtn = document.getElementById('aiDemoDoneBtn');
-      var demoConvertBtn = document.getElementById('aiDemoConvertBtn');
+      var stepperEl = document.getElementById('aiQuoteStepper');
+      var stepperSegs = stepperEl ? stepperEl.querySelectorAll('[data-ai-step-jump]') : [];
+
+      var step1El = document.getElementById('aiQuoteStep1');
+      var step2El = document.getElementById('aiQuoteStep2');
+      var step3El = document.getElementById('aiQuoteStep3');
+      var step4Form = document.getElementById('aiQuoteBookForm');
+      var successEl = document.getElementById('aiQuoteSuccess');
+
+      var goalCards = aiQuoteModal.querySelectorAll('[data-ai-goal]');
+      var pageCards = aiQuoteModal.querySelectorAll('[data-ai-pages]');
+      var platformCards = aiQuoteModal.querySelectorAll('[data-ai-platform]');
+      var addonRows = aiQuoteModal.querySelectorAll('[data-ai-addon]');
+      var nextAddonCards = aiQuoteModal.querySelectorAll('[data-ai-toggle-addon]');
+
       var promptInput = document.getElementById('aiQuotePrompt');
-      var zipInput = document.getElementById('aiQuoteZip');
-      var fileInput = document.getElementById('aiQuoteFile');
-      var previewWrap = document.getElementById('aiQuoteImgPreviewWrap');
-      var previewImg = document.getElementById('aiQuoteImgPreview');
-      var previewMeta = document.getElementById('aiQuoteImgMeta');
-      var removeImgBtn = document.getElementById('aiQuoteImgRemoveBtn');
+      var urlInput = document.getElementById('aiQuoteUrl');
+      var quickAnswersInput = document.getElementById('aiQuoteQuickAnswers');
+
       var step1Err = document.getElementById('aiQuoteStep1Error');
-      var step1Btn = document.getElementById('aiQuoteSubmitBtn');
-      var step1BtnLabel = document.getElementById('aiQuoteSubmitLabel');
+      var step2Err = document.getElementById('aiQuoteStep2Error');
+      var step4Err = document.getElementById('aiQuoteStep4Error');
+
+      var step1NextBtn = document.getElementById('aiStep1NextBtn');
+      var step2BackBtn = document.getElementById('aiStep2BackBtn');
+      var step2NextBtn = document.getElementById('aiStep2NextBtn');
+      var step2NextLabel = document.getElementById('aiStep2NextLabel');
+      var step3BackBtn = document.getElementById('aiStep3BackBtn');
+      var step3ProposalBtn = document.getElementById('aiStep3ProposalBtn');
+      var step4BackBtn = document.getElementById('aiStep4BackBtn');
+
       var thinkingPanel = document.getElementById('aiQuoteThinkingPanel');
       var thinkingTitle = document.getElementById('aiQuoteThinkingTitle');
       var thinkingSub = document.getElementById('aiQuoteThinkingSub');
       var bookThinkingPanel = document.getElementById('aiBookThinkingPanel');
-      var quoteChips = document.querySelectorAll('[data-quote-chip]');
+
+      var estPlanTitleEl = document.getElementById('aiEstPlanTitle');
+      var estPlanSubEl = document.getElementById('aiEstPlanSub');
+      var estRangeEl = document.getElementById('aiEstRange');
+      var estTimelineEl = document.getElementById('aiEstTimeline');
+      var estIncludedEl = document.getElementById('aiEstIncludedList');
+      var estAssumptionsEl = document.getElementById('aiEstAssumptions');
+      var estQuestionsEl = document.getElementById('aiEstQuestionsList');
+      var estEnrichStatusEl = document.getElementById('aiEstEnrichStatus');
+
+      var capturePlanNameEl = document.getElementById('aiCapturePlanName');
+      var capturePlanPriceEl = document.getElementById('aiCapturePlanPrice');
+      var bookName = document.getElementById('aiBookName');
+      var bookPhone = document.getElementById('aiBookPhone');
+      var bookEmail = document.getElementById('aiBookEmail');
+      var bookWindow = document.getElementById('aiBookWindow');
+      var bookBtn = document.getElementById('aiBookSubmitBtn');
+      var bookBtnLabel = document.getElementById('aiBookSubmitLabel');
+      var leadIdEl = document.getElementById('aiBookLeadId');
+      var doneBtn = document.getElementById('aiQuoteDoneBtn');
+
       var floatingBtn = document.getElementById('aiQuoteFloatingBtn');
       var heroActionsEl = document.getElementById('heroActions');
       var calendarModalEl = document.getElementById('calendarBookingModal');
       var tzNoteEl = document.getElementById('aiQuoteTzNote');
+
       var stageTimers = [];
-      var QUOTE_TIMEOUT_MS = 25000;
+      var lastTriggerEl = null;
+      var lastEdgeGeo = null;
+      var currentStep = 1;
+      var maxReachedStep = 1;
+      var aiEnrichment = null;
+
+      var estState = {
+        goal: 'new-website',
+        pages: 'up-to-5',
+        platform: 'Other / Not sure',
+        addons: {
+          branding: false,
+          migration: false,
+          rush: false
+        }
+      };
+
       var detectedTz = '';
       try {
         detectedTz = (Intl.DateTimeFormat().resolvedOptions().timeZone || '').trim();
       } catch (e) {
         detectedTz = '';
       }
-      var lastEdgeGeo = null;
 
       function syncFloatingModalState() {
         if (!floatingBtn) return;
@@ -539,7 +585,7 @@
       }
       updateTzNote();
 
-      function formatLocalHourToPht(localHour, timeZone) {
+      function formatLocalHourToPht(localHour) {
         try {
           var now = new Date();
           var targetLocal = new Date(now.getFullYear(), now.getMonth(), now.getDate(), localHour, 0, 0);
@@ -566,195 +612,22 @@
         if (!cfg) {
           return rawWindow + (tz ? ' (' + tz + ')' : '');
         }
-        var phtStart = formatLocalHourToPht(cfg.start, tz);
-        var phtEnd = formatLocalHourToPht(cfg.end, tz);
+        var phtStart = formatLocalHourToPht(cfg.start);
+        var phtEnd = formatLocalHourToPht(cfg.end);
         if (phtStart && phtEnd) {
           return cfg.label + ' (' + cfg.local + ' ' + tz + ' | ' + phtStart + ' \u2013 ' + phtEnd + ' PHT)';
         }
         return cfg.label + ' (' + cfg.local + ' ' + tz + ')';
       }
 
-      function buildLocationWithTimezone(typedLocation) {
-        var clean = String(typedLocation || '').trim();
+      function buildLocationWithTimezone() {
         var tz = detectedTz || (lastEdgeGeo && lastEdgeGeo.timezone) || '';
-        if (clean) {
-          if (tz && clean.indexOf(tz) === -1) return clean + ' (' + tz + ')';
-          return clean;
-        }
         if (lastEdgeGeo) {
           var place = [lastEdgeGeo.city, lastEdgeGeo.country].filter(Boolean).join(', ');
           if (place && tz) return place + ' (' + tz + ')';
           if (place) return place;
         }
         return tz;
-      }
-
-      var rangeEl = document.getElementById('aiQuoteRange');
-      var tierEl = document.getElementById('aiQuoteTier');
-      var bulletsEl = document.getElementById('aiQuoteBullets');
-      var disclaimerEl = document.getElementById('aiQuoteDisclaimer');
-      var clarifyBox = document.getElementById('aiQuoteClarifyBox');
-      var clarifyList = document.getElementById('aiQuoteClarifyList');
-      var refineInput = document.getElementById('aiQuoteRefineInput');
-      var refineBtn = document.getElementById('aiQuoteRefineBtn');
-      var refineStatus = document.getElementById('aiQuoteRefineStatus');
-      var bookForm = document.getElementById('aiQuoteBookForm');
-      var bookName = document.getElementById('aiBookName');
-      var bookPhone = document.getElementById('aiBookPhone');
-      var bookEmail = document.getElementById('aiBookEmail');
-      var bookWindow = document.getElementById('aiBookWindow');
-      var step2Err = document.getElementById('aiQuoteStep2Error');
-      var backBtn = document.getElementById('aiQuoteBackBtn');
-      var bookBtn = document.getElementById('aiBookSubmitBtn');
-      var bookBtnLabel = document.getElementById('aiBookSubmitLabel');
-      var leadIdEl = document.getElementById('aiBookLeadId');
-      var doneBtn = document.getElementById('aiQuoteDoneBtn');
-
-      var lastTriggerEl = null;
-      var compressedImage = null; // { base64, mimeType, bytes }
-      var lastEstimate = null;
-      var lastCombinedPrompt = '';
-      var hasRefined = false;
-      var activeDemoId = '';
-
-      var AGENCY_CONFIG = {
-        title: 'Get an Instant AI Website Quote',
-        sub: 'Describe your project or upload a screenshot of your current site for a live ballpark estimate.',
-        placeholder: 'Example: 5-page roofing website in Atlanta with quote request form, service areas, and Google reviews...',
-        chips: [
-          { label: 'New 5-page business website', prompt: 'I need a new 5-page business website with mobile-first design, contact form, and fast loading.' },
-          { label: 'Modernize my existing site', prompt: 'I want to modernize my existing small business website so it looks clean on mobile and converts more leads.' },
-          { label: 'Add AI Quote Engine to my site', prompt: 'I want to add an AI Quote Engine to my website so customers get instant estimates and book calls automatically.' }
-        ]
-      };
-
-      var DEMO_CONFIGS = {
-        'sj-notary': {
-          name: "SJ's Mobile Notary Service",
-          logo: '/clients/sj-notary-mobile-notary-service/assets/logo-nav.webp',
-          title: "SJ's Mobile Notary — Live AI Quote Demo",
-          sub: 'Test how a 24/7 mobile notary prospect gets an instant travel + signing estimate.',
-          placeholder: 'Example: Need a mobile notary tonight at 8 PM in Atlanta for a Power of Attorney + 2 witnesses...',
-          chips: [
-            { label: '24/7 Hospital POA Signing', prompt: 'Need an urgent mobile notary at an Atlanta hospital tonight for a Power of Attorney with 1 witness.' },
-            { label: 'Real Estate Loan Closing', prompt: 'Looking for a mobile loan signing agent for a refinance package in Marietta this Friday afternoon.' },
-            { label: 'Apostille & Courier', prompt: 'Need apostille handling and mobile notarization for 2 birth certificates in Metro Atlanta.' }
-          ]
-        },
-        'many-men': {
-          name: 'Many Men Services',
-          logo: '/clients/many-men-services/assets/logo.webp',
-          title: 'Many Men Services — Live AI Quote Demo',
-          sub: 'Test how a cleaning prospect gets an instant residential or commercial estimate.',
-          placeholder: 'Example: 3-bedroom, 2.5-bath move-out deep clean in Atlanta plus inside oven and fridge...',
-          chips: [
-            { label: '3-Bed Move-Out Deep Clean', prompt: 'Need a move-out deep clean for a 3-bedroom, 2.5-bath home in Atlanta including inside fridge and oven.' },
-            { label: 'Bi-Weekly Home Cleaning', prompt: 'Looking for recurring bi-weekly standard cleaning for a 2,100 sq ft house with 1 dog.' },
-            { label: 'Commercial Office Clean', prompt: 'Need weekly evening cleaning for a 3,500 sq ft office suite in Midtown Atlanta.' }
-          ]
-        },
-        'amy-fitzpatrick': {
-          name: 'Amy FitzPatrick Real Estate',
-          logo: '/clients/amyfitzpatrick/assets/amy-logo.webp',
-          title: 'Amy FitzPatrick — Live AI Quote Demo',
-          sub: 'Test how a Charleston buyer, seller, or investor gets instant Lowcountry guidance.',
-          placeholder: 'Example: Relocating to Mount Pleasant, SC looking for a 4-bed home around $850k this summer...',
-          chips: [
-            { label: 'Charleston Buyer Search', prompt: 'Relocating to Charleston, SC and looking for a 3-4 bedroom home near Mount Pleasant with a $750k-$900k budget.' },
-            { label: 'Vacation Rental ROI Review', prompt: 'Interested in buying a short-term vacation rental near Folly Beach or Isle of Palms and want an ROI review.' },
-            { label: 'Home Selling & Net Sheet', prompt: 'Planning to sell our 3-bedroom home in West Ashley this spring and want a listing strategy and net-sheet estimate.' }
-          ]
-        }
-      };
-
-      function applyModalTheme(demoId, prefillPrompt) {
-        activeDemoId = demoId && DEMO_CONFIGS[demoId] ? demoId : '';
-        var cfg = activeDemoId ? DEMO_CONFIGS[activeDemoId] : AGENCY_CONFIG;
-        if (activeDemoId) {
-          aiQuoteModal.setAttribute('data-demo-theme', activeDemoId);
-          if (brandLogoEl) {
-            brandLogoEl.src = cfg.logo;
-            brandLogoEl.alt = cfg.name;
-            brandLogoEl.hidden = false;
-          }
-        } else {
-          aiQuoteModal.removeAttribute('data-demo-theme');
-          if (brandLogoEl) {
-            brandLogoEl.src = '';
-            brandLogoEl.hidden = true;
-          }
-        }
-        if (modalTitleEl) modalTitleEl.textContent = cfg.title;
-        if (modalSubEl) modalSubEl.textContent = cfg.sub;
-        if (promptInput) {
-          promptInput.placeholder = cfg.placeholder;
-          promptInput.value = prefillPrompt || '';
-        }
-        quoteChips.forEach(function (chip, idx) {
-          var item = cfg.chips[idx];
-          if (item) {
-            chip.textContent = item.label;
-            chip.setAttribute('data-quote-chip', item.prompt);
-            chip.hidden = false;
-          } else {
-            chip.hidden = true;
-          }
-        });
-      }
-
-      function renderQuoteResult(data, allowClarify) {
-        lastEstimate = data;
-        if (data.edgeGeo) {
-          lastEdgeGeo = data.edgeGeo;
-          updateTzNote();
-        }
-        if (rangeEl) rangeEl.textContent = data.estimateRange || 'Custom Estimate';
-        if (tierEl) tierEl.textContent = data.recommendedTier || 'Recommended Package';
-        if (bulletsEl) {
-          bulletsEl.innerHTML = '';
-          (data.summaryBullets || []).forEach(function (b) {
-            var li = document.createElement('li');
-            li.textContent = b;
-            bulletsEl.appendChild(li);
-          });
-        }
-        if (disclaimerEl) {
-          disclaimerEl.textContent = data.disclaimer || 'Non-binding ballpark estimate. Final pricing is confirmed after a brief discovery call.';
-        }
-        if (clarifyBox && clarifyList) {
-          var questions = Array.isArray(data.clarifyingQuestions) ? data.clarifyingQuestions.filter(Boolean) : [];
-          if (allowClarify && !hasRefined && questions.length > 0) {
-            clarifyList.innerHTML = '';
-            questions.forEach(function (q) {
-              var li = document.createElement('li');
-              li.textContent = q;
-              clarifyList.appendChild(li);
-            });
-            if (refineInput) refineInput.value = '';
-            if (refineStatus) {
-              refineStatus.textContent = '';
-              refineStatus.hidden = true;
-              refineStatus.classList.remove('is-error');
-            }
-            clarifyBox.hidden = false;
-          } else {
-            clarifyBox.hidden = true;
-          }
-        }
-      }
-
-      function showAiStep(step) {
-        step1Form.hidden = step !== 1;
-        step2Wrap.hidden = step !== 2;
-        successWrap.hidden = step !== 3;
-        if (stepBadge) {
-          if (step === 1) stepBadge.textContent = 'STEP 1 OF 2 \u2022 INSTANT AI ESTIMATE';
-          else if (step === 2) stepBadge.textContent = 'STEP 2 OF 2 \u2022 YOUR ESTIMATE & BOOKING';
-          else stepBadge.textContent = 'CONFIRMED \u2022 ESTIMATE LOCKED IN';
-        }
-        var aiBody = aiQuoteModal.querySelector('.ai-quote-body');
-        if (aiBody) aiBody.scrollTop = 0;
-        aiQuoteModal.scrollTop = 0;
       }
 
       function setErr(el, msg) {
@@ -768,76 +641,358 @@
         }
       }
 
-      function clearImage() {
-        compressedImage = null;
-        if (fileInput) fileInput.value = '';
-        if (previewImg) previewImg.src = '';
-        if (previewWrap) previewWrap.hidden = true;
+      function formatUsd(n) {
+        return '$' + Number(n).toLocaleString('en-US');
       }
 
-      function compressImageFile(file) {
-        return new Promise(function (resolve, reject) {
-          var reader = new FileReader();
-          reader.onerror = function () { reject(new Error('Could not read image file.')); };
-          reader.onload = function (ev) {
-            var img = new Image();
-            img.onerror = function () { reject(new Error('Unsupported or corrupted image.')); };
-            img.onload = function () {
-              var w = img.naturalWidth || img.width;
-              var h = img.naturalHeight || img.height;
-              var scale = Math.min(1, MAX_IMG_DIM / Math.max(w, h));
-              var cw = Math.max(1, Math.round(w * scale));
-              var ch = Math.max(1, Math.round(h * scale));
+      function getGoalLabel(goal) {
+        if (goal === 'ai-addon') return 'Add an AI quote engine';
+        if (goal === 'redesign') return 'Redesign an existing website';
+        return 'Build a new website';
+      }
 
-              var canvas = document.createElement('canvas');
-              canvas.width = cw;
-              canvas.height = ch;
-              var ctx2d = canvas.getContext('2d');
-              ctx2d.drawImage(img, 0, 0, cw, ch);
+      function getPageLabel(pages) {
+        if (pages === '6-10') return '6 \u2013 10 pages';
+        if (pages === '11-15') return '11 \u2013 15 pages';
+        if (pages === 'more-than-15') return 'More than 15 pages';
+        return 'Up to 5 pages';
+      }
 
-              var mime = 'image/jpeg';
-              var quality = 0.85;
-              var dataUrl = canvas.toDataURL(mime, quality);
-              var estBytes = Math.round((dataUrl.length - dataUrl.indexOf(',') - 1) * 0.75);
+      function getSelectedAddonLabels() {
+        var out = [];
+        if (estState.addons.branding) out.push('Custom branding / logo polish (+$200)');
+        if (estState.addons.migration) out.push('Bulk content migration (Custom scope)');
+        if (estState.addons.rush) out.push('Rush delivery 48 hours (+$250)');
+        return out;
+      }
 
-              while (estBytes > MAX_IMG_BYTES && quality > 0.35) {
-                quality -= 0.12;
-                dataUrl = canvas.toDataURL(mime, quality);
-                estBytes = Math.round((dataUrl.length - dataUrl.indexOf(',') - 1) * 0.75);
-              }
-              if (estBytes > MAX_IMG_BYTES) {
-                reject(new Error('Image is still over 800 KB after compression. Try a smaller screenshot.'));
-                return;
-              }
-              resolve({
-                dataUrl: dataUrl,
-                base64: dataUrl.split(',')[1] || '',
-                mimeType: mime,
-                bytes: estBytes
-              });
-            };
-            img.src = ev.target.result;
-          };
-          reader.readAsDataURL(file);
+      function computeProjectEstimate() {
+        var goal = estState.goal;
+        var pages = estState.pages;
+        var platform = estState.platform;
+        var addBranding = Boolean(estState.addons.branding);
+        var addMigration = Boolean(estState.addons.migration);
+        var addRush = Boolean(estState.addons.rush);
+        var extraCost = (addBranding ? 200 : 0) + (addRush ? 250 : 0);
+
+        var planTitle = '';
+        var planSub = '';
+        var rangeStr = '';
+        var timeline = '';
+        var included = [];
+        var assumptions = [];
+        var defaultQuestions = [];
+
+        if (goal === 'ai-addon') {
+          planTitle = 'Tier 1 \u2013 AI Quote Engine Add-On';
+          planSub = 'Drop-in interactive AI quote estimator & lead capture built for your existing site.';
+          var low1 = 950 + extraCost;
+          var high1 = 1250 + extraCost;
+          rangeStr = addMigration
+            ? formatUsd(low1) + '+ (Custom Scope)'
+            : formatUsd(low1) + ' \u2013 ' + formatUsd(high1);
+          timeline = addRush ? '48 hours (Priority Rush)' : '~ 2 \u2013 4 business days';
+          included = [
+            'Custom-branded multi-step AI Quote Engine matched to your site',
+            'Live Google Sheets pricing & lead CRM sync (zero monthly CRM fees)',
+            'Instant Email & Telegram/SMS lead alerts with timezone conversion',
+            'Drop-in embed for ' + platform + ' + Cloudflare free-tier API'
+          ];
+          assumptions.push('Connects cleanly to your existing ' + platform + ' website');
+          assumptions.push('Uses your current service list & pricing rules');
+          defaultQuestions = [
+            'Do you already have a price list or ballpark formula for your core services?',
+            'Would you like visitors to book a call directly inside the quote flow or submit a request?'
+          ];
+        } else if (pages === 'more-than-15' || addMigration) {
+          planTitle = 'Custom Enterprise Scope';
+          planSub = goal === 'redesign'
+            ? 'Full multi-page redesign with structured content migration and custom AI quoting.'
+            : 'Large-scale custom website architecture with tailored AI quote automation.';
+          var baseEnt = 2500 + extraCost;
+          rangeStr = formatUsd(baseEnt) + '+ (Custom Scope)';
+          timeline = addRush ? '~ 5 \u2013 10 business days (Expedited)' : '~ 2 \u2013 3 weeks';
+          included = [
+            'Custom architecture & responsive UI for ' + getPageLabel(pages),
+            'Dedicated AI Quote Engine + instant Google Sheets & alert automation',
+            'SEO-friendly URL mapping, speed optimization, & mobile-first polish',
+            'Zero monthly hosting fees on Cloudflare edge infrastructure'
+          ];
+          assumptions.push('Scope covers ' + getPageLabel(pages) + ' (' + platform + ')');
+          if (addMigration) assumptions.push('Includes bulk content migration discovery');
+          defaultQuestions = [
+            'Roughly how many total pages, blog posts, or listings need to move over?',
+            'Are there third-party booking, CRM, or payment tools we should connect?'
+          ];
+        } else {
+          planTitle = goal === 'redesign'
+            ? 'Tier 2 \u2013 Website Redesign + AI Quote'
+            : 'Tier 2 \u2013 Turnkey AI Quote Website';
+          planSub = goal === 'redesign'
+            ? 'A modern, high-converting website refresh paired with an interactive AI quote engine.'
+            : 'A brand-new, fast-loading business website with a built-in AI quote engine.';
+
+          var minP = 1950;
+          var maxP = 1950;
+          if (pages === '6-10') {
+            minP = 1950 + 150;
+            maxP = 1950 + 750;
+            timeline = addRush ? '48 hours (Priority Rush)' : '~ 5 \u2013 10 business days';
+          } else if (pages === '11-15') {
+            minP = 1950 + 900;
+            maxP = 1950 + 1500;
+            timeline = addRush ? '48 hours (Priority Rush)' : '~ 7 \u2013 14 business days';
+          } else {
+            timeline = addRush ? '48 hours (Priority Rush)' : '~ 3 \u2013 7 business days';
+          }
+          minP += extraCost;
+          maxP += extraCost;
+          rangeStr = minP === maxP
+            ? formatUsd(minP) + ' (or $997 + $79/mo)'
+            : formatUsd(minP) + ' \u2013 ' + formatUsd(maxP);
+          if (minP === maxP && extraCost > 0) {
+            rangeStr = formatUsd(minP) + ' one-time';
+          }
+
+          included = [
+            'Custom mobile-first design for ' + getPageLabel(pages),
+            'Built-in AI Quote Engine + live Google Sheets lead & pricing sync',
+            'On-page SEO foundations, legal/cookie setup, & instant load speeds',
+            'Zero monthly hosting fees on Cloudflare free-tier edge'
+          ];
+          assumptions.push('Assumes ' + getPageLabel(pages) + ' (extra pages over 5 billed at $150/page)');
+          assumptions.push('Current platform: ' + platform + '; copy/photos supplied or light-edited');
+          defaultQuestions = [
+            'Do you already have your logo, photos, and service copy ready to share?',
+            'What is the #1 action you want visitors to take (instant quote, phone call, or booking)?'
+          ];
+        }
+
+        if (addBranding) {
+          assumptions.push('Includes Custom Branding / Logo Polish (+$200)');
+        }
+        if (addRush) {
+          assumptions.push('Includes 48-hour Priority Rush turnaround (+$250)');
+        }
+        if (!addMigration) {
+          assumptions.push('No bulk content migration selected');
+        }
+
+        var questions = defaultQuestions;
+        if (aiEnrichment && Array.isArray(aiEnrichment.clarifyingQuestions) && aiEnrichment.clarifyingQuestions.length) {
+          questions = aiEnrichment.clarifyingQuestions.filter(Boolean).slice(0, 3);
+        }
+
+        return {
+          planTitle: planTitle,
+          planSub: planSub,
+          rangeStr: rangeStr,
+          timeline: timeline,
+          included: included,
+          assumptionsText: assumptions.join(' \u2022 ') + '.',
+          questions: questions
+        };
+      }
+
+      function syncOptionUI() {
+        goalCards.forEach(function (btn) {
+          var sel = btn.getAttribute('data-ai-goal') === estState.goal;
+          btn.classList.toggle('is-selected', sel);
+          btn.setAttribute('aria-checked', sel ? 'true' : 'false');
         });
+        pageCards.forEach(function (btn) {
+          var sel = btn.getAttribute('data-ai-pages') === estState.pages;
+          btn.classList.toggle('is-selected', sel);
+          btn.setAttribute('aria-checked', sel ? 'true' : 'false');
+        });
+        platformCards.forEach(function (btn) {
+          var sel = btn.getAttribute('data-ai-platform') === estState.platform;
+          btn.classList.toggle('is-selected', sel);
+          btn.setAttribute('aria-checked', sel ? 'true' : 'false');
+        });
+        addonRows.forEach(function (btn) {
+          var key = btn.getAttribute('data-ai-addon');
+          var sel = Boolean(estState.addons[key]);
+          btn.classList.toggle('is-selected', sel);
+          btn.setAttribute('aria-checked', sel ? 'true' : 'false');
+        });
+        nextAddonCards.forEach(function (btn) {
+          var key = btn.getAttribute('data-ai-toggle-addon');
+          var sel = Boolean(estState.addons[key]);
+          btn.classList.toggle('is-selected', sel);
+          btn.setAttribute('aria-pressed', sel ? 'true' : 'false');
+        });
+      }
+
+      function renderEstimateView() {
+        var est = computeProjectEstimate();
+        if (estPlanTitleEl) estPlanTitleEl.textContent = est.planTitle;
+        if (estPlanSubEl) estPlanSubEl.textContent = est.planSub;
+        if (estRangeEl) estRangeEl.textContent = est.rangeStr;
+        if (estTimelineEl) estTimelineEl.textContent = est.timeline;
+        if (estAssumptionsEl) estAssumptionsEl.textContent = est.assumptionsText;
+        if (capturePlanNameEl) capturePlanNameEl.textContent = est.planTitle;
+        if (capturePlanPriceEl) capturePlanPriceEl.textContent = est.rangeStr;
+
+        if (estIncludedEl) {
+          estIncludedEl.innerHTML = '';
+          est.included.forEach(function (item) {
+            var li = document.createElement('li');
+            li.innerHTML = '<span class="ai-included-check" aria-hidden="true">&#10003;</span><span></span>';
+            li.lastChild.textContent = item;
+            estIncludedEl.appendChild(li);
+          });
+        }
+
+        if (estQuestionsEl) {
+          estQuestionsEl.innerHTML = '';
+          est.questions.forEach(function (q) {
+            var li = document.createElement('li');
+            li.textContent = q;
+            estQuestionsEl.appendChild(li);
+          });
+        }
+
+        syncOptionUI();
+        return est;
+      }
+
+      function updateStepperUI(step) {
+        if (!stepperEl) return;
+        stepperEl.hidden = step === 5;
+        stepperSegs.forEach(function (seg) {
+          var segNum = Number(seg.getAttribute('data-ai-step-jump'));
+          var isActive = segNum === step;
+          var isDone = step > segNum || (step === 4 && segNum <= 3);
+          seg.classList.toggle('is-active', isActive);
+          seg.classList.toggle('is-done', isDone && !isActive);
+          if (isActive) {
+            seg.setAttribute('aria-current', 'step');
+          } else {
+            seg.removeAttribute('aria-current');
+          }
+          seg.disabled = !(isDone || segNum <= maxReachedStep);
+        });
+      }
+
+      function showAiStep(step) {
+        currentStep = step;
+        if (step <= 3 && step > maxReachedStep) maxReachedStep = step;
+
+        if (step1El) step1El.hidden = step !== 1;
+        if (step2El) step2El.hidden = step !== 2;
+        if (step3El) step3El.hidden = step !== 3;
+        if (step4Form) step4Form.hidden = step !== 4;
+        if (successEl) successEl.hidden = step !== 5;
+
+        if (modalTitleEl && modalSubEl) {
+          if (step === 1) {
+            modalTitleEl.textContent = 'Let\u2019s scope your website.';
+            modalSubEl.textContent = 'A few details help me recommend the right build and give you a realistic ballpark.';
+          } else if (step === 2) {
+            modalTitleEl.textContent = 'Let\u2019s scope your website.';
+            modalSubEl.textContent = 'A few quick details tighten your recommended plan and timeline.';
+          } else if (step === 3) {
+            modalTitleEl.textContent = 'Let\u2019s scope your website.';
+            modalSubEl.textContent = 'Here\u2019s your estimated plan and next steps.';
+          } else if (step === 4) {
+            modalTitleEl.textContent = 'Almost done.';
+            modalSubEl.textContent = 'Share your best contact details and I\u2019ll send your tailored proposal.';
+          } else {
+            modalTitleEl.textContent = 'Proposal Request Sent!';
+            modalSubEl.textContent = 'Everything is on Noel\u2019s desk \u2014 no obligation or pushy follow-ups.';
+          }
+        }
+
+        updateStepperUI(step);
+        if (step === 3 || step === 4) renderEstimateView();
+
+        var aiBody = aiQuoteModal.querySelector('.ai-quote-body');
+        if (aiBody) aiBody.scrollTop = 0;
+        aiQuoteModal.scrollTop = 0;
+      }
+
+      function clearStageTimers() {
+        while (stageTimers.length) {
+          clearTimeout(stageTimers.pop());
+        }
+      }
+
+      function startThinkingStages() {
+        clearStageTimers();
+        if (thinkingPanel) thinkingPanel.hidden = false;
+        if (thinkingTitle) thinkingTitle.textContent = 'Dusting off our latest studio rate sheet...';
+        if (thinkingSub) thinkingSub.textContent = 'Preparing your tailored estimate & scope notes';
+        stageTimers.push(setTimeout(function () {
+          if (thinkingTitle) thinkingTitle.textContent = 'Crunching numbers on a pocket abacus...';
+        }, 1800));
+        stageTimers.push(setTimeout(function () {
+          if (thinkingTitle) thinkingTitle.textContent = 'Polishing your recommended build plan...';
+        }, 4200));
+      }
+
+      function buildStructuredPrompt() {
+        var parts = [
+          'Goal: ' + getGoalLabel(estState.goal),
+          'Page count: ' + getPageLabel(estState.pages),
+          'Current platform: ' + estState.platform
+        ];
+        var addons = getSelectedAddonLabels();
+        if (addons.length) parts.push('Add-ons: ' + addons.join(', '));
+        var urlVal = urlInput ? urlInput.value.trim() : '';
+        if (urlVal) parts.push('Current URL: ' + urlVal);
+        var ctxVal = promptInput ? promptInput.value.trim() : '';
+        if (ctxVal) parts.push('Project context: ' + ctxVal);
+        return parts.join('\n');
+      }
+
+      function detectGoalFromPrefill(prefillText) {
+        var low = String(prefillText || '').toLowerCase();
+        if (!low) return 'new-website';
+        if (low.indexOf('tier 1') !== -1 || low.indexOf('add-on') !== -1 || low.indexOf('add an ai') !== -1 || low.indexOf('add a tier 1') !== -1) {
+          return 'ai-addon';
+        }
+        if (low.indexOf('redesign') !== -1 || low.indexOf('modernize') !== -1 || low.indexOf('existing') !== -1) {
+          return 'redesign';
+        }
+        return 'new-website';
       }
 
       function openAiQuoteModal(trigger, demoId, prefillPrompt) {
         lastTriggerEl = trigger || document.activeElement;
-        applyModalTheme(demoId || '', prefillPrompt || '');
+        aiEnrichment = null;
+        maxReachedStep = 1;
+        estState.goal = detectGoalFromPrefill(prefillPrompt);
+        estState.pages = 'up-to-5';
+        estState.platform = 'Other / Not sure';
+        estState.addons.branding = false;
+        estState.addons.migration = false;
+        estState.addons.rush = false;
+
+        if (promptInput) promptInput.value = prefillPrompt || '';
+        if (urlInput) urlInput.value = '';
+        if (quickAnswersInput) quickAnswersInput.value = '';
+        if (estEnrichStatusEl) {
+          estEnrichStatusEl.textContent = '';
+          estEnrichStatusEl.hidden = true;
+        }
         setErr(step1Err, '');
         setErr(step2Err, '');
+        setErr(step4Err, '');
+        syncOptionUI();
         showAiStep(1);
+
         if (typeof aiQuoteModal.showModal === 'function') {
           aiQuoteModal.showModal();
         } else {
           aiQuoteModal.setAttribute('open', '');
         }
         syncFloatingModalState();
-        if (promptInput) promptInput.focus();
       }
 
       function closeAiQuoteModal() {
+        clearStageTimers();
+        if (thinkingPanel) thinkingPanel.hidden = true;
         if (typeof aiQuoteModal.close === 'function' && aiQuoteModal.open) {
           aiQuoteModal.close();
         } else {
@@ -845,10 +1000,11 @@
         }
         syncFloatingModalState();
         if (lastTriggerEl && typeof lastTriggerEl.focus === 'function') {
-          lastTriggerEl.focus();
+          lastTriggerEl.focus({ preventScroll: true });
         }
       }
 
+      // Open triggers (hero, nav, packages, floating sidebar, demo cards)
       document.querySelectorAll('[data-open-ai-quote]').forEach(function (btn) {
         btn.addEventListener('click', function () {
           openAiQuoteModal(btn, '');
@@ -876,133 +1032,93 @@
 
       if (closeAiBtn) closeAiBtn.addEventListener('click', closeAiQuoteModal);
       if (doneBtn) doneBtn.addEventListener('click', closeAiQuoteModal);
-      if (demoDoneBtn) demoDoneBtn.addEventListener('click', closeAiQuoteModal);
-      if (demoConvertBtn) {
-        demoConvertBtn.addEventListener('click', function () {
-          openAiQuoteModal(
-            lastTriggerEl,
-            '',
-            'I just tested the live Demo AI Quote Engine and want to add a Tier 1 AI Quote Engine Add-On to my own business website.'
-          );
-        });
-      }
 
       // Lock Escape & outside clicks so visitors only close via X or explicit modal buttons
       aiQuoteModal.addEventListener('cancel', function (e) {
         e.preventDefault();
       });
 
-      document.querySelectorAll('[data-quote-chip]').forEach(function (chip) {
-        chip.addEventListener('click', function () {
-          if (promptInput) {
-            promptInput.value = chip.getAttribute('data-quote-chip') || '';
-            promptInput.focus();
+      // Stepper jump-back clicks
+      stepperSegs.forEach(function (seg) {
+        seg.addEventListener('click', function () {
+          var targetStep = Number(seg.getAttribute('data-ai-step-jump'));
+          if (targetStep && targetStep <= maxReachedStep && targetStep !== currentStep) {
+            showAiStep(targetStep);
           }
         });
       });
 
-      if (fileInput) {
-        fileInput.addEventListener('change', function () {
+      // Step 1 option cards
+      goalCards.forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          estState.goal = btn.getAttribute('data-ai-goal') || 'new-website';
+          syncOptionUI();
+        });
+      });
+
+      // Step 2 option cards & add-on checkboxes
+      pageCards.forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          estState.pages = btn.getAttribute('data-ai-pages') || 'up-to-5';
+          syncOptionUI();
+        });
+      });
+
+      platformCards.forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          estState.platform = btn.getAttribute('data-ai-platform') || 'Other / Not sure';
+          syncOptionUI();
+        });
+      });
+
+      addonRows.forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          var key = btn.getAttribute('data-ai-addon');
+          if (!key) return;
+          estState.addons[key] = !estState.addons[key];
+          syncOptionUI();
+        });
+      });
+
+      // Step 3 live Optional Next Steps add-on toggles
+      nextAddonCards.forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          var key = btn.getAttribute('data-ai-toggle-addon');
+          if (!key) return;
+          estState.addons[key] = !estState.addons[key];
+          renderEstimateView();
+        });
+      });
+
+      // Step 1 -> Step 2
+      if (step1NextBtn) {
+        step1NextBtn.addEventListener('click', function () {
           setErr(step1Err, '');
-          var file = fileInput.files && fileInput.files[0];
-          if (!file) {
-            clearImage();
-            return;
-          }
-          compressImageFile(file)
-            .then(function (res) {
-              compressedImage = res;
-              if (previewImg) previewImg.src = res.dataUrl;
-              if (previewMeta) {
-                var kb = Math.max(1, Math.round(res.bytes / 1024));
-                previewMeta.innerHTML = '<span class="ai-quote-ready-badge">&#10003; Ready (' + kb + ' KB)</span> ' +
-                  file.name.replace(/[<>&"]/g, '');
-              }
-              if (previewWrap) previewWrap.hidden = false;
-            })
-            .catch(function (err) {
-              clearImage();
-              setErr(step1Err, err.message || 'Could not process image.');
-            });
+          showAiStep(2);
         });
       }
 
-      if (removeImgBtn) removeImgBtn.addEventListener('click', clearImage);
-
-      if (backBtn) {
-        backBtn.addEventListener('click', function () {
+      // Step 2 -> Step 1
+      if (step2BackBtn) {
+        step2BackBtn.addEventListener('click', function () {
           setErr(step2Err, '');
           showAiStep(1);
-          if (promptInput) promptInput.focus();
         });
       }
 
-      function clearStageTimers() {
-        while (stageTimers.length) {
-          clearTimeout(stageTimers.pop());
-        }
-      }
-
-      function setStep1Locked(locked) {
-        if (step1Btn) step1Btn.disabled = locked;
-        if (promptInput) promptInput.disabled = locked;
-        if (zipInput) zipInput.disabled = locked;
-        if (fileInput) fileInput.disabled = locked;
-        if (removeImgBtn) removeImgBtn.disabled = locked;
-        quoteChips.forEach(function (c) { c.disabled = locked; });
-      }
-
-      function startThinkingStages(hasImg) {
-        clearStageTimers();
-        if (thinkingPanel) thinkingPanel.hidden = false;
-        if (thinkingSub) thinkingSub.textContent = 'Usually takes 3\u20138 seconds';
-
-        if (hasImg) {
-          if (thinkingTitle) thinkingTitle.textContent = 'Squinting at your screenshot with digital binoculars...';
-          stageTimers.push(setTimeout(function () {
-            if (thinkingTitle) thinkingTitle.textContent = 'Dusting off our latest studio rate sheet...';
-          }, 800));
-        } else {
-          if (thinkingTitle) thinkingTitle.textContent = 'Dusting off our latest studio rate sheet...';
-        }
-
-        stageTimers.push(setTimeout(function () {
-          if (thinkingTitle) thinkingTitle.textContent = 'Crunching numbers on a pocket abacus...';
-        }, 2200));
-
-        stageTimers.push(setTimeout(function () {
-          if (thinkingTitle) thinkingTitle.textContent = 'Almost there \u2014 triple-checking the math...';
-        }, 5500));
-      }
-
-      if (step1Form) {
-        step1Form.addEventListener('submit', function (e) {
-          e.preventDefault();
-          setErr(step1Err, '');
-          var promptVal = promptInput ? promptInput.value.trim() : '';
-          var zipVal = zipInput ? zipInput.value.trim() : '';
-
-          if (!promptVal && !compressedImage) {
-            setErr(step1Err, 'Please describe your project or upload a screenshot first.');
-            if (promptInput) promptInput.focus();
-            return;
-          }
-
-          setStep1Locked(true);
-          if (step1BtnLabel) step1BtnLabel.textContent = 'Estimating...';
-          startThinkingStages(Boolean(compressedImage));
-          hasRefined = false;
-          lastCombinedPrompt = promptVal;
+      // Step 2 -> Step 3 (with live POST /quote AI enrichment & instant deterministic fallback)
+      if (step2NextBtn) {
+        step2NextBtn.addEventListener('click', function () {
+          setErr(step2Err, '');
+          step2NextBtn.disabled = true;
+          if (step2BackBtn) step2BackBtn.disabled = true;
+          if (step2NextLabel) step2NextLabel.textContent = 'Building Estimate...';
+          startThinkingStages();
 
           var payload = {
-            prompt: promptVal,
-            zip: zipVal
+            prompt: buildStructuredPrompt(),
+            zip: buildLocationWithTimezone()
           };
-          if (activeDemoId) payload.clientId = activeDemoId;
-          if (compressedImage) {
-            payload.imageBase64 = compressedImage.base64;
-            payload.imageMimeType = compressedImage.mimeType;
-          }
 
           var controller = typeof AbortController !== 'undefined' ? new AbortController() : null;
           var timeoutId = controller ? setTimeout(function () { controller.abort(); }, QUOTE_TIMEOUT_MS) : null;
@@ -1015,111 +1131,70 @@
           })
             .then(function (resp) {
               return resp.json().catch(function () { return {}; }).then(function (data) {
-                return { ok: resp.ok, status: resp.status, data: data };
+                return { ok: resp.ok, data: data };
               });
             })
             .then(function (res) {
-              if (!res.ok || !res.data || !res.data.ok) {
-                var msg = (res.data && res.data.error) || 'Could not generate an estimate right now. Please try again.';
-                setErr(step1Err, msg);
-                return;
-              }
-              renderQuoteResult(res.data, true);
-              showAiStep(2);
-              if (bookName) bookName.focus({ preventScroll: true });
-            })
-            .catch(function (err) {
-              if (err && err.name === 'AbortError') {
-                setErr(step1Err, 'Whoa, the signal blinked (timed out) \u2014 tap Calculate AI Estimate to try again!');
+              if (res.ok && res.data && res.data.ok) {
+                aiEnrichment = res.data;
+                if (res.data.edgeGeo) {
+                  lastEdgeGeo = res.data.edgeGeo;
+                  updateTzNote();
+                }
+                if (estEnrichStatusEl) {
+                  estEnrichStatusEl.textContent = 'AI Scope Checked';
+                  estEnrichStatusEl.hidden = false;
+                }
               } else {
-                setErr(step1Err, 'Hit a quick network hiccup. Please check your connection and try again.');
+                aiEnrichment = null;
+                if (estEnrichStatusEl) estEnrichStatusEl.hidden = true;
               }
+            })
+            .catch(function () {
+              aiEnrichment = null;
+              if (estEnrichStatusEl) estEnrichStatusEl.hidden = true;
             })
             .finally(function () {
               if (timeoutId) clearTimeout(timeoutId);
               clearStageTimers();
               if (thinkingPanel) thinkingPanel.hidden = true;
-              setStep1Locked(false);
-              if (step1BtnLabel) step1BtnLabel.textContent = 'Calculate AI Estimate';
+              step2NextBtn.disabled = false;
+              if (step2BackBtn) step2BackBtn.disabled = false;
+              if (step2NextLabel) step2NextLabel.textContent = 'Continue \u2192';
+              showAiStep(3);
             });
         });
       }
 
-      if (refineBtn) {
-        refineBtn.addEventListener('click', function () {
-          var answers = refineInput ? refineInput.value.trim() : '';
-          if (!answers) {
-            if (refineStatus) {
-              refineStatus.textContent = 'Add a quick note above first, or go ahead and book below!';
-              refineStatus.classList.add('is-error');
-              refineStatus.hidden = false;
-            }
-            if (refineInput) refineInput.focus();
-            return;
-          }
-
-          var basePrompt = promptInput ? promptInput.value.trim() : lastCombinedPrompt;
-          var combined = (basePrompt ? basePrompt + '\n\nAdditional details:\n' : '') + answers;
-          lastCombinedPrompt = combined;
-
-          refineBtn.disabled = true;
-          if (refineInput) refineInput.disabled = true;
-          if (refineStatus) {
-            refineStatus.textContent = 'Recalculating your tighter estimate on the pocket abacus...';
-            refineStatus.classList.remove('is-error');
-            refineStatus.hidden = false;
-          }
-
-          var payload = {
-            prompt: combined,
-            zip: buildLocationWithTimezone(zipInput ? zipInput.value : '')
-          };
-          if (activeDemoId) payload.clientId = activeDemoId;
-          if (compressedImage) {
-            payload.imageBase64 = compressedImage.base64;
-            payload.imageMimeType = compressedImage.mimeType;
-          }
-
-          fetch(AI_API_BASE + '/quote', {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
-            body: JSON.stringify(payload)
-          })
-            .then(function (resp) {
-              return resp.json().catch(function () { return {}; }).then(function (data) {
-                return { ok: resp.ok, data: data };
-              });
-            })
-            .then(function (res) {
-              if (!res.ok || !res.data || !res.data.ok) {
-                if (refineStatus) {
-                  refineStatus.textContent = (res.data && res.data.error) || 'Could not update estimate right now. Your original estimate is still ready below.';
-                  refineStatus.classList.add('is-error');
-                  refineStatus.hidden = false;
-                }
-                return;
-              }
-              hasRefined = true;
-              renderQuoteResult(res.data, false);
-            })
-            .catch(function () {
-              if (refineStatus) {
-                refineStatus.textContent = 'Hit a quick network hiccup. Your original estimate is still ready below.';
-                refineStatus.classList.add('is-error');
-                refineStatus.hidden = false;
-              }
-            })
-            .finally(function () {
-              refineBtn.disabled = false;
-              if (refineInput) refineInput.disabled = false;
-            });
+      // Step 3 -> Step 2
+      if (step3BackBtn) {
+        step3BackBtn.addEventListener('click', function () {
+          showAiStep(2);
         });
       }
 
-      if (bookForm) {
-        bookForm.addEventListener('submit', function (e) {
+      // Step 3 -> Step 4 (Proposal Contact Capture)
+      if (step3ProposalBtn) {
+        step3ProposalBtn.addEventListener('click', function () {
+          setErr(step4Err, '');
+          showAiStep(4);
+          if (bookName) bookName.focus({ preventScroll: true });
+        });
+      }
+
+      // Step 4 -> Step 3
+      if (step4BackBtn) {
+        step4BackBtn.addEventListener('click', function () {
+          setErr(step4Err, '');
+          showAiStep(3);
+        });
+      }
+
+      // Step 4 Submit -> POST /book with full structured summary + Column J aiNotes
+      if (step4Form) {
+        step4Form.addEventListener('submit', function (e) {
           e.preventDefault();
-          setErr(step2Err, '');
+          setErr(step4Err, '');
 
           var nameVal = bookName ? bookName.value.trim() : '';
           var phoneVal = bookPhone ? bookPhone.value.trim() : '';
@@ -1127,43 +1202,53 @@
           var windowVal = bookWindow ? bookWindow.value.trim() : '';
 
           if (!nameVal || (!phoneVal && !emailVal)) {
-            setErr(step2Err, 'Please enter your name and at least a phone number or email.');
-            if (!nameVal && bookName) bookName.focus();
-            else if (bookPhone) bookPhone.focus();
+            setErr(step4Err, 'Please enter your name and at least a phone number or email.');
+            if (!nameVal && bookName) bookName.focus({ preventScroll: true });
+            else if (bookPhone) bookPhone.focus({ preventScroll: true });
             return;
           }
 
           if (bookBtn) bookBtn.disabled = true;
-          if (backBtn) backBtn.disabled = true;
-          if (bookBtnLabel) bookBtnLabel.textContent = 'Locking In Estimate...';
+          if (step4BackBtn) step4BackBtn.disabled = true;
+          if (bookBtnLabel) bookBtnLabel.textContent = 'Sending Proposal Request...';
           if (bookThinkingPanel) bookThinkingPanel.hidden = false;
 
-          var demoPrefix = activeDemoId && DEMO_CONFIGS[activeDemoId]
-            ? '[DEMO: ' + DEMO_CONFIGS[activeDemoId].name + '] '
-            : '';
-          var summaryText = demoPrefix +
-            (lastCombinedPrompt || (promptInput ? promptInput.value.trim() : '')) +
-            (compressedImage ? ' [Screenshot attached during AI quote]' : '');
+          var est = computeProjectEstimate();
+          var quickAns = quickAnswersInput ? quickAnswersInput.value.trim() : '';
+          var summaryParts = [
+            'Goal: ' + getGoalLabel(estState.goal),
+            'Pages: ' + getPageLabel(estState.pages),
+            'Platform: ' + estState.platform
+          ];
+          var addons = getSelectedAddonLabels();
+          if (addons.length) summaryParts.push('Add-Ons: ' + addons.join(', '));
+          if (urlInput && urlInput.value.trim()) summaryParts.push('URL: ' + urlInput.value.trim());
+          if (promptInput && promptInput.value.trim()) summaryParts.push('Context: ' + promptInput.value.trim());
+          if (quickAns) summaryParts.push('Quick Answers: ' + quickAns);
 
-          var aiNotesParts = [];
-          if (lastEstimate) {
-            if (lastEstimate.recommendedTier) aiNotesParts.push('Tier: ' + lastEstimate.recommendedTier);
-            if (Array.isArray(lastEstimate.summaryBullets) && lastEstimate.summaryBullets.length) {
-              aiNotesParts.push('Bullets: ' + lastEstimate.summaryBullets.join(' | '));
-            }
-            if (Array.isArray(lastEstimate.clarifyingQuestions) && lastEstimate.clarifyingQuestions.length) {
-              aiNotesParts.push('Clarifying Qs: ' + lastEstimate.clarifyingQuestions.join(' | '));
-            }
-            if (lastEstimate.disclaimer) aiNotesParts.push('Disclaimer: ' + lastEstimate.disclaimer);
+          var aiNotesParts = [
+            'Recommended Plan: ' + est.planTitle,
+            'Timeline: ' + est.timeline,
+            'Included: ' + est.included.join(' | '),
+            'Scope Assumptions: ' + est.assumptionsText
+          ];
+          if (est.questions.length) {
+            aiNotesParts.push('Follow-Up Qs Shown: ' + est.questions.join(' | '));
+          }
+          if (quickAns) {
+            aiNotesParts.push('Visitor Answers: ' + quickAns);
+          }
+          if (aiEnrichment && Array.isArray(aiEnrichment.summaryBullets) && aiEnrichment.summaryBullets.length) {
+            aiNotesParts.push('AI Scope Notes: ' + aiEnrichment.summaryBullets.join(' | '));
           }
 
           var bookPayload = {
             name: nameVal,
             phone: phoneVal,
             email: emailVal,
-            zip: buildLocationWithTimezone(zipInput ? zipInput.value : ''),
-            summary: summaryText.trim(),
-            estimateRange: (lastEstimate && lastEstimate.estimateRange) || '',
+            zip: buildLocationWithTimezone(),
+            summary: summaryParts.join(' | '),
+            estimateRange: est.rangeStr,
             preferredWindow: formatPreferredWindowWithPht(windowVal),
             aiNotes: aiNotesParts.join(' || ')
           };
@@ -1180,34 +1265,29 @@
             })
             .then(function (res) {
               if (!res.ok || !res.data || !res.data.ok) {
-                setErr(step2Err, (res.data && res.data.error) || 'Could not submit booking right now. Please try again.');
+                setErr(step4Err, (res.data && res.data.error) || 'Could not submit proposal request right now. Please try again.');
                 return;
               }
-              var refText = res.data.leadId ? 'Reference: ' + res.data.leadId : '';
-              if (leadIdEl) leadIdEl.textContent = refText;
-              if (demoLeadIdEl) demoLeadIdEl.textContent = refText;
-              if (successAgencyWrap) successAgencyWrap.hidden = Boolean(activeDemoId);
-              if (successDemoWrap) successDemoWrap.hidden = !activeDemoId;
-              bookForm.reset();
-              step1Form.reset();
-              clearImage();
-              showAiStep(3);
-              if (activeDemoId && demoConvertBtn) demoConvertBtn.focus({ preventScroll: true });
-              else if (doneBtn) doneBtn.focus({ preventScroll: true });
+              if (leadIdEl) {
+                leadIdEl.textContent = res.data.leadId ? 'Reference: ' + res.data.leadId : '';
+              }
+              step4Form.reset();
+              showAiStep(5);
+              if (doneBtn) doneBtn.focus({ preventScroll: true });
             })
             .catch(function () {
-              setErr(step2Err, 'Connection issue while booking. Please try again or email support@noelayala.dev.');
+              setErr(step4Err, 'Connection issue while sending request. Please try again or email support@noelayala.dev.');
             })
             .finally(function () {
               if (bookThinkingPanel) bookThinkingPanel.hidden = true;
               if (bookBtn) bookBtn.disabled = false;
-              if (backBtn) backBtn.disabled = false;
-              if (bookBtnLabel) bookBtnLabel.textContent = 'Lock In Estimate & Book Call';
+              if (step4BackBtn) step4BackBtn.disabled = false;
+              if (bookBtnLabel) bookBtnLabel.textContent = 'Send My Proposal Request \u2192';
             });
         });
       }
 
-      // Expose agency handoff helper for dedicated SJ Notary guided modal
+      // Expose agency handoff helper for dedicated client demo guided modals
       window.__openAgencyQuotePrefilled = function (triggerEl, prefillText) {
         openAiQuoteModal(triggerEl, '', prefillText);
       };

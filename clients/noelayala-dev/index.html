@@ -12,12 +12,12 @@
   <meta property="og:description" content="Professional, mobile-friendly websites built for small and medium-sized businesses - without expensive agency fees." />
   <meta property="og:url" content="https://noelayala.dev/" />
   <meta name="twitter:card" content="summary" />
-  <link rel="icon" type="image/png" sizes="32x32" href="/clients/noelayala-dev/favicon.png?v=0.151.0" />
-  <link rel="apple-touch-icon" sizes="180x180" href="/clients/noelayala-dev/apple-touch-icon.png?v=0.151.0" />
+  <link rel="icon" type="image/png" sizes="32x32" href="/clients/noelayala-dev/favicon.png?v=0.152.0" />
+  <link rel="apple-touch-icon" sizes="180x180" href="/clients/noelayala-dev/apple-touch-icon.png?v=0.152.0" />
   <link rel="preload" as="image" href="/clients/noelayala-dev/assets/logo-dark.png" type="image/png" />
   <link rel="preload" as="image" href="/clients/noelayala-dev/assets/logo-light.png" type="image/png" />
   <link id="hero-bg-preload" rel="preload" as="image" href="/clients/noelayala-dev/assets/1st_section_BG.webp" type="image/webp" />
-  <link rel="stylesheet" href="/clients/noelayala-dev/styles.css?v=0.151.0" />
+  <link rel="stylesheet" href="/clients/noelayala-dev/styles.css?v=0.152.0" />
 </head>
 <body>
 
@@ -30,7 +30,7 @@
           <img class="brand-logo brand-logo-light" src="/clients/noelayala-dev/assets/logo-light.png" alt="" width="76" height="30" decoding="async" />
         </span>
         <span>
-          <span class="brand-name-row">Noel Ayala <span class="brand-version" aria-label="Version 0.151.0">v0.151.0</span></span>
+          <span class="brand-name-row">Noel Ayala <span class="brand-version" aria-label="Version 0.152.0">v0.152.0</span></span>
           <span class="brand-sub">Small &amp; Medium Business Websites</span>
         </span>
       </a>
@@ -1392,65 +1392,200 @@
     </div>
   </dialog>
 
-  <!-- 2-STEP AI QUOTE & BOOKING MODAL -->
+  <!-- 3-STEP GUIDED AI PROJECT ESTIMATOR MODAL -->
   <dialog id="aiQuoteModal" class="ai-quote-modal" aria-labelledby="aiQuoteModalTitle">
     <div class="ai-quote-box">
       <div class="ai-quote-head">
-        <div>
+        <div class="ai-quote-head-copy">
           <div class="ai-quote-brand-row">
-            <img id="aiQuoteBrandLogo" class="ai-quote-brand-logo" src="" alt="" hidden />
-            <span id="aiQuoteStepBadge" class="ai-quote-eyebrow">STEP 1 OF 2 &bull; INSTANT AI ESTIMATE</span>
+            <span id="aiQuoteStepBadge" class="ai-quote-eyebrow">
+              <svg viewBox="0 0 24 24" width="13" height="13" fill="currentColor" aria-hidden="true">
+                <path d="M12 2l2.1 6.4L20.5 10.5l-6.4 2.1L12 19l-2.1-6.4-6.4-2.1 6.4-2.1L12 2z"></path>
+              </svg>
+              <span>AI PROJECT ESTIMATOR</span>
+            </span>
           </div>
-          <h2 id="aiQuoteModalTitle" class="ai-quote-title">Get an Instant AI Website Quote</h2>
-          <p id="aiQuoteModalSub" class="ai-quote-sub">Describe your project or upload a screenshot of your current site for a live ballpark estimate.</p>
+          <h2 id="aiQuoteModalTitle" class="ai-quote-title">Let&rsquo;s scope your website.</h2>
+          <p id="aiQuoteModalSub" class="ai-quote-sub">A few details help me recommend the right build and give you a realistic ballpark.</p>
         </div>
-        <button id="closeAiQuoteModalBtn" class="ai-quote-close" type="button" aria-label="Close AI Quote modal">&times;</button>
+        <button id="closeAiQuoteModalBtn" class="ai-quote-close" type="button" aria-label="Close AI Project Estimator modal">&times;</button>
       </div>
 
+      <!-- 3-SEGMENT CHEVRON/PILL STEPPER BAR -->
+      <nav id="aiQuoteStepper" class="ai-stepper" aria-label="Estimator progress">
+        <button type="button" class="ai-stepper-seg is-active" data-ai-step-jump="1" aria-current="step">
+          <span class="ai-stepper-num" aria-hidden="true">1</span>
+          <span class="ai-stepper-check" aria-hidden="true">
+            <svg viewBox="0 0 20 20" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M4.5 10.5l3.5 3.5 7.5-8"></path></svg>
+          </span>
+          <span class="ai-stepper-label">Project</span>
+        </button>
+        <button type="button" class="ai-stepper-seg" data-ai-step-jump="2" disabled>
+          <span class="ai-stepper-num" aria-hidden="true">2</span>
+          <span class="ai-stepper-check" aria-hidden="true">
+            <svg viewBox="0 0 20 20" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M4.5 10.5l3.5 3.5 7.5-8"></path></svg>
+          </span>
+          <span class="ai-stepper-label">Details</span>
+        </button>
+        <button type="button" class="ai-stepper-seg" data-ai-step-jump="3" disabled>
+          <span class="ai-stepper-num" aria-hidden="true">3</span>
+          <span class="ai-stepper-check" aria-hidden="true">
+            <svg viewBox="0 0 20 20" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M4.5 10.5l3.5 3.5 7.5-8"></path></svg>
+          </span>
+          <span class="ai-stepper-label">Estimate</span>
+        </button>
+      </nav>
+
       <div class="ai-quote-body">
-        <!-- STEP 1: PROJECT & OPTIONAL SCREENSHOT -->
-        <form id="aiQuoteStep1" class="ai-quote-step" novalidate>
-          <div class="ai-quote-chips-wrap">
-            <span class="ai-quote-label">Quick starters:</span>
-            <div class="ai-quote-chips" role="group" aria-label="Starter project prompts">
-              <button type="button" class="ai-quote-chip" data-quote-chip="I need a new 5-page business website with mobile-first design, contact form, and fast loading.">New 5-page business website</button>
-              <button type="button" class="ai-quote-chip" data-quote-chip="I want to modernize my existing small business website so it looks clean on mobile and converts more leads.">Modernize my existing site</button>
-              <button type="button" class="ai-quote-chip" data-quote-chip="I want to add an AI Quote Engine to my website so customers get instant estimates and book calls automatically.">Add AI Quote Engine to my site</button>
+        <!-- STEP 1: PROJECT GOAL & CONTEXT -->
+        <div id="aiQuoteStep1" class="ai-quote-step">
+          <div class="ai-q-block">
+            <h3 class="ai-q-heading">What are you looking to build?</h3>
+            <div class="ai-goal-list" role="radiogroup" aria-label="What are you looking to build?">
+              <button type="button" class="ai-goal-card" role="radio" aria-checked="false" data-ai-goal="ai-addon">
+                <span class="ai-goal-icon" aria-hidden="true">
+                  <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M12 3l1.9 5.8L20 11l-6.1 2.2L12 19l-1.9-5.8L4 11l6.1-2.2L12 3z"></path>
+                  </svg>
+                </span>
+                <span class="ai-goal-copy">
+                  <strong class="ai-goal-title">Add an AI quote engine</strong>
+                  <span class="ai-goal-desc">Add an instant AI quote to your existing website.</span>
+                </span>
+                <span class="ai-radio-dot" aria-hidden="true"></span>
+              </button>
+
+              <button type="button" class="ai-goal-card is-selected" role="radio" aria-checked="true" data-ai-goal="new-website">
+                <span class="ai-goal-icon" aria-hidden="true">
+                  <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                    <rect x="3" y="4" width="18" height="12" rx="2"></rect>
+                    <path d="M2 20h20"></path>
+                  </svg>
+                </span>
+                <span class="ai-goal-copy">
+                  <strong class="ai-goal-title">Build a new website</strong>
+                  <span class="ai-goal-desc">A brand-new, turnkey website with an AI quote engine (up to 15 pages).</span>
+                </span>
+                <span class="ai-radio-dot" aria-hidden="true"></span>
+              </button>
+
+              <button type="button" class="ai-goal-card" role="radio" aria-checked="false" data-ai-goal="redesign">
+                <span class="ai-goal-icon" aria-hidden="true">
+                  <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M12 20h9"></path>
+                    <path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"></path>
+                  </svg>
+                </span>
+                <span class="ai-goal-copy">
+                  <strong class="ai-goal-title">Redesign an existing website</strong>
+                  <span class="ai-goal-desc">Give your current site a modern upgrade, with or without an AI quote engine (up to 15 pages).</span>
+                </span>
+                <span class="ai-radio-dot" aria-hidden="true"></span>
+              </button>
             </div>
           </div>
 
-          <div class="ai-quote-field">
-            <label for="aiQuotePrompt" class="ai-quote-label">Tell us about your website project <span aria-hidden="true">*</span></label>
-            <textarea id="aiQuotePrompt" name="prompt" rows="4" required placeholder="Example: 5-page roofing website in Atlanta with quote request form, service areas, and Google reviews..."></textarea>
-          </div>
-
-          <div class="ai-quote-row-2">
-            <div class="ai-quote-field">
-              <label for="aiQuoteZip" class="ai-quote-label">City, Country, or Postal Code <span class="ai-quote-opt">(optional)</span></label>
-              <input id="aiQuoteZip" name="zip" type="text" maxlength="80" placeholder="e.g. Austin TX, London UK, or 30301" />
-            </div>
-
-            <div class="ai-quote-field">
-              <label for="aiQuoteFile" class="ai-quote-label">Screenshot / Photo <span class="ai-quote-opt">(optional, auto-compressed)</span></label>
-              <input id="aiQuoteFile" type="file" accept="image/jpeg,image/png,image/webp" class="ai-quote-file-input" />
-            </div>
-          </div>
-
-          <div id="aiQuoteImgPreviewWrap" class="ai-quote-preview" hidden>
-            <img id="aiQuoteImgPreview" src="" alt="Uploaded project screenshot preview" />
-            <div class="ai-quote-preview-info">
-              <span id="aiQuoteImgMeta" class="ai-quote-preview-meta">Image ready</span>
-              <button id="aiQuoteImgRemoveBtn" type="button" class="ai-quote-remove-btn">Remove image</button>
+          <div class="ai-q-block">
+            <label for="aiQuotePrompt" class="ai-q-heading">A little context</label>
+            <textarea id="aiQuotePrompt" name="prompt" rows="3" placeholder="e.g. I run a roofing company and need a 5-page website..."></textarea>
+            <div class="ai-input-icon-wrap">
+              <span class="ai-input-lead-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path>
+                  <path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path>
+                </svg>
+              </span>
+              <input id="aiQuoteUrl" class="ai-input--icon" name="url" type="url" maxlength="200" placeholder="Current website URL (optional)" aria-label="Current website URL (optional)" />
             </div>
           </div>
 
           <div id="aiQuoteStep1Error" class="ai-quote-error" role="alert" hidden></div>
 
-          <div class="ai-quote-actions">
-            <button id="aiQuoteSubmitBtn" type="submit" class="btn btn-primary ai-quote-submit">
-              <span id="aiQuoteSubmitLabel">Calculate AI Estimate</span>
-            </button>
+          <div class="ai-quote-footer">
+            <span class="ai-footer-note">
+              <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <circle cx="12" cy="12" r="10"></circle>
+                <line x1="12" y1="16" x2="12" y2="12"></line>
+                <line x1="12" y1="8" x2="12.01" y2="8"></line>
+              </svg>
+              <span>Non-binding estimate &bull; No commitment</span>
+            </span>
+            <button id="aiStep1NextBtn" type="button" class="btn btn-primary ai-cta-btn">Continue &rarr;</button>
           </div>
+        </div>
+
+        <!-- STEP 2: PROJECT DETAILS -->
+        <div id="aiQuoteStep2" class="ai-quote-step" hidden>
+          <h3 class="ai-step2-title">Tell me more about the project.</h3>
+
+          <div class="ai-q-block">
+            <span class="ai-q-heading">How many pages will be on your website?</span>
+            <div class="ai-pages-grid" role="radiogroup" aria-label="Website page count">
+              <button type="button" class="ai-detail-card is-selected" role="radio" aria-checked="true" data-ai-pages="up-to-5">Up to 5</button>
+              <button type="button" class="ai-detail-card" role="radio" aria-checked="false" data-ai-pages="6-10">6 &ndash; 10</button>
+              <button type="button" class="ai-detail-card" role="radio" aria-checked="false" data-ai-pages="11-15">11 &ndash; 15</button>
+              <button type="button" class="ai-detail-card" role="radio" aria-checked="false" data-ai-pages="more-than-15">More than 15</button>
+            </div>
+          </div>
+
+          <div class="ai-q-block">
+            <span class="ai-q-heading">What platform are you using? <span class="ai-quote-opt">(if applicable)</span></span>
+            <div class="ai-platform-grid" role="radiogroup" aria-label="Current website platform">
+              <button type="button" class="ai-platform-card" role="radio" aria-checked="false" data-ai-platform="WordPress">
+                <span class="ai-platform-icon" aria-hidden="true">
+                  <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"></circle><path d="M6.5 9.5l3.2 8.2L12 11l2.3 6.7 3.2-8.2"></path></svg>
+                </span>
+                <span>WordPress</span>
+              </button>
+              <button type="button" class="ai-platform-card" role="radio" aria-checked="false" data-ai-platform="Wix">
+                <span class="ai-platform-icon" aria-hidden="true">
+                  <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2"></rect><path d="M7 9l1.5 6 1.5-4 1.5 4L13 9"></path><path d="M16 9v6"></path></svg>
+                </span>
+                <span>Wix</span>
+              </button>
+              <button type="button" class="ai-platform-card" role="radio" aria-checked="false" data-ai-platform="Squarespace">
+                <span class="ai-platform-icon" aria-hidden="true">
+                  <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="4" width="16" height="16" rx="3"></rect><path d="M9 12l3-3 3 3-3 3-3-3z"></path></svg>
+                </span>
+                <span>Squarespace</span>
+              </button>
+              <button type="button" class="ai-platform-card is-selected" role="radio" aria-checked="true" data-ai-platform="Other / Not sure">
+                <span class="ai-platform-icon" aria-hidden="true">
+                  <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"></circle><path d="M9.5 9.5a2.5 2.5 0 0 1 5 .5c0 1.8-2.5 2-2.5 3.5"></path><circle cx="12" cy="17" r="0.6" fill="currentColor"></circle></svg>
+                </span>
+                <span>Other / Not sure</span>
+              </button>
+            </div>
+          </div>
+
+          <div class="ai-q-block">
+            <span class="ai-q-heading">Do you need any of these? <span class="ai-quote-opt">(Optional)</span></span>
+            <div class="ai-addon-list" role="group" aria-label="Optional add-ons">
+              <button type="button" class="ai-addon-row" role="checkbox" aria-checked="false" data-ai-addon="branding">
+                <span class="ai-check-box" aria-hidden="true">
+                  <svg viewBox="0 0 20 20" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4.5 10.5l3.5 3.5 7.5-8"></path></svg>
+                </span>
+                <span class="ai-addon-label">Custom branding / logo polish</span>
+                <span class="ai-addon-price">+ $200</span>
+              </button>
+              <button type="button" class="ai-addon-row" role="checkbox" aria-checked="false" data-ai-addon="migration">
+                <span class="ai-check-box" aria-hidden="true">
+                  <svg viewBox="0 0 20 20" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4.5 10.5l3.5 3.5 7.5-8"></path></svg>
+                </span>
+                <span class="ai-addon-label">Content migration (bulk)</span>
+                <span class="ai-addon-price">Custom scope</span>
+              </button>
+              <button type="button" class="ai-addon-row" role="checkbox" aria-checked="false" data-ai-addon="rush">
+                <span class="ai-check-box" aria-hidden="true">
+                  <svg viewBox="0 0 20 20" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4.5 10.5l3.5 3.5 7.5-8"></path></svg>
+                </span>
+                <span class="ai-addon-label">Rush delivery (48 hours)</span>
+                <span class="ai-addon-price">+ $250</span>
+              </button>
+            </div>
+          </div>
+
+          <div id="aiQuoteStep2Error" class="ai-quote-error" role="alert" hidden></div>
 
           <div id="aiQuoteThinkingPanel" class="ai-quote-thinking" role="status" aria-live="polite" hidden>
             <div class="ai-quote-thinking-top">
@@ -1464,143 +1599,233 @@
                   <span id="aiQuoteThinkingTitle" class="ai-quote-thinking-title">Dusting off our latest studio rate sheet...</span>
                   <span class="ai-quote-dots" aria-hidden="true"><span></span><span></span><span></span></span>
                 </div>
-                <span id="aiQuoteThinkingSub" class="ai-quote-thinking-sub">Usually takes 3&ndash;8 seconds</span>
+                <span id="aiQuoteThinkingSub" class="ai-quote-thinking-sub">Preparing your tailored estimate &amp; scope notes</span>
               </div>
             </div>
             <div class="ai-quote-progress-track" aria-hidden="true">
               <div class="ai-quote-progress-bar"></div>
             </div>
           </div>
-        </form>
 
-        <!-- STEP 2: ESTIMATE RESULT & 1-CLICK BOOKING -->
-        <div id="aiQuoteStep2" class="ai-quote-step" hidden>
-          <div class="ai-quote-result-card">
-            <div class="ai-quote-result-top">
-              <div>
-                <span class="ai-quote-result-kicker">ESTIMATED BALLPARK RANGE</span>
-                <div id="aiQuoteRange" class="ai-quote-range">$497 one-time</div>
-              </div>
-              <span id="aiQuoteTier" class="ai-quote-tier-badge">Recommended Tier</span>
-            </div>
-            <ul id="aiQuoteBullets" class="ai-quote-bullets"></ul>
-            <p id="aiQuoteDisclaimer" class="ai-quote-disclaimer"></p>
+          <div class="ai-quote-footer ai-quote-footer--split">
+            <button id="aiStep2BackBtn" type="button" class="btn btn-secondary ai-cta-btn">&larr; Back</button>
+            <button id="aiStep2NextBtn" type="button" class="btn btn-primary ai-cta-btn">
+              <span id="aiStep2NextLabel">Continue &rarr;</span>
+            </button>
           </div>
-
-          <!-- OPTIONAL STEP 2 REFINEMENT CARD (OPTION B: NARROW IT DOWN) -->
-          <div id="aiQuoteClarifyBox" class="ai-quote-clarify" hidden>
-            <div class="ai-quote-clarify-head">
-              <span class="ai-quote-clarify-kicker">NARROW IT DOWN &bull; OPTIONAL</span>
-              <h3 class="ai-quote-clarify-title">Want a tighter ballpark? Answer a couple quick questions:</h3>
-            </div>
-            <ol id="aiQuoteClarifyList" class="ai-quote-clarify-list"></ol>
-            <div class="ai-quote-field">
-              <label for="aiQuoteRefineInput" class="ai-quote-label">Quick answers <span class="ai-quote-opt">(optional)</span></label>
-              <textarea id="aiQuoteRefineInput" rows="2" placeholder="Type your quick answers here (optional)..."></textarea>
-            </div>
-            <div id="aiQuoteRefineStatus" class="ai-quote-refine-status" role="status" aria-live="polite" hidden></div>
-            <div class="ai-quote-clarify-actions">
-              <button id="aiQuoteRefineBtn" type="button" class="btn btn-secondary">Update Estimate</button>
-            </div>
-          </div>
-
-          <form id="aiQuoteBookForm" class="ai-quote-book-form" novalidate>
-            <h3 class="ai-quote-book-heading">Lock In This Estimate &amp; Request a Call</h3>
-            <div class="ai-quote-row-2">
-              <div class="ai-quote-field">
-                <label for="aiBookName" class="ai-quote-label">Your Name <span aria-hidden="true">*</span></label>
-                <input id="aiBookName" name="name" type="text" required autocomplete="name" placeholder="Jane Doe" />
-              </div>
-              <div class="ai-quote-field">
-                <label for="aiBookPhone" class="ai-quote-label">Phone Number</label>
-                <input id="aiBookPhone" name="phone" type="tel" autocomplete="tel" placeholder="(555) 123-4567" />
-              </div>
-            </div>
-            <div class="ai-quote-row-2">
-              <div class="ai-quote-field">
-                <label for="aiBookEmail" class="ai-quote-label">Email Address</label>
-                <input id="aiBookEmail" name="email" type="email" autocomplete="email" placeholder="you@business.com" />
-              </div>
-              <div class="ai-quote-field">
-                <label for="aiBookWindow" class="ai-quote-label">Preferred Call Window</label>
-                <select id="aiBookWindow" name="preferredWindow">
-                  <option value="Morning (9 AM - 12 PM)">Morning (9 AM &ndash; 12 PM)</option>
-                  <option value="Afternoon (12 PM - 4 PM)" selected>Afternoon (12 PM &ndash; 4 PM)</option>
-                  <option value="Evening (4 PM - 7 PM)">Evening (4 PM &ndash; 7 PM)</option>
-                  <option value="Async Email / Chat First (No Call Needed)">Async Email / Chat First (No Call Needed)</option>
-                </select>
-                <span id="aiQuoteTzNote" class="ai-quote-tz-note"></span>
-              </div>
-            </div>
-
-            <div id="aiQuoteStep2Error" class="ai-quote-error" role="alert" hidden></div>
-
-            <div class="ai-quote-actions ai-quote-actions--split">
-              <button id="aiQuoteBackBtn" type="button" class="btn btn-secondary">&larr; Back / Edit Details</button>
-              <button id="aiBookSubmitBtn" type="submit" class="btn btn-primary ai-quote-submit">
-                <span id="aiBookSubmitLabel">Lock In Estimate &amp; Book Call</span>
-              </button>
-            </div>
-
-            <div id="aiBookThinkingPanel" class="ai-quote-thinking ai-quote-thinking--compact" role="status" aria-live="polite" hidden>
-              <div class="ai-quote-thinking-top">
-                <span class="ai-quote-sparkle" aria-hidden="true">
-                  <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                    <path d="M12 3l1.9 5.8L20 11l-6.1 2.2L12 19l-1.9-5.8L4 11l6.1-2.2L12 3z"></path>
-                  </svg>
-                </span>
-                <div class="ai-quote-thinking-copy">
-                  <div class="ai-quote-thinking-title-row">
-                    <span class="ai-quote-thinking-title">Beaming your booking straight to Noel&rsquo;s desk...</span>
-                    <span class="ai-quote-dots" aria-hidden="true"><span></span><span></span><span></span></span>
-                  </div>
-                </div>
-              </div>
-              <div class="ai-quote-progress-track" aria-hidden="true">
-                <div class="ai-quote-progress-bar"></div>
-              </div>
-            </div>
-          </form>
         </div>
 
-        <!-- FINAL CONFIRMATION STATE -->
-        <div id="aiQuoteSuccess" class="ai-quote-step ai-quote-success" hidden>
-          <div id="aiQuoteSuccessAgency" class="ai-quote-success-agency">
-            <div class="ai-quote-success-icon" aria-hidden="true">&#10003;</div>
-            <h3 class="ai-quote-success-title">Estimate Locked In!</h3>
-            <p class="ai-quote-success-text">
-              Boom! Your AI estimate and project details have been teleported straight to Noel&rsquo;s desk. Expect a follow-up during your preferred window.
-            </p>
-            <p id="aiBookLeadId" class="ai-quote-lead-id"></p>
-            <div class="ai-quote-actions">
-              <button id="aiQuoteDoneBtn" type="button" class="btn btn-primary">Done</button>
+        <!-- STEP 3: RECOMMENDED PLAN & INTERACTIVE ESTIMATE -->
+        <div id="aiQuoteStep3" class="ai-quote-step" hidden>
+          <div class="ai-plan-card">
+            <div class="ai-plan-card-head">
+              <div class="ai-plan-head-copy">
+                <span class="ai-plan-pill">Recommended Plan</span>
+                <h3 id="aiEstPlanTitle" class="ai-plan-title">Tier 2 &ndash; Turnkey AI Quote Website</h3>
+                <p id="aiEstPlanSub" class="ai-plan-sub">A fast, modern business website paired with a custom AI quote engine.</p>
+              </div>
+              <div class="ai-plan-art" aria-hidden="true">
+                <svg viewBox="0 0 88 68" width="84" height="64" fill="none">
+                  <rect x="6" y="10" width="66" height="48" rx="8" fill="rgba(255,255,255,0.14)" stroke="rgba(255,255,255,0.35)" stroke-width="1.5"></rect>
+                  <circle cx="15" cy="19" r="2.2" fill="rgba(255,255,255,0.7)"></circle>
+                  <circle cx="22" cy="19" r="2.2" fill="rgba(255,255,255,0.5)"></circle>
+                  <circle cx="29" cy="19" r="2.2" fill="rgba(255,255,255,0.35)"></circle>
+                  <rect x="14" y="28" width="32" height="5" rx="2.5" fill="rgba(255,255,255,0.85)"></rect>
+                  <rect x="14" y="37" width="48" height="4" rx="2" fill="rgba(255,255,255,0.45)"></rect>
+                  <rect x="14" y="45" width="24" height="6" rx="3" fill="rgba(255,255,255,0.9)"></rect>
+                  <path d="M72 4l2.2 6.8L81 13l-6.8 2.2L72 22l-2.2-6.8L63 13l6.8-2.2L72 4z" fill="#FDE68A"></path>
+                </svg>
+              </div>
+            </div>
+            <div class="ai-plan-card-meta">
+              <div class="ai-plan-meta-col">
+                <span class="ai-plan-meta-kicker">Estimated Investment (Non-binding)</span>
+                <div id="aiEstRange" class="ai-plan-price">$1,950</div>
+              </div>
+              <div class="ai-plan-meta-col ai-plan-meta-col--right">
+                <span class="ai-plan-meta-kicker">
+                  <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <rect x="3" y="4" width="18" height="18" rx="2"></rect>
+                    <line x1="16" y1="2" x2="16" y2="6"></line>
+                    <line x1="8" y1="2" x2="8" y2="6"></line>
+                    <line x1="3" y1="10" x2="21" y2="10"></line>
+                  </svg>
+                  <span>Typical Timeline</span>
+                </span>
+                <div id="aiEstTimeline" class="ai-plan-timeline">~ 3 &ndash; 7 business days</div>
+              </div>
             </div>
           </div>
 
-          <!-- STEP 3 DEMO WALKTHROUGH: WHAT HAPPENS NEXT IN LIVE PRODUCTION -->
-          <div id="aiQuoteSuccessDemo" class="ai-quote-demo-next" hidden>
-            <div class="ai-quote-success-icon" aria-hidden="true">&#10003;</div>
-            <span class="ai-quote-eyebrow">LIVE DEMO COMPLETE &bull; BEHIND THE SCENES</span>
-            <h3 class="ai-quote-success-title">What Happens Next in Live Production</h3>
-            <p id="aiDemoLeadId" class="ai-quote-lead-id"></p>
-            <ol class="ai-quote-demo-steps">
-              <li>
-                <strong>1. Instant Google Sheet CRM Log</strong>
-                <span>Your test lead was just logged in real time with the visitor&rsquo;s location, timezone, and AI estimate range &mdash; zero monthly CRM fees.</span>
-              </li>
-              <li>
-                <strong>2. Real-Time Email &amp; Telegram / SMS Dispatch</strong>
-                <span>The business owner receives an instant phone &amp; inbox alert with a one-tap call link and local call window.</span>
-              </li>
-              <li>
-                <strong>3. Built Custom for Your Business</strong>
-                <span>Matched to your brand colors, live pricing sheet, and service area &mdash; running on 100% free-tier edge infrastructure.</span>
-              </li>
-            </ol>
-            <div class="ai-quote-actions ai-quote-actions--split">
-              <button id="aiDemoDoneBtn" type="button" class="btn btn-secondary">Close Demo</button>
-              <button id="aiDemoConvertBtn" type="button" class="btn btn-primary">Get This AI Quote Engine on Your Site &rarr;</button>
+          <div class="ai-est-section">
+            <h4 class="ai-est-heading">What&rsquo;s Included</h4>
+            <ul id="aiEstIncludedList" class="ai-included-list"></ul>
+          </div>
+
+          <div class="ai-assumptions-bar">
+            <span class="ai-assumptions-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <circle cx="12" cy="12" r="10"></circle>
+                <line x1="12" y1="16" x2="12" y2="12"></line>
+                <line x1="12" y1="8" x2="12.01" y2="8"></line>
+              </svg>
+            </span>
+            <div class="ai-assumptions-copy">
+              <strong>Scope Assumptions:</strong>
+              <span id="aiEstAssumptions">Standard 5-page build on modern static infrastructure with zero monthly hosting fees.</span>
             </div>
+          </div>
+
+          <div class="ai-est-section">
+            <h4 class="ai-est-heading">Optional Next Steps <span class="ai-quote-opt">(tap to toggle live)</span></h4>
+            <div class="ai-next-steps-grid" role="group" aria-label="Optional add-ons">
+              <button type="button" class="ai-next-card" aria-pressed="false" data-ai-toggle-addon="rush">
+                <span class="ai-next-top">
+                  <strong class="ai-next-title">Rush Delivery (48 hours)</strong>
+                  <span class="ai-next-check" aria-hidden="true">&#10003;</span>
+                </span>
+                <span class="ai-next-price">+$250</span>
+              </button>
+              <button type="button" class="ai-next-card" aria-pressed="false" data-ai-toggle-addon="branding">
+                <span class="ai-next-top">
+                  <strong class="ai-next-title">Custom Branding / Logo Polish</strong>
+                  <span class="ai-next-check" aria-hidden="true">&#10003;</span>
+                </span>
+                <span class="ai-next-price">+$200</span>
+              </button>
+              <button type="button" class="ai-next-card" aria-pressed="false" data-ai-toggle-addon="migration">
+                <span class="ai-next-top">
+                  <strong class="ai-next-title">Bulk Content Migration</strong>
+                  <span class="ai-next-check" aria-hidden="true">&#10003;</span>
+                </span>
+                <span class="ai-next-price">Custom scope</span>
+              </button>
+            </div>
+          </div>
+
+          <div class="ai-questions-box">
+            <div class="ai-questions-head">
+              <span class="ai-questions-kicker">A few quick questions <span class="ai-quote-opt">(optional)</span></span>
+              <span id="aiEstEnrichStatus" class="ai-enrich-pill" hidden></span>
+            </div>
+            <ul id="aiEstQuestionsList" class="ai-questions-list"></ul>
+            <textarea id="aiQuoteQuickAnswers" rows="2" placeholder="Jot down quick answers or extra notes here (optional)..."></textarea>
+          </div>
+
+          <div class="ai-quote-footer ai-quote-footer--split">
+            <button id="aiStep3BackBtn" type="button" class="btn btn-secondary ai-cta-btn">&larr; Back</button>
+            <button id="aiStep3ProposalBtn" type="button" class="btn btn-primary ai-cta-btn">
+              <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <line x1="22" y1="2" x2="11" y2="13"></line>
+                <polygon points="22 2 15 22 11 13 2 9 22 2"></polygon>
+              </svg>
+              <span>Get My Detailed Proposal</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- STEP 4: PROPOSAL CONTACT CAPTURE -->
+        <form id="aiQuoteBookForm" class="ai-quote-step" novalidate hidden>
+          <div class="ai-capture-summary">
+            <span class="ai-capture-summary-kicker">SELECTED PLAN</span>
+            <div class="ai-capture-summary-row">
+              <strong id="aiCapturePlanName">Tier 2 &ndash; Turnkey AI Quote Website</strong>
+              <span id="aiCapturePlanPrice" class="ai-capture-price">$1,950</span>
+            </div>
+          </div>
+
+          <h3 class="ai-step2-title">Where should Noel send your detailed proposal?</h3>
+
+          <div class="ai-quote-row-2">
+            <div class="ai-quote-field">
+              <label for="aiBookName" class="ai-quote-label">Your Name <span aria-hidden="true">*</span></label>
+              <div class="ai-input-icon-wrap">
+                <span class="ai-input-lead-icon" aria-hidden="true">
+                  <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path>
+                    <circle cx="12" cy="7" r="4"></circle>
+                  </svg>
+                </span>
+                <input id="aiBookName" class="ai-input--icon" name="name" type="text" required autocomplete="name" placeholder="Jane Doe" />
+              </div>
+            </div>
+            <div class="ai-quote-field">
+              <label for="aiBookPhone" class="ai-quote-label">Phone Number</label>
+              <div class="ai-input-icon-wrap">
+                <span class="ai-input-lead-icon" aria-hidden="true">
+                  <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"></path>
+                  </svg>
+                </span>
+                <input id="aiBookPhone" class="ai-input--icon" name="phone" type="tel" autocomplete="tel" placeholder="(555) 123-4567" />
+              </div>
+            </div>
+          </div>
+
+          <div class="ai-quote-row-2">
+            <div class="ai-quote-field">
+              <label for="aiBookEmail" class="ai-quote-label">Email Address</label>
+              <div class="ai-input-icon-wrap">
+                <span class="ai-input-lead-icon" aria-hidden="true">
+                  <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"></path>
+                    <polyline points="22,6 12,13 2,6"></polyline>
+                  </svg>
+                </span>
+                <input id="aiBookEmail" class="ai-input--icon" name="email" type="email" autocomplete="email" placeholder="you@business.com" />
+              </div>
+            </div>
+            <div class="ai-quote-field">
+              <label for="aiBookWindow" class="ai-quote-label">Preferred Call Window</label>
+              <select id="aiBookWindow" name="preferredWindow">
+                <option value="Morning (9 AM - 12 PM)">Morning (9 AM &ndash; 12 PM)</option>
+                <option value="Afternoon (12 PM - 4 PM)" selected>Afternoon (12 PM &ndash; 4 PM)</option>
+                <option value="Evening (4 PM - 7 PM)">Evening (4 PM &ndash; 7 PM)</option>
+                <option value="Async Email / Chat First (No Call Needed)">Async Email / Chat First (No Call Needed)</option>
+              </select>
+              <span id="aiQuoteTzNote" class="ai-quote-tz-note"></span>
+            </div>
+          </div>
+
+          <div id="aiQuoteStep4Error" class="ai-quote-error" role="alert" hidden></div>
+
+          <div id="aiBookThinkingPanel" class="ai-quote-thinking ai-quote-thinking--compact" role="status" aria-live="polite" hidden>
+            <div class="ai-quote-thinking-top">
+              <span class="ai-quote-sparkle" aria-hidden="true">
+                <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M12 3l1.9 5.8L20 11l-6.1 2.2L12 19l-1.9-5.8L4 11l6.1-2.2L12 3z"></path>
+                </svg>
+              </span>
+              <div class="ai-quote-thinking-copy">
+                <div class="ai-quote-thinking-title-row">
+                  <span class="ai-quote-thinking-title">Sending your project scope straight to Noel&rsquo;s desk...</span>
+                  <span class="ai-quote-dots" aria-hidden="true"><span></span><span></span><span></span></span>
+                </div>
+              </div>
+            </div>
+            <div class="ai-quote-progress-track" aria-hidden="true">
+              <div class="ai-quote-progress-bar"></div>
+            </div>
+          </div>
+
+          <div class="ai-quote-footer ai-quote-footer--split">
+            <button id="aiStep4BackBtn" type="button" class="btn btn-secondary ai-cta-btn">&larr; Back to Estimate</button>
+            <button id="aiBookSubmitBtn" type="submit" class="btn btn-primary ai-cta-btn">
+              <span id="aiBookSubmitLabel">Send My Proposal Request &rarr;</span>
+            </button>
+          </div>
+        </form>
+
+        <!-- FINAL CONFIRMATION VIEW -->
+        <div id="aiQuoteSuccess" class="ai-quote-step ai-quote-success" hidden>
+          <div class="ai-quote-success-icon" aria-hidden="true">&#10003;</div>
+          <h3 class="ai-quote-success-title">Proposal Request Sent!</h3>
+          <p class="ai-quote-success-text">
+            Your tailored project scope, ballpark estimate, and preferred window have been sent straight to Noel&rsquo;s desk. Expect a clear, no-pressure follow-up soon.
+          </p>
+          <p id="aiBookLeadId" class="ai-quote-lead-id"></p>
+          <div class="ai-quote-actions">
+            <button id="aiQuoteDoneBtn" type="button" class="btn btn-primary ai-cta-btn">Done</button>
           </div>
         </div>
       </div>
@@ -2732,6 +2957,6 @@
     <button type="button" class="mobile-pkg-cta" data-open-calendar>Book Call</button>
   </aside>
 
-  <script src="/clients/noelayala-dev/app.js?v=0.151.0"></script>
+  <script src="/clients/noelayala-dev/app.js?v=0.152.0"></script>
 </body>
 </html>
