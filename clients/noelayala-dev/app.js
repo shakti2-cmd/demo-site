@@ -456,48 +456,51 @@
       var modalTitleEl = document.getElementById('aiQuoteModalTitle');
       var modalSubEl = document.getElementById('aiQuoteModalSub');
       var stepperEl = document.getElementById('aiQuoteStepper');
-      var stepperSegs = stepperEl ? stepperEl.querySelectorAll('[data-ai-step-jump]') : [];
+      var stepperNodes = stepperEl ? stepperEl.querySelectorAll('[data-ai-step-jump]') : [];
+      var stepperLines = stepperEl ? stepperEl.querySelectorAll('[data-ai-line]') : [];
 
       var step1El = document.getElementById('aiQuoteStep1');
       var step2El = document.getElementById('aiQuoteStep2');
       var step3El = document.getElementById('aiQuoteStep3');
-      var step4Form = document.getElementById('aiQuoteBookForm');
+      var step4El = document.getElementById('aiQuoteStep4');
+      var step5Form = document.getElementById('aiQuoteBookForm');
       var successEl = document.getElementById('aiQuoteSuccess');
 
-      var goalCards = aiQuoteModal.querySelectorAll('[data-ai-goal]');
-      var pageCards = aiQuoteModal.querySelectorAll('[data-ai-pages]');
-      var platformCards = aiQuoteModal.querySelectorAll('[data-ai-platform]');
-      var addonRows = aiQuoteModal.querySelectorAll('[data-ai-addon]');
-      var nextAddonCards = aiQuoteModal.querySelectorAll('[data-ai-toggle-addon]');
-
+      var planCards = aiQuoteModal.querySelectorAll('[data-ai-plan]');
       var promptInput = document.getElementById('aiQuotePrompt');
       var urlInput = document.getElementById('aiQuoteUrl');
-      var quickAnswersInput = document.getElementById('aiQuoteQuickAnswers');
+      var businessTypeSel = document.getElementById('aiBusinessType');
+      var extraPagesSel = document.getElementById('aiExtraPages');
+      var quoteGenPriceTag = document.getElementById('aiQuoteGenPriceTag');
 
       var step1Err = document.getElementById('aiQuoteStep1Error');
-      var step2Err = document.getElementById('aiQuoteStep2Error');
-      var step4Err = document.getElementById('aiQuoteStep4Error');
+      var step5Err = document.getElementById('aiQuoteStep5Error');
 
       var step1NextBtn = document.getElementById('aiStep1NextBtn');
       var step2BackBtn = document.getElementById('aiStep2BackBtn');
       var step2NextBtn = document.getElementById('aiStep2NextBtn');
-      var step2NextLabel = document.getElementById('aiStep2NextLabel');
       var step3BackBtn = document.getElementById('aiStep3BackBtn');
-      var step3ProposalBtn = document.getElementById('aiStep3ProposalBtn');
+      var step3NextBtn = document.getElementById('aiStep3NextBtn');
+      var step3NextLabel = document.getElementById('aiStep3NextLabel');
       var step4BackBtn = document.getElementById('aiStep4BackBtn');
+      var downloadQuoteBtn = document.getElementById('aiDownloadQuoteBtn');
+      var openProposalBtn = document.getElementById('aiOpenProposalBtn');
+      var step5BackBtn = document.getElementById('aiStep5BackBtn');
 
       var thinkingPanel = document.getElementById('aiQuoteThinkingPanel');
       var thinkingTitle = document.getElementById('aiQuoteThinkingTitle');
       var thinkingSub = document.getElementById('aiQuoteThinkingSub');
       var bookThinkingPanel = document.getElementById('aiBookThinkingPanel');
 
-      var estPlanTitleEl = document.getElementById('aiEstPlanTitle');
-      var estPlanSubEl = document.getElementById('aiEstPlanSub');
-      var estRangeEl = document.getElementById('aiEstRange');
-      var estTimelineEl = document.getElementById('aiEstTimeline');
-      var estIncludedEl = document.getElementById('aiEstIncludedList');
-      var estAssumptionsEl = document.getElementById('aiEstAssumptions');
-      var estQuestionsEl = document.getElementById('aiEstQuestionsList');
+      var recPkgNameEl = document.getElementById('aiRecPkgName');
+      var recPkgSubEl = document.getElementById('aiRecPkgSub');
+      var recPkgPriceEl = document.getElementById('aiRecPkgPrice');
+      var recPkgMonthlyEl = document.getElementById('aiRecPkgMonthly');
+      var recSummaryEl = document.getElementById('aiRecSummaryList');
+      var recLineItemsEl = document.getElementById('aiRecLineItems');
+      var recTotalAmountEl = document.getElementById('aiRecTotalAmount');
+      var recPaymentRowsEl = document.getElementById('aiRecPaymentRows');
+      var recCarePriceEl = document.getElementById('aiRecCarePrice');
       var estEnrichStatusEl = document.getElementById('aiEstEnrichStatus');
 
       var capturePlanNameEl = document.getElementById('aiCapturePlanName');
@@ -522,17 +525,7 @@
       var currentStep = 1;
       var maxReachedStep = 1;
       var aiEnrichment = null;
-
-      var estState = {
-        goal: 'new-website',
-        pages: 'up-to-5',
-        platform: 'Other / Not sure',
-        addons: {
-          branding: false,
-          migration: false,
-          rush: false
-        }
-      };
+      var selectedPlan = 'option-a';
 
       var detectedTz = '';
       try {
@@ -609,9 +602,7 @@
           'Evening (4 PM - 7 PM)': { label: 'Evening', local: '4 PM \u2013 7 PM', start: 16, end: 19 }
         };
         var cfg = ranges[rawWindow];
-        if (!cfg) {
-          return rawWindow + (tz ? ' (' + tz + ')' : '');
-        }
+        if (!cfg) return rawWindow + (tz ? ' (' + tz + ')' : '');
         var phtStart = formatLocalHourToPht(cfg.start);
         var phtEnd = formatLocalHourToPht(cfg.end);
         if (phtStart && phtEnd) {
@@ -641,271 +632,402 @@
         }
       }
 
-      function formatUsd(n) {
-        return '$' + Number(n).toLocaleString('en-US');
+      function fmtUsd(n) {
+        return '$' + Math.round(Number(n)).toLocaleString('en-US');
       }
 
-      function getGoalLabel(goal) {
-        if (goal === 'ai-addon') return 'Add an AI quote engine';
-        if (goal === 'redesign') return 'Redesign an existing website';
-        return 'Build a new website';
+      function fmtRange(low, high, suffix) {
+        var s = suffix ? ' ' + suffix : '';
+        if (low === high) return fmtUsd(low) + s;
+        return fmtUsd(low) + ' \u2013 ' + fmtUsd(high) + s;
       }
 
-      function getPageLabel(pages) {
-        if (pages === '6-10') return '6 \u2013 10 pages';
-        if (pages === '11-15') return '11 \u2013 15 pages';
-        if (pages === 'more-than-15') return 'More than 15 pages';
-        return 'Up to 5 pages';
+      function getCheckedValues(selector) {
+        var arr = [];
+        aiQuoteModal.querySelectorAll(selector + ':checked').forEach(function (el) {
+          arr.push(el.value || el.getAttribute('data-ai-feature') || el.getAttribute('data-ai-addon'));
+        });
+        return arr;
       }
 
-      function getSelectedAddonLabels() {
-        var out = [];
-        if (estState.addons.branding) out.push('Custom branding / logo polish (+$200)');
-        if (estState.addons.migration) out.push('Bulk content migration (Custom scope)');
-        if (estState.addons.rush) out.push('Rush delivery 48 hours (+$250)');
-        return out;
+      function getCheckedRadio(name, fallback) {
+        var el = aiQuoteModal.querySelector('input[name="' + name + '"]:checked');
+        return el ? el.value : fallback;
       }
 
-      function computeProjectEstimate() {
-        var goal = estState.goal;
-        var pages = estState.pages;
-        var platform = estState.platform;
-        var addBranding = Boolean(estState.addons.branding);
-        var addMigration = Boolean(estState.addons.migration);
-        var addRush = Boolean(estState.addons.rush);
-        var extraCost = (addBranding ? 200 : 0) + (addRush ? 250 : 0);
-
-        var planTitle = '';
-        var planSub = '';
-        var rangeStr = '';
-        var timeline = '';
-        var included = [];
-        var assumptions = [];
-        var defaultQuestions = [];
-
-        if (goal === 'ai-addon') {
-          planTitle = 'Tier 1 \u2013 AI Quote Engine Add-On';
-          planSub = 'Drop-in interactive AI quote estimator & lead capture built for your existing site.';
-          var low1 = 950 + extraCost;
-          var high1 = 1250 + extraCost;
-          rangeStr = addMigration
-            ? formatUsd(low1) + '+ (Custom Scope)'
-            : formatUsd(low1) + ' \u2013 ' + formatUsd(high1);
-          timeline = addRush ? '48 hours (Priority Rush)' : '~ 2 \u2013 4 business days';
-          included = [
-            'Custom-branded multi-step AI Quote Engine matched to your site',
-            'Live Google Sheets pricing & lead CRM sync (zero monthly CRM fees)',
-            'Instant Email & Telegram/SMS lead alerts with timezone conversion',
-            'Drop-in embed for ' + platform + ' + Cloudflare free-tier API'
-          ];
-          assumptions.push('Connects cleanly to your existing ' + platform + ' website');
-          assumptions.push('Uses your current service list & pricing rules');
-          defaultQuestions = [
-            'Do you already have a price list or ballpark formula for your core services?',
-            'Would you like visitors to book a call directly inside the quote flow or submit a request?'
-          ];
-        } else if (pages === 'more-than-15' || addMigration) {
-          planTitle = 'Custom Enterprise Scope';
-          planSub = goal === 'redesign'
-            ? 'Full multi-page redesign with structured content migration and custom AI quoting.'
-            : 'Large-scale custom website architecture with tailored AI quote automation.';
-          var baseEnt = 2500 + extraCost;
-          rangeStr = formatUsd(baseEnt) + '+ (Custom Scope)';
-          timeline = addRush ? '~ 5 \u2013 10 business days (Expedited)' : '~ 2 \u2013 3 weeks';
-          included = [
-            'Custom architecture & responsive UI for ' + getPageLabel(pages),
-            'Dedicated AI Quote Engine + instant Google Sheets & alert automation',
-            'SEO-friendly URL mapping, speed optimization, & mobile-first polish',
-            'Zero monthly hosting fees on Cloudflare edge infrastructure'
-          ];
-          assumptions.push('Scope covers ' + getPageLabel(pages) + ' (' + platform + ')');
-          if (addMigration) assumptions.push('Includes bulk content migration discovery');
-          defaultQuestions = [
-            'Roughly how many total pages, blog posts, or listings need to move over?',
-            'Are there third-party booking, CRM, or payment tools we should connect?'
-          ];
-        } else {
-          planTitle = goal === 'redesign'
-            ? 'Tier 2 \u2013 Website Redesign + AI Quote'
-            : 'Tier 2 \u2013 Turnkey AI Quote Website';
-          planSub = goal === 'redesign'
-            ? 'A modern, high-converting website refresh paired with an interactive AI quote engine.'
-            : 'A brand-new, fast-loading business website with a built-in AI quote engine.';
-
-          var minP = 1950;
-          var maxP = 1950;
-          if (pages === '6-10') {
-            minP = 1950 + 150;
-            maxP = 1950 + 750;
-            timeline = addRush ? '48 hours (Priority Rush)' : '~ 5 \u2013 10 business days';
-          } else if (pages === '11-15') {
-            minP = 1950 + 900;
-            maxP = 1950 + 1500;
-            timeline = addRush ? '48 hours (Priority Rush)' : '~ 7 \u2013 14 business days';
-          } else {
-            timeline = addRush ? '48 hours (Priority Rush)' : '~ 3 \u2013 7 business days';
-          }
-          minP += extraCost;
-          maxP += extraCost;
-          rangeStr = minP === maxP
-            ? formatUsd(minP) + ' (or $997 + $79/mo)'
-            : formatUsd(minP) + ' \u2013 ' + formatUsd(maxP);
-          if (minP === maxP && extraCost > 0) {
-            rangeStr = formatUsd(minP) + ' one-time';
-          }
-
-          included = [
-            'Custom mobile-first design for ' + getPageLabel(pages),
-            'Built-in AI Quote Engine + live Google Sheets lead & pricing sync',
-            'On-page SEO foundations, legal/cookie setup, & instant load speeds',
-            'Zero monthly hosting fees on Cloudflare free-tier edge'
-          ];
-          assumptions.push('Assumes ' + getPageLabel(pages) + ' (extra pages over 5 billed at $150/page)');
-          assumptions.push('Current platform: ' + platform + '; copy/photos supplied or light-edited');
-          defaultQuestions = [
-            'Do you already have your logo, photos, and service copy ready to share?',
-            'What is the #1 action you want visitors to take (instant quote, phone call, or booking)?'
-          ];
+      function syncPlanCardsUI() {
+        planCards.forEach(function (btn) {
+          var sel = btn.getAttribute('data-ai-plan') === selectedPlan;
+          btn.classList.toggle('is-selected', sel);
+          btn.setAttribute('aria-checked', sel ? 'true' : 'false');
+        });
+        if (quoteGenPriceTag) {
+          quoteGenPriceTag.textContent = selectedPlan === 'ai-addon' ? 'Included' : '+$350';
         }
+      }
 
-        if (addBranding) {
-          assumptions.push('Includes Custom Branding / Logo Polish (+$200)');
-        }
-        if (addRush) {
-          assumptions.push('Includes 48-hour Priority Rush turnaround (+$250)');
-        }
-        if (!addMigration) {
-          assumptions.push('No bulk content migration selected');
-        }
-
-        var questions = defaultQuestions;
-        if (aiEnrichment && Array.isArray(aiEnrichment.clarifyingQuestions) && aiEnrichment.clarifyingQuestions.length) {
-          questions = aiEnrichment.clarifyingQuestions.filter(Boolean).slice(0, 3);
-        }
-
+      function collectSelections() {
+        var aiFeats = {};
+        aiQuoteModal.querySelectorAll('[data-ai-feature]').forEach(function (cb) {
+          aiFeats[cb.getAttribute('data-ai-feature')] = cb.checked;
+        });
+        var addons = {};
+        aiQuoteModal.querySelectorAll('[data-ai-addon]').forEach(function (cb) {
+          addons[cb.getAttribute('data-ai-addon')] = cb.checked;
+        });
         return {
-          planTitle: planTitle,
-          planSub: planSub,
-          rangeStr: rangeStr,
-          timeline: timeline,
-          included: included,
-          assumptionsText: assumptions.join(' \u2022 ') + '.',
-          questions: questions
+          plan: selectedPlan,
+          context: promptInput ? promptInput.value.trim() : '',
+          url: urlInput ? urlInput.value.trim() : '',
+          businessType: businessTypeSel ? businessTypeSel.value : 'Local Service / Contractor',
+          goals: getCheckedValues('[data-ai-goal-cb]'),
+          structure: getCheckedRadio('aiStructure', 'Multi-page (Standard — 5 core + 3 utility pages)'),
+          extraPages: extraPagesSel ? extraPagesSel.value : 'up-to-5',
+          design: getCheckedRadio('aiDesign', 'Standard professional design'),
+          readiness: getCheckedRadio('aiReadiness', 'Yes, I have a logo, branding, and content ready.'),
+          aiFeats: aiFeats,
+          extraFeats: getCheckedValues('[data-ai-extra-feat]'),
+          addons: addons
         };
       }
 
-      function syncOptionUI() {
-        goalCards.forEach(function (btn) {
-          var sel = btn.getAttribute('data-ai-goal') === estState.goal;
-          btn.classList.toggle('is-selected', sel);
-          btn.setAttribute('aria-checked', sel ? 'true' : 'false');
+      function calculateReceipt(sel) {
+        var isEnterprise = sel.extraPages === '15-plus' || sel.addons.migration;
+        var pkgName = '';
+        var pkgSub = '';
+        var pkgPriceHero = '';
+        var pkgMonthlyHero = '';
+        var careLabel = '';
+        var baseLow = 0;
+        var baseHigh = 0;
+        var baseLineDesc = '';
+        var lines = [];
+
+        if (isEnterprise) {
+          pkgName = 'Custom Enterprise Scope';
+          pkgSub = 'Large-scale multi-page architecture or bulk migration scoped to your exact catalog.';
+          pkgPriceHero = '$2,500+ custom build';
+          pkgMonthlyHero = 'Care & hosting options tailored to project volume';
+          careLabel = 'Custom / Optional $49/mo';
+          baseLow = 2500;
+          baseHigh = 2500;
+          baseLineDesc = sel.extraPages === '15-plus'
+            ? '15+ custom pages + responsive architecture'
+            : 'Custom build + bulk content migration discovery';
+          lines.push({ label: 'Custom Enterprise Base Scope', desc: baseLineDesc, amount: '$2,500+', low: 2500, high: 2500 });
+        } else if (sel.plan === 'option-b') {
+          pkgName = 'Option B: Zero-Upfront Subscription';
+          pkgSub = 'Low upfront launch with fully managed hosting, SSL, and ongoing updates.';
+          pkgPriceHero = '$0 \u2013 $99 setup';
+          pkgMonthlyHero = '+ $79 \u2013 $99 / month \u2014 Managed subscription, updates & support';
+          careLabel = '$79 \u2013 $99 / month (Managed)';
+          baseLow = 0;
+          baseHigh = 99;
+          lines.push({ label: 'Option B: Zero-Upfront Setup', desc: 'Managed subscription launch + core pages', amount: '$0 \u2013 $99', low: 0, high: 99 });
+        } else if (sel.plan === 'option-c') {
+          pkgName = 'Option C: One-and-Done Ownership';
+          pkgSub = 'Full website files & account ownership with $0/mo paid to us.';
+          pkgPriceHero = '$697 \u2013 $797 one-time';
+          pkgMonthlyHero = '$0 / month to us \u2014 Optional $39/mo care plan available';
+          careLabel = '$0/mo (Optional $39/mo care)';
+          baseLow = 697;
+          baseHigh = 797;
+          lines.push({ label: 'Option C: One-and-Done Build', desc: '5 core pages + 3 utility pages + full ownership', amount: '$697 \u2013 $797', low: 697, high: 797 });
+        } else if (sel.plan === 'ai-addon') {
+          pkgName = 'Existing Website: AI Quote Engine Add-On';
+          pkgSub = 'Drop-in interactive AI estimator & lead capture wired into your live site.';
+          pkgPriceHero = '$950 \u2013 $1,250 one-time';
+          pkgMonthlyHero = '$0 / month hosting \u2014 Runs on Cloudflare free-tier edge';
+          careLabel = 'Optional $39 / month';
+          baseLow = 950;
+          baseHigh = 1250;
+          lines.push({ label: 'Standalone AI Quote Engine Add-On', desc: 'Custom-branded AI estimator + Google Sheets CRM + alerts', amount: '$950 \u2013 $1,250', low: 950, high: 1250 });
+        } else {
+          pkgName = 'Option A: Classic Hybrid';
+          pkgSub = '5 core pages + 3 utility pages with managed hosting, SSL, and monthly updates.';
+          pkgPriceHero = '$497 one-time build';
+          pkgMonthlyHero = '+ $49 / month \u2014 Website care, updates & support';
+          careLabel = '$49 / month';
+          baseLow = 497;
+          baseHigh = 497;
+          lines.push({ label: 'Option A: Classic Hybrid Build', desc: '5 core pages + 3 legal/utility pages + responsive design', amount: '$497', low: 497, high: 497 });
+        }
+
+        // Extra pages (6-10 or 11-15) if not enterprise and not standalone AI add-on
+        if (!isEnterprise && sel.plan !== 'ai-addon') {
+          if (sel.extraPages === '6-10') {
+            lines.push({ label: 'Additional Pages (6 \u2013 10 pages)', desc: '1\u20135 extra pages at $150/page', amount: '+$150 \u2013 $750', low: 150, high: 750 });
+          } else if (sel.extraPages === '11-15') {
+            lines.push({ label: 'Additional Pages (11 \u2013 15 pages)', desc: '6\u201310 extra pages at $150/page', amount: '+$900 \u2013 $1,500', low: 900, high: 1500 });
+          }
+        }
+
+        // Individual AI Features
+        var selectedAiNames = [];
+        if (sel.aiFeats['quote-gen']) {
+          selectedAiNames.push('AI Instant Quote Generator');
+          if (sel.plan === 'ai-addon') {
+            lines.push({ label: 'AI Instant Quote Generator', desc: 'Included in Standalone AI Add-On', amount: 'Included', low: 0, high: 0 });
+          } else {
+            lines.push({ label: 'AI Instant Quote Generator', desc: 'Bundled interactive estimator + lead logging', amount: '+$350', low: 350, high: 350 });
+          }
+        }
+        if (sel.aiFeats.chatbot) {
+          selectedAiNames.push('AI Chatbot / Virtual Assistant');
+          lines.push({ label: 'AI Chatbot / Virtual Assistant', desc: '24/7 FAQ & lead capture assistant', amount: '+$250', low: 250, high: 250 });
+        }
+        if (sel.aiFeats['lead-qual']) {
+          selectedAiNames.push('AI Lead Qualification');
+          lines.push({ label: 'AI Lead Qualification', desc: 'Automated scoring & routing notes', amount: '+$200', low: 200, high: 200 });
+        }
+        if (sel.aiFeats['appt-asst']) {
+          selectedAiNames.push('AI Appointment Assistant');
+          lines.push({ label: 'AI Appointment Assistant', desc: 'Guided slot selection & calendar handoff', amount: '+$250', low: 250, high: 250 });
+        }
+
+        // Branding / Content / Rush / Migration Add-ons
+        var addonSummaryNames = [];
+        if (sel.addons.branding) {
+          addonSummaryNames.push('Custom branding / logo polish (+$200)');
+          lines.push({ label: 'Custom Branding / Logo Polish', desc: 'Palette refinement, typography & logo cleanup', amount: '+$200', low: 200, high: 200 });
+        }
+        if (sel.addons.content) {
+          addonSummaryNames.push('Content creation (scoped)');
+          lines.push({ label: 'Content Creation (Text & Images)', desc: 'Confirmed during discovery call', amount: 'Scoped', low: 0, high: 0 });
+        }
+        if (sel.addons.rush) {
+          addonSummaryNames.push('Rush delivery 48h (+$250)');
+          lines.push({ label: 'Rush Delivery (48 Hours)', desc: 'Priority production queue', amount: '+$250', low: 250, high: 250 });
+        }
+        if (sel.addons.migration) {
+          addonSummaryNames.push('Bulk content migration (Custom scope)');
+          if (!isEnterprise) {
+            lines.push({ label: 'Content Migration (Existing Site)', desc: 'Custom scope based on page/media volume', amount: 'Custom scope', low: 0, high: 0 });
+          }
+        }
+
+        var totalLow = 0;
+        var totalHigh = 0;
+        lines.forEach(function (ln) {
+          totalLow += ln.low;
+          totalHigh += ln.high;
         });
-        pageCards.forEach(function (btn) {
-          var sel = btn.getAttribute('data-ai-pages') === estState.pages;
-          btn.classList.toggle('is-selected', sel);
-          btn.setAttribute('aria-checked', sel ? 'true' : 'false');
-        });
-        platformCards.forEach(function (btn) {
-          var sel = btn.getAttribute('data-ai-platform') === estState.platform;
-          btn.classList.toggle('is-selected', sel);
-          btn.setAttribute('aria-checked', sel ? 'true' : 'false');
-        });
-        addonRows.forEach(function (btn) {
-          var key = btn.getAttribute('data-ai-addon');
-          var sel = Boolean(estState.addons[key]);
-          btn.classList.toggle('is-selected', sel);
-          btn.setAttribute('aria-checked', sel ? 'true' : 'false');
-        });
-        nextAddonCards.forEach(function (btn) {
-          var key = btn.getAttribute('data-ai-toggle-addon');
-          var sel = Boolean(estState.addons[key]);
-          btn.classList.toggle('is-selected', sel);
-          btn.setAttribute('aria-pressed', sel ? 'true' : 'false');
-        });
+
+        var totalStr = isEnterprise
+          ? fmtUsd(totalLow) + '+'
+          : fmtRange(totalLow, totalHigh);
+
+        var paymentRows = [];
+        if (sel.plan === 'option-b' && !isEnterprise) {
+          paymentRows.push({ label: 'Initial Setup + One-Time Add-Ons', value: totalStr });
+          paymentRows.push({ label: 'Monthly Managed Subscription', value: '$79 \u2013 $99 / mo' });
+        } else if (isEnterprise) {
+          var depEnt = Math.round(totalLow * 0.5);
+          paymentRows.push({ label: '50% Deposit (to start)', value: fmtUsd(depEnt) + '+' });
+          paymentRows.push({ label: 'Remaining Balance (upon completion)', value: fmtUsd(totalLow - depEnt) + '+' });
+        } else {
+          var depLow = Math.round(totalLow * 0.5);
+          var depHigh = Math.round(totalHigh * 0.5);
+          var balLow = totalLow - depLow;
+          var balHigh = totalHigh - depHigh;
+          paymentRows.push({ label: '50% Deposit (to start)', value: fmtRange(depLow, depHigh) });
+          paymentRows.push({ label: 'Remaining Balance (upon completion)', value: fmtRange(balLow, balHigh) });
+        }
+
+        return {
+          pkgName: pkgName,
+          pkgSub: pkgSub,
+          pkgPriceHero: pkgPriceHero,
+          pkgMonthlyHero: pkgMonthlyHero,
+          careLabel: careLabel,
+          lines: lines,
+          totalStr: totalStr,
+          paymentRows: paymentRows,
+          summaryRows: [
+            { label: 'Website Type', value: sel.businessType },
+            { label: 'Structure', value: sel.structure.indexOf('One-page') !== -1 ? 'One-page (Scrolling)' : 'Multi-page (' + (sel.extraPages === 'up-to-5' ? 'Up to 5 core' : sel.extraPages) + ')' },
+            { label: 'Design', value: sel.design },
+            { label: 'Selected Features', value: sel.extraFeats.length ? sel.extraFeats.slice(0, 4).join(', ') + (sel.extraFeats.length > 4 ? ' +' + (sel.extraFeats.length - 4) + ' more' : '') : 'Core pages included' },
+            { label: 'AI Integration', value: selectedAiNames.length ? selectedAiNames.join(', ') : 'None selected' },
+            { label: 'Add-ons', value: addonSummaryNames.length ? addonSummaryNames.join(', ') : 'None' }
+          ]
+        };
       }
 
-      function renderEstimateView() {
-        var est = computeProjectEstimate();
-        if (estPlanTitleEl) estPlanTitleEl.textContent = est.planTitle;
-        if (estPlanSubEl) estPlanSubEl.textContent = est.planSub;
-        if (estRangeEl) estRangeEl.textContent = est.rangeStr;
-        if (estTimelineEl) estTimelineEl.textContent = est.timeline;
-        if (estAssumptionsEl) estAssumptionsEl.textContent = est.assumptionsText;
-        if (capturePlanNameEl) capturePlanNameEl.textContent = est.planTitle;
-        if (capturePlanPriceEl) capturePlanPriceEl.textContent = est.rangeStr;
+      function renderReceiptView() {
+        var sel = collectSelections();
+        var rec = calculateReceipt(sel);
 
-        if (estIncludedEl) {
-          estIncludedEl.innerHTML = '';
-          est.included.forEach(function (item) {
-            var li = document.createElement('li');
-            li.innerHTML = '<span class="ai-included-check" aria-hidden="true">&#10003;</span><span></span>';
-            li.lastChild.textContent = item;
-            estIncludedEl.appendChild(li);
+        if (recPkgNameEl) recPkgNameEl.textContent = rec.pkgName;
+        if (recPkgSubEl) recPkgSubEl.textContent = rec.pkgSub;
+        if (recPkgPriceEl) recPkgPriceEl.textContent = rec.pkgPriceHero;
+        if (recPkgMonthlyEl) recPkgMonthlyEl.textContent = rec.pkgMonthlyHero;
+        if (recTotalAmountEl) recTotalAmountEl.textContent = rec.totalStr;
+        if (recCarePriceEl) recCarePriceEl.textContent = rec.careLabel;
+        if (capturePlanNameEl) capturePlanNameEl.textContent = rec.pkgName;
+        if (capturePlanPriceEl) capturePlanPriceEl.textContent = rec.totalStr;
+
+        if (recSummaryEl) {
+          recSummaryEl.innerHTML = '';
+          rec.summaryRows.forEach(function (row) {
+            var div = document.createElement('div');
+            div.className = 'ai-summary-row';
+            var dt = document.createElement('dt');
+            dt.textContent = row.label;
+            var dd = document.createElement('dd');
+            dd.textContent = row.value;
+            div.appendChild(dt);
+            div.appendChild(dd);
+            recSummaryEl.appendChild(div);
           });
         }
 
-        if (estQuestionsEl) {
-          estQuestionsEl.innerHTML = '';
-          est.questions.forEach(function (q) {
-            var li = document.createElement('li');
-            li.textContent = q;
-            estQuestionsEl.appendChild(li);
+        if (recLineItemsEl) {
+          recLineItemsEl.innerHTML = '';
+          rec.lines.forEach(function (ln) {
+            var row = document.createElement('div');
+            row.className = 'ai-receipt-line';
+            var left = document.createElement('div');
+            left.className = 'ai-receipt-line-copy';
+            var st = document.createElement('strong');
+            st.textContent = ln.label;
+            var sp = document.createElement('span');
+            sp.textContent = ln.desc;
+            left.appendChild(st);
+            left.appendChild(sp);
+            var amt = document.createElement('span');
+            amt.className = 'ai-receipt-line-amt';
+            amt.textContent = ln.amount;
+            row.appendChild(left);
+            row.appendChild(amt);
+            recLineItemsEl.appendChild(row);
           });
         }
 
-        syncOptionUI();
-        return est;
+        if (recPaymentRowsEl) {
+          recPaymentRowsEl.innerHTML = '';
+          rec.paymentRows.forEach(function (pr) {
+            var row = document.createElement('div');
+            row.className = 'ai-pay-row';
+            var sp = document.createElement('span');
+            sp.textContent = pr.label;
+            var st = document.createElement('strong');
+            st.textContent = pr.value;
+            row.appendChild(sp);
+            row.appendChild(st);
+            recPaymentRowsEl.appendChild(row);
+          });
+        }
+
+        return { sel: sel, rec: rec };
+      }
+
+      function escapeHtml(str) {
+        return String(str || '')
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;');
+      }
+
+      function downloadReceiptHtml() {
+        var data = renderReceiptView();
+        var rec = data.rec;
+        var dateStr = new Date().toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' });
+        var linesHtml = rec.lines.map(function (ln) {
+          return '<tr><td style="padding:10px 0;border-bottom:1px solid #e4e4e7;"><strong>' + escapeHtml(ln.label) + '</strong><br><span style="color:#52525b;font-size:13px;">' + escapeHtml(ln.desc) + '</span></td><td style="padding:10px 0;border-bottom:1px solid #e4e4e7;text-align:right;font-weight:700;white-space:nowrap;">' + escapeHtml(ln.amount) + '</td></tr>';
+        }).join('');
+        var summaryHtml = rec.summaryRows.map(function (r) {
+          return '<tr><td style="padding:6px 0;color:#52525b;">' + escapeHtml(r.label) + '</td><td style="padding:6px 0;text-align:right;font-weight:600;">' + escapeHtml(r.value) + '</td></tr>';
+        }).join('');
+        var payHtml = rec.paymentRows.map(function (p) {
+          return '<tr><td style="padding:6px 0;color:#52525b;">' + escapeHtml(p.label) + '</td><td style="padding:6px 0;text-align:right;font-weight:700;">' + escapeHtml(p.value) + '</td></tr>';
+        }).join('');
+
+        var docHtml = '<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><title>Noel Ayala Website Estimate</title></head>' +
+          '<body style="font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:#faf8f5;color:#18181b;padding:32px 16px;margin:0;">' +
+          '<div style="max-width:680px;margin:0 auto;background:#ffffff;border:1px solid #d4d4d8;border-radius:16px;overflow:hidden;">' +
+          '<div style="background:linear-gradient(135deg,#4c1d95,#7c3aed);color:#fff;padding:24px 28px;">' +
+          '<div style="font-size:12px;font-weight:700;letter-spacing:0.08em;text-transform:uppercase;opacity:0.85;">Noel Ayala Web Services &bull; Preliminary Estimate</div>' +
+          '<h1 style="margin:6px 0 4px;font-size:24px;">' + escapeHtml(rec.pkgName) + '</h1>' +
+          '<div style="font-size:14px;opacity:0.9;">Generated ' + escapeHtml(dateStr) + ' &bull; https://noelayala.dev/</div>' +
+          '</div><div style="padding:24px 28px;">' +
+          '<h2 style="font-size:15px;margin:0 0 10px;color:#5b21b6;">Project Summary</h2>' +
+          '<table style="width:100%;border-collapse:collapse;font-size:14px;margin-bottom:22px;">' + summaryHtml + '</table>' +
+          '<h2 style="font-size:15px;margin:0 0 10px;color:#5b21b6;">Itemized Estimate</h2>' +
+          '<table style="width:100%;border-collapse:collapse;font-size:14px;margin-bottom:14px;">' + linesHtml + '</table>' +
+          '<div style="display:flex;justify-content:space-between;align-items:baseline;padding:12px 0;border-top:2px solid #7c3aed;font-size:18px;font-weight:800;"><span>Estimated Project Total</span><span style="color:#7c3aed;">' + escapeHtml(rec.totalStr) + '</span></div>' +
+          '<h2 style="font-size:15px;margin:18px 0 10px;color:#5b21b6;">Payment Breakdown &amp; Care Plan</h2>' +
+          '<table style="width:100%;border-collapse:collapse;font-size:14px;margin-bottom:14px;">' + payHtml +
+          '<tr><td style="padding:6px 0;color:#52525b;">Ongoing Care Plan</td><td style="padding:6px 0;text-align:right;font-weight:700;color:#7c3aed;">' + escapeHtml(rec.careLabel) + '</td></tr></table>' +
+          '<p style="font-size:12px;color:#52525b;border-top:1px solid #e4e4e7;padding-top:14px;margin:18px 0 0;">This is a preliminary, non-binding estimate. Final pricing is confirmed after a brief discovery review. Questions? Email support@noelayala.dev.</p>' +
+          '</div></div></body></html>';
+
+        var blob = new Blob([docHtml], { type: 'text/html;charset=utf-8' });
+        var dlUrl = URL.createObjectURL(blob);
+        var a = document.createElement('a');
+        a.href = dlUrl;
+        a.download = 'Noel-Ayala-Website-Estimate.html';
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        setTimeout(function () { URL.revokeObjectURL(dlUrl); }, 1000);
       }
 
       function updateStepperUI(step) {
         if (!stepperEl) return;
-        stepperEl.hidden = step === 5;
-        stepperSegs.forEach(function (seg) {
-          var segNum = Number(seg.getAttribute('data-ai-step-jump'));
-          var isActive = segNum === step;
-          var isDone = step > segNum || (step === 4 && segNum <= 3);
-          seg.classList.toggle('is-active', isActive);
-          seg.classList.toggle('is-done', isDone && !isActive);
-          if (isActive) {
-            seg.setAttribute('aria-current', 'step');
-          } else {
-            seg.removeAttribute('aria-current');
-          }
-          seg.disabled = !(isDone || segNum <= maxReachedStep);
+        stepperEl.hidden = step === 6;
+        stepperNodes.forEach(function (node) {
+          var n = Number(node.getAttribute('data-ai-step-jump'));
+          var isActive = n === step;
+          var isDone = step > n || (step === 5 && n <= 4);
+          node.classList.toggle('is-active', isActive);
+          node.classList.toggle('is-done', isDone && !isActive);
+          if (isActive) node.setAttribute('aria-current', 'step');
+          else node.removeAttribute('aria-current');
+          node.disabled = !(isDone || n <= maxReachedStep);
+        });
+        stepperLines.forEach(function (ln) {
+          var idx = Number(ln.getAttribute('data-ai-line'));
+          ln.classList.toggle('is-done', step > idx || step === 5);
         });
       }
 
       function showAiStep(step) {
         currentStep = step;
-        if (step <= 3 && step > maxReachedStep) maxReachedStep = step;
+        if (step <= 4 && step > maxReachedStep) maxReachedStep = step;
 
         if (step1El) step1El.hidden = step !== 1;
         if (step2El) step2El.hidden = step !== 2;
         if (step3El) step3El.hidden = step !== 3;
-        if (step4Form) step4Form.hidden = step !== 4;
-        if (successEl) successEl.hidden = step !== 5;
+        if (step4El) step4El.hidden = step !== 4;
+        if (step5Form) step5Form.hidden = step !== 5;
+        if (successEl) successEl.hidden = step !== 6;
 
         if (modalTitleEl && modalSubEl) {
           if (step === 1) {
-            modalTitleEl.textContent = 'Let\u2019s scope your website.';
-            modalSubEl.textContent = 'A few details help me recommend the right build and give you a realistic ballpark.';
+            modalTitleEl.textContent = 'Choose Your Website Plan';
+            modalSubEl.textContent = 'Build a transparent, itemized estimate in 4 quick steps \u2014 no commitment required.';
           } else if (step === 2) {
-            modalTitleEl.textContent = 'Let\u2019s scope your website.';
-            modalSubEl.textContent = 'A few quick details tighten your recommended plan and timeline.';
+            modalTitleEl.textContent = 'Tell Us About Your Project';
+            modalSubEl.textContent = 'A few quick details tailor your layout, page count, and scope.';
           } else if (step === 3) {
-            modalTitleEl.textContent = 'Let\u2019s scope your website.';
-            modalSubEl.textContent = 'Here\u2019s your estimated plan and next steps.';
+            modalTitleEl.textContent = 'Select Your Website Features';
+            modalSubEl.textContent = 'Core pages are included. Add optional AI tools, branding, or rush delivery below.';
           } else if (step === 4) {
-            modalTitleEl.textContent = 'Almost done.';
-            modalSubEl.textContent = 'Share your best contact details and I\u2019ll send your tailored proposal.';
+            modalTitleEl.textContent = 'Your Website Estimate';
+            modalSubEl.textContent = 'Review your itemized estimate, payment split, and ongoing care plan.';
+          } else if (step === 5) {
+            modalTitleEl.textContent = 'Request Formal Proposal';
+            modalSubEl.textContent = 'Share your best contact details and Noel will send your formal proposal.';
           } else {
-            modalTitleEl.textContent = 'Proposal Request Sent!';
+            modalTitleEl.textContent = 'Formal Proposal Requested!';
             modalSubEl.textContent = 'Everything is on Noel\u2019s desk \u2014 no obligation or pushy follow-ups.';
           }
         }
 
         updateStepperUI(step);
-        if (step === 3 || step === 4) renderEstimateView();
+        if (step === 4 || step === 5) renderReceiptView();
 
         var aiBody = aiQuoteModal.querySelector('.ai-quote-body');
         if (aiBody) aiBody.scrollTop = 0;
@@ -913,73 +1035,48 @@
       }
 
       function clearStageTimers() {
-        while (stageTimers.length) {
-          clearTimeout(stageTimers.pop());
-        }
+        while (stageTimers.length) clearTimeout(stageTimers.pop());
       }
 
       function startThinkingStages() {
         clearStageTimers();
         if (thinkingPanel) thinkingPanel.hidden = false;
         if (thinkingTitle) thinkingTitle.textContent = 'Dusting off our latest studio rate sheet...';
-        if (thinkingSub) thinkingSub.textContent = 'Preparing your tailored estimate & scope notes';
+        if (thinkingSub) thinkingSub.textContent = 'Preparing your itemized estimate & payment breakdown';
         stageTimers.push(setTimeout(function () {
           if (thinkingTitle) thinkingTitle.textContent = 'Crunching numbers on a pocket abacus...';
         }, 1800));
         stageTimers.push(setTimeout(function () {
-          if (thinkingTitle) thinkingTitle.textContent = 'Polishing your recommended build plan...';
+          if (thinkingTitle) thinkingTitle.textContent = 'Formatting your itemized project receipt...';
         }, 4200));
       }
 
-      function buildStructuredPrompt() {
-        var parts = [
-          'Goal: ' + getGoalLabel(estState.goal),
-          'Page count: ' + getPageLabel(estState.pages),
-          'Current platform: ' + estState.platform
-        ];
-        var addons = getSelectedAddonLabels();
-        if (addons.length) parts.push('Add-ons: ' + addons.join(', '));
-        var urlVal = urlInput ? urlInput.value.trim() : '';
-        if (urlVal) parts.push('Current URL: ' + urlVal);
-        var ctxVal = promptInput ? promptInput.value.trim() : '';
-        if (ctxVal) parts.push('Project context: ' + ctxVal);
-        return parts.join('\n');
-      }
-
-      function detectGoalFromPrefill(prefillText) {
+      function detectPlanFromPrefill(prefillText) {
         var low = String(prefillText || '').toLowerCase();
-        if (!low) return 'new-website';
-        if (low.indexOf('tier 1') !== -1 || low.indexOf('add-on') !== -1 || low.indexOf('add an ai') !== -1 || low.indexOf('add a tier 1') !== -1) {
+        if (!low) return 'option-a';
+        if (low.indexOf('tier 1') !== -1 || low.indexOf('add-on') !== -1 || low.indexOf('existing') !== -1 || low.indexOf('demo ai quote engine') !== -1) {
           return 'ai-addon';
         }
-        if (low.indexOf('redesign') !== -1 || low.indexOf('modernize') !== -1 || low.indexOf('existing') !== -1) {
-          return 'redesign';
+        if (low.indexOf('option b') !== -1 || low.indexOf('zero-upfront') !== -1 || low.indexOf('subscription') !== -1) {
+          return 'option-b';
         }
-        return 'new-website';
+        if (low.indexOf('option c') !== -1 || low.indexOf('one-and-done') !== -1 || low.indexOf('ownership') !== -1) {
+          return 'option-c';
+        }
+        return 'option-a';
       }
 
       function openAiQuoteModal(trigger, demoId, prefillPrompt) {
         lastTriggerEl = trigger || document.activeElement;
         aiEnrichment = null;
         maxReachedStep = 1;
-        estState.goal = detectGoalFromPrefill(prefillPrompt);
-        estState.pages = 'up-to-5';
-        estState.platform = 'Other / Not sure';
-        estState.addons.branding = false;
-        estState.addons.migration = false;
-        estState.addons.rush = false;
-
+        selectedPlan = detectPlanFromPrefill(prefillPrompt);
         if (promptInput) promptInput.value = prefillPrompt || '';
         if (urlInput) urlInput.value = '';
-        if (quickAnswersInput) quickAnswersInput.value = '';
-        if (estEnrichStatusEl) {
-          estEnrichStatusEl.textContent = '';
-          estEnrichStatusEl.hidden = true;
-        }
+        if (estEnrichStatusEl) estEnrichStatusEl.hidden = true;
         setErr(step1Err, '');
-        setErr(step2Err, '');
-        setErr(step4Err, '');
-        syncOptionUI();
+        setErr(step5Err, '');
+        syncPlanCardsUI();
         showAiStep(1);
 
         if (typeof aiQuoteModal.showModal === 'function') {
@@ -1004,7 +1101,6 @@
         }
       }
 
-      // Open triggers (hero, nav, packages, floating sidebar, demo cards)
       document.querySelectorAll('[data-open-ai-quote]').forEach(function (btn) {
         btn.addEventListener('click', function () {
           openAiQuoteModal(btn, '');
@@ -1033,92 +1129,64 @@
       if (closeAiBtn) closeAiBtn.addEventListener('click', closeAiQuoteModal);
       if (doneBtn) doneBtn.addEventListener('click', closeAiQuoteModal);
 
-      // Lock Escape & outside clicks so visitors only close via X or explicit modal buttons
       aiQuoteModal.addEventListener('cancel', function (e) {
         e.preventDefault();
       });
 
-      // Stepper jump-back clicks
-      stepperSegs.forEach(function (seg) {
-        seg.addEventListener('click', function () {
-          var targetStep = Number(seg.getAttribute('data-ai-step-jump'));
+      stepperNodes.forEach(function (node) {
+        node.addEventListener('click', function () {
+          var targetStep = Number(node.getAttribute('data-ai-step-jump'));
           if (targetStep && targetStep <= maxReachedStep && targetStep !== currentStep) {
             showAiStep(targetStep);
           }
         });
       });
 
-      // Step 1 option cards
-      goalCards.forEach(function (btn) {
+      planCards.forEach(function (btn) {
         btn.addEventListener('click', function () {
-          estState.goal = btn.getAttribute('data-ai-goal') || 'new-website';
-          syncOptionUI();
+          selectedPlan = btn.getAttribute('data-ai-plan') || 'option-a';
+          syncPlanCardsUI();
         });
       });
 
-      // Step 2 option cards & add-on checkboxes
-      pageCards.forEach(function (btn) {
-        btn.addEventListener('click', function () {
-          estState.pages = btn.getAttribute('data-ai-pages') || 'up-to-5';
-          syncOptionUI();
+      if (step1NextBtn) step1NextBtn.addEventListener('click', function () { showAiStep(2); });
+      if (step2BackBtn) step2BackBtn.addEventListener('click', function () { showAiStep(1); });
+      if (step2NextBtn) step2NextBtn.addEventListener('click', function () { showAiStep(3); });
+      if (step3BackBtn) step3BackBtn.addEventListener('click', function () { showAiStep(2); });
+      if (step4BackBtn) step4BackBtn.addEventListener('click', function () { showAiStep(3); });
+      if (downloadQuoteBtn) downloadQuoteBtn.addEventListener('click', downloadReceiptHtml);
+      if (openProposalBtn) {
+        openProposalBtn.addEventListener('click', function () {
+          setErr(step5Err, '');
+          showAiStep(5);
+          if (bookName) bookName.focus({ preventScroll: true });
         });
-      });
-
-      platformCards.forEach(function (btn) {
-        btn.addEventListener('click', function () {
-          estState.platform = btn.getAttribute('data-ai-platform') || 'Other / Not sure';
-          syncOptionUI();
-        });
-      });
-
-      addonRows.forEach(function (btn) {
-        btn.addEventListener('click', function () {
-          var key = btn.getAttribute('data-ai-addon');
-          if (!key) return;
-          estState.addons[key] = !estState.addons[key];
-          syncOptionUI();
-        });
-      });
-
-      // Step 3 live Optional Next Steps add-on toggles
-      nextAddonCards.forEach(function (btn) {
-        btn.addEventListener('click', function () {
-          var key = btn.getAttribute('data-ai-toggle-addon');
-          if (!key) return;
-          estState.addons[key] = !estState.addons[key];
-          renderEstimateView();
-        });
-      });
-
-      // Step 1 -> Step 2
-      if (step1NextBtn) {
-        step1NextBtn.addEventListener('click', function () {
-          setErr(step1Err, '');
-          showAiStep(2);
+      }
+      if (step5BackBtn) {
+        step5BackBtn.addEventListener('click', function () {
+          setErr(step5Err, '');
+          showAiStep(4);
         });
       }
 
-      // Step 2 -> Step 1
-      if (step2BackBtn) {
-        step2BackBtn.addEventListener('click', function () {
-          setErr(step2Err, '');
-          showAiStep(1);
-        });
-      }
-
-      // Step 2 -> Step 3 (with live POST /quote AI enrichment & instant deterministic fallback)
-      if (step2NextBtn) {
-        step2NextBtn.addEventListener('click', function () {
-          setErr(step2Err, '');
-          step2NextBtn.disabled = true;
-          if (step2BackBtn) step2BackBtn.disabled = true;
-          if (step2NextLabel) step2NextLabel.textContent = 'Building Estimate...';
+      // Step 3 -> Step 4 with live POST /quote enrichment & non-blocking deterministic receipt
+      if (step3NextBtn) {
+        step3NextBtn.addEventListener('click', function () {
+          step3NextBtn.disabled = true;
+          if (step3BackBtn) step3BackBtn.disabled = true;
+          if (step3NextLabel) step3NextLabel.textContent = 'Building Estimate...';
           startThinkingStages();
 
-          var payload = {
-            prompt: buildStructuredPrompt(),
-            zip: buildLocationWithTimezone()
-          };
+          var data = renderReceiptView();
+          var promptLines = [
+            'Selected Plan: ' + data.rec.pkgName,
+            'Deterministic Total: ' + data.rec.totalStr,
+            'Business Type: ' + data.sel.businessType,
+            'Structure: ' + data.sel.structure + ' (' + data.sel.extraPages + ')',
+            'Design: ' + data.sel.design
+          ];
+          if (data.sel.url) promptLines.push('Current URL: ' + data.sel.url);
+          if (data.sel.context) promptLines.push('Context: ' + data.sel.context);
 
           var controller = typeof AbortController !== 'undefined' ? new AbortController() : null;
           var timeoutId = controller ? setTimeout(function () { controller.abort(); }, QUOTE_TIMEOUT_MS) : null;
@@ -1126,12 +1194,15 @@
           fetch(AI_API_BASE + '/quote', {
             method: 'POST',
             headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
-            body: JSON.stringify(payload),
+            body: JSON.stringify({
+              prompt: promptLines.join('\n'),
+              zip: buildLocationWithTimezone()
+            }),
             signal: controller ? controller.signal : undefined
           })
             .then(function (resp) {
-              return resp.json().catch(function () { return {}; }).then(function (data) {
-                return { ok: resp.ok, data: data };
+              return resp.json().catch(function () { return {}; }).then(function (json) {
+                return { ok: resp.ok, data: json };
               });
             })
             .then(function (res) {
@@ -1141,10 +1212,7 @@
                   lastEdgeGeo = res.data.edgeGeo;
                   updateTzNote();
                 }
-                if (estEnrichStatusEl) {
-                  estEnrichStatusEl.textContent = 'AI Scope Checked';
-                  estEnrichStatusEl.hidden = false;
-                }
+                if (estEnrichStatusEl) estEnrichStatusEl.hidden = false;
               } else {
                 aiEnrichment = null;
                 if (estEnrichStatusEl) estEnrichStatusEl.hidden = true;
@@ -1158,43 +1226,19 @@
               if (timeoutId) clearTimeout(timeoutId);
               clearStageTimers();
               if (thinkingPanel) thinkingPanel.hidden = true;
-              step2NextBtn.disabled = false;
-              if (step2BackBtn) step2BackBtn.disabled = false;
-              if (step2NextLabel) step2NextLabel.textContent = 'Continue \u2192';
-              showAiStep(3);
+              step3NextBtn.disabled = false;
+              if (step3BackBtn) step3BackBtn.disabled = false;
+              if (step3NextLabel) step3NextLabel.textContent = 'Next: Your Estimate \u2192';
+              showAiStep(4);
             });
         });
       }
 
-      // Step 3 -> Step 2
-      if (step3BackBtn) {
-        step3BackBtn.addEventListener('click', function () {
-          showAiStep(2);
-        });
-      }
-
-      // Step 3 -> Step 4 (Proposal Contact Capture)
-      if (step3ProposalBtn) {
-        step3ProposalBtn.addEventListener('click', function () {
-          setErr(step4Err, '');
-          showAiStep(4);
-          if (bookName) bookName.focus({ preventScroll: true });
-        });
-      }
-
-      // Step 4 -> Step 3
-      if (step4BackBtn) {
-        step4BackBtn.addEventListener('click', function () {
-          setErr(step4Err, '');
-          showAiStep(3);
-        });
-      }
-
-      // Step 4 Submit -> POST /book with full structured summary + Column J aiNotes
-      if (step4Form) {
-        step4Form.addEventListener('submit', function (e) {
+      // Step 5 Submit -> POST /book with full itemized receipt + Column J aiNotes
+      if (step5Form) {
+        step5Form.addEventListener('submit', function (e) {
           e.preventDefault();
-          setErr(step4Err, '');
+          setErr(step5Err, '');
 
           var nameVal = bookName ? bookName.value.trim() : '';
           var phoneVal = bookPhone ? bookPhone.value.trim() : '';
@@ -1202,44 +1246,50 @@
           var windowVal = bookWindow ? bookWindow.value.trim() : '';
 
           if (!nameVal || (!phoneVal && !emailVal)) {
-            setErr(step4Err, 'Please enter your name and at least a phone number or email.');
+            setErr(step5Err, 'Please enter your name and at least a phone number or email.');
             if (!nameVal && bookName) bookName.focus({ preventScroll: true });
             else if (bookPhone) bookPhone.focus({ preventScroll: true });
             return;
           }
 
           if (bookBtn) bookBtn.disabled = true;
-          if (step4BackBtn) step4BackBtn.disabled = true;
+          if (step5BackBtn) step5BackBtn.disabled = true;
           if (bookBtnLabel) bookBtnLabel.textContent = 'Sending Proposal Request...';
           if (bookThinkingPanel) bookThinkingPanel.hidden = false;
 
-          var est = computeProjectEstimate();
-          var quickAns = quickAnswersInput ? quickAnswersInput.value.trim() : '';
+          var data = renderReceiptView();
+          var sel = data.sel;
+          var rec = data.rec;
+
           var summaryParts = [
-            'Goal: ' + getGoalLabel(estState.goal),
-            'Pages: ' + getPageLabel(estState.pages),
-            'Platform: ' + estState.platform
+            'Plan: ' + rec.pkgName,
+            'Business: ' + sel.businessType,
+            'Structure: ' + sel.structure,
+            'Pages: ' + sel.extraPages
           ];
-          var addons = getSelectedAddonLabels();
-          if (addons.length) summaryParts.push('Add-Ons: ' + addons.join(', '));
-          if (urlInput && urlInput.value.trim()) summaryParts.push('URL: ' + urlInput.value.trim());
-          if (promptInput && promptInput.value.trim()) summaryParts.push('Context: ' + promptInput.value.trim());
-          if (quickAns) summaryParts.push('Quick Answers: ' + quickAns);
+          if (sel.goals.length) summaryParts.push('Goals: ' + sel.goals.join(', '));
+          if (sel.url) summaryParts.push('URL: ' + sel.url);
+          if (sel.context) summaryParts.push('Context: ' + sel.context);
+
+          var lineSummary = rec.lines.map(function (ln) {
+            return ln.label + ' (' + ln.amount + ')';
+          }).join(' | ');
+          var paySummary = rec.paymentRows.map(function (pr) {
+            return pr.label + ': ' + pr.value;
+          }).join(' | ');
 
           var aiNotesParts = [
-            'Recommended Plan: ' + est.planTitle,
-            'Timeline: ' + est.timeline,
-            'Included: ' + est.included.join(' | '),
-            'Scope Assumptions: ' + est.assumptionsText
+            'Package: ' + rec.pkgName,
+            'Itemized: ' + lineSummary,
+            'Total: ' + rec.totalStr,
+            'Payments: ' + paySummary,
+            'Care Plan: ' + rec.careLabel,
+            'Design: ' + sel.design,
+            'Branding/Content: ' + sel.readiness
           ];
-          if (est.questions.length) {
-            aiNotesParts.push('Follow-Up Qs Shown: ' + est.questions.join(' | '));
-          }
-          if (quickAns) {
-            aiNotesParts.push('Visitor Answers: ' + quickAns);
-          }
+          if (sel.extraFeats.length) aiNotesParts.push('Features: ' + sel.extraFeats.join(', '));
           if (aiEnrichment && Array.isArray(aiEnrichment.summaryBullets) && aiEnrichment.summaryBullets.length) {
-            aiNotesParts.push('AI Scope Notes: ' + aiEnrichment.summaryBullets.join(' | '));
+            aiNotesParts.push('AI Notes: ' + aiEnrichment.summaryBullets.join(' | '));
           }
 
           var bookPayload = {
@@ -1248,7 +1298,7 @@
             email: emailVal,
             zip: buildLocationWithTimezone(),
             summary: summaryParts.join(' | '),
-            estimateRange: est.rangeStr,
+            estimateRange: rec.totalStr + ' (' + rec.careLabel + ')',
             preferredWindow: formatPreferredWindowWithPht(windowVal),
             aiNotes: aiNotesParts.join(' || ')
           };
@@ -1259,35 +1309,34 @@
             body: JSON.stringify(bookPayload)
           })
             .then(function (resp) {
-              return resp.json().catch(function () { return {}; }).then(function (data) {
-                return { ok: resp.ok, data: data };
+              return resp.json().catch(function () { return {}; }).then(function (json) {
+                return { ok: resp.ok, data: json };
               });
             })
             .then(function (res) {
               if (!res.ok || !res.data || !res.data.ok) {
-                setErr(step4Err, (res.data && res.data.error) || 'Could not submit proposal request right now. Please try again.');
+                setErr(step5Err, (res.data && res.data.error) || 'Could not submit proposal request right now. Please try again.');
                 return;
               }
               if (leadIdEl) {
                 leadIdEl.textContent = res.data.leadId ? 'Reference: ' + res.data.leadId : '';
               }
-              step4Form.reset();
-              showAiStep(5);
+              step5Form.reset();
+              showAiStep(6);
               if (doneBtn) doneBtn.focus({ preventScroll: true });
             })
             .catch(function () {
-              setErr(step4Err, 'Connection issue while sending request. Please try again or email support@noelayala.dev.');
+              setErr(step5Err, 'Connection issue while sending request. Please try again or email support@noelayala.dev.');
             })
             .finally(function () {
               if (bookThinkingPanel) bookThinkingPanel.hidden = true;
               if (bookBtn) bookBtn.disabled = false;
-              if (step4BackBtn) step4BackBtn.disabled = false;
-              if (bookBtnLabel) bookBtnLabel.textContent = 'Send My Proposal Request \u2192';
+              if (step5BackBtn) step5BackBtn.disabled = false;
+              if (bookBtnLabel) bookBtnLabel.textContent = 'Send Formal Proposal Request \u2192';
             });
         });
       }
 
-      // Expose agency handoff helper for dedicated client demo guided modals
       window.__openAgencyQuotePrefilled = function (triggerEl, prefillText) {
         openAiQuoteModal(triggerEl, '', prefillText);
       };

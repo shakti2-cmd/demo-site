@@ -5299,10 +5299,10 @@ a {
 }
 
 /* ==========================================================================
-   3-Step Guided AI Project Estimator (#aiQuoteModal v0.152.0) — Dark & Light
+   4-Step Guided AI Project Estimator & Receipt (#aiQuoteModal v0.153.0)
    ========================================================================== */
 #aiQuoteModal.ai-quote-modal {
-  width: min(720px, calc(100vw - 1.5rem));
+  width: min(860px, calc(100vw - 1.5rem));
   border-radius: 18px;
   border: 1px solid var(--border);
   background: var(--surface);
@@ -5310,7 +5310,7 @@ a {
 }
 
 #aiQuoteModal .ai-quote-head {
-  padding: 1.35rem 1.5rem 1.05rem;
+  padding: 1.25rem 1.5rem 0.9rem;
   border-bottom: none;
   background: var(--surface);
 }
@@ -5323,166 +5323,174 @@ a {
   display: inline-flex;
   align-items: center;
   gap: 0.4rem;
-  padding: 0.28rem 0.72rem;
+  padding: 0.26rem 0.7rem;
   border-radius: 999px;
   background: var(--badge-bg);
   color: var(--badge-fg);
   font-size: 0.7rem;
   font-weight: 800;
   letter-spacing: 0.08em;
-  margin-bottom: 0.55rem;
+  margin-bottom: 0.45rem;
 }
 
 #aiQuoteModal .ai-quote-title {
-  font-size: 1.48rem;
+  font-size: 1.42rem;
   font-weight: 800;
   letter-spacing: -0.02em;
   line-height: 1.2;
 }
 
 #aiQuoteModal .ai-quote-sub {
-  margin-top: 0.32rem;
-  font-size: 0.9rem;
+  margin-top: 0.25rem;
+  font-size: 0.88rem;
   line-height: 1.45;
   color: var(--text-muted);
 }
 
-/* 3-Segment Chevron/Pill Stepper Bar */
-#aiQuoteModal .ai-stepper {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 0.45rem;
-  padding: 0 1.5rem 1rem;
+/* 4-Node Connected Horizontal Stepper Bar */
+#aiQuoteModal .ai-stepper-4 {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.35rem;
+  padding: 0.15rem 1.5rem 1rem;
   border-bottom: 1px solid var(--border-subtle);
   background: var(--surface);
 }
 
-#aiQuoteModal .ai-stepper[hidden] {
+#aiQuoteModal .ai-stepper-4[hidden] {
   display: none;
 }
 
-#aiQuoteModal .ai-stepper-seg {
+#aiQuoteModal .ai-node {
   display: inline-flex;
   align-items: center;
-  justify-content: center;
-  gap: 0.5rem;
-  min-height: 40px;
-  padding: 0.45rem 0.75rem;
-  border-radius: 10px;
-  border: 1px solid var(--border-subtle);
-  background: var(--surface-alt);
+  gap: 0.48rem;
+  padding: 0.25rem 0.35rem;
+  border: none;
+  border-radius: 999px;
+  background: transparent;
   color: var(--text-muted);
   font-family: var(--font-sans);
-  font-size: 0.84rem;
+  font-size: 0.81rem;
   font-weight: 700;
   cursor: default;
-  transition: background 0.16s ease, border-color 0.16s ease, color 0.16s ease, transform 0.12s ease;
+  white-space: nowrap;
+  flex-shrink: 0;
+  transition: color 0.15s ease;
 }
 
-#aiQuoteModal .ai-stepper-num,
-#aiQuoteModal .ai-stepper-check {
-  width: 22px;
-  height: 22px;
+#aiQuoteModal .ai-node-circle {
+  width: 28px;
+  height: 28px;
   border-radius: 999px;
+  border: 2px solid var(--border);
+  background: var(--surface-alt);
+  color: var(--text-muted);
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  font-size: 0.75rem;
+  font-size: 0.78rem;
   font-weight: 800;
   flex-shrink: 0;
+  transition: background 0.16s ease, border-color 0.16s ease, color 0.16s ease;
 }
 
-#aiQuoteModal .ai-stepper-num {
-  background: var(--border-subtle);
-  color: var(--text-muted);
-}
-
-#aiQuoteModal .ai-stepper-check {
+#aiQuoteModal .ai-node-check {
   display: none;
 }
 
-#aiQuoteModal .ai-stepper-seg.is-active {
-  background: linear-gradient(135deg, #6D28D9 0%, #7C3AED 100%);
-  border-color: #6D28D9;
+#aiQuoteModal .ai-node.is-active {
+  color: var(--text);
+}
+
+#aiQuoteModal .ai-node.is-active .ai-node-circle {
+  background: var(--accent);
+  border-color: var(--accent);
   color: #FFFFFF;
-  box-shadow: 0 6px 16px rgba(109, 40, 217, 0.28);
+  box-shadow: 0 0 0 4px var(--badge-bg);
 }
 
-#aiQuoteModal .ai-stepper-seg.is-active .ai-stepper-num {
-  background: #FFFFFF;
-  color: #6D28D9;
-}
-
-#aiQuoteModal .ai-stepper-seg.is-done {
-  background: var(--badge-bg);
-  border-color: rgba(124, 58, 237, 0.35);
-  color: var(--badge-fg);
+#aiQuoteModal .ai-node.is-done {
+  color: var(--accent);
   cursor: pointer;
 }
 
-#aiQuoteModal .ai-stepper-seg.is-done:hover {
-  border-color: var(--accent);
-}
-
-#aiQuoteModal .ai-stepper-seg.is-done .ai-stepper-num {
-  display: none;
-}
-
-#aiQuoteModal .ai-stepper-seg.is-done .ai-stepper-check {
-  display: inline-flex;
+#aiQuoteModal .ai-node.is-done .ai-node-circle {
   background: var(--accent);
+  border-color: var(--accent);
   color: #FFFFFF;
 }
 
-#aiQuoteModal .ai-stepper-seg:focus-visible,
-#aiQuoteModal .ai-goal-card:focus-visible,
-#aiQuoteModal .ai-detail-card:focus-visible,
-#aiQuoteModal .ai-platform-card:focus-visible,
-#aiQuoteModal .ai-addon-row:focus-visible,
-#aiQuoteModal .ai-next-card:focus-visible {
-  outline: 2px solid var(--accent);
-  outline-offset: 2px;
+#aiQuoteModal .ai-node.is-done .ai-node-num {
+  display: none;
+}
+
+#aiQuoteModal .ai-node.is-done .ai-node-check {
+  display: block;
+}
+
+#aiQuoteModal .ai-node-line {
+  flex: 1;
+  height: 2px;
+  min-width: 12px;
+  border-radius: 999px;
+  background: var(--border-subtle);
+  transition: background 0.18s ease;
+}
+
+#aiQuoteModal .ai-node-line.is-done {
+  background: var(--accent);
 }
 
 #aiQuoteModal .ai-quote-body {
-  padding: 1.25rem 1.5rem 1.45rem;
+  padding: 1.2rem 1.5rem 1.45rem;
   overflow-y: auto;
 }
 
-#aiQuoteModal .ai-q-block {
+#aiQuoteModal .ai-step-intro {
   display: flex;
   flex-direction: column;
-  gap: 0.6rem;
+  gap: 0.15rem;
 }
 
-#aiQuoteModal .ai-q-heading {
-  font-size: 0.92rem;
-  font-weight: 700;
-  color: var(--text);
+#aiQuoteModal .ai-step-intro--row {
+  flex-direction: row;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 0.75rem;
+  flex-wrap: wrap;
 }
 
-#aiQuoteModal .ai-step2-title {
+#aiQuoteModal .ai-step-kicker {
+  font-size: 0.74rem;
+  font-weight: 800;
+  letter-spacing: 0.07em;
+  text-transform: uppercase;
+  color: var(--accent);
+}
+
+#aiQuoteModal .ai-step-heading {
   font-family: var(--font-display);
-  font-size: 1.15rem;
+  font-size: 1.18rem;
   font-weight: 800;
   color: var(--text);
-  margin-bottom: -0.15rem;
 }
 
-/* Step 1 Radio Goal Cards */
-#aiQuoteModal .ai-goal-list {
+/* Step 1 Plan Selector Cards */
+#aiQuoteModal .ai-plan-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.75rem;
+}
+
+#aiQuoteModal .ai-plan-opt {
   display: flex;
   flex-direction: column;
-  gap: 0.6rem;
-}
-
-#aiQuoteModal .ai-goal-card {
-  width: 100%;
-  display: flex;
-  align-items: center;
-  gap: 0.9rem;
-  padding: 0.9rem 1rem;
-  border-radius: 12px;
+  align-items: flex-start;
+  gap: 0.4rem;
+  padding: 0.95rem 1rem;
+  border-radius: 13px;
   border: 1.5px solid var(--border-subtle);
   background: var(--surface-alt);
   color: var(--text);
@@ -5492,20 +5500,27 @@ a {
   transition: border-color 0.15s ease, background 0.15s ease, box-shadow 0.15s ease;
 }
 
-#aiQuoteModal .ai-goal-card:hover {
+#aiQuoteModal .ai-plan-opt:hover {
   border-color: var(--accent);
 }
 
-#aiQuoteModal .ai-goal-card.is-selected {
+#aiQuoteModal .ai-plan-opt.is-selected {
   border-color: var(--accent);
   background: var(--badge-bg);
   box-shadow: 0 0 0 1px var(--accent);
 }
 
-#aiQuoteModal .ai-goal-icon {
-  width: 40px;
-  height: 40px;
-  border-radius: 10px;
+#aiQuoteModal .ai-plan-opt-top {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 0.55rem;
+}
+
+#aiQuoteModal .ai-plan-opt-icon {
+  width: 34px;
+  height: 34px;
+  border-radius: 9px;
   background: var(--surface);
   border: 1px solid var(--border-subtle);
   color: var(--accent);
@@ -5515,33 +5530,25 @@ a {
   flex-shrink: 0;
 }
 
-#aiQuoteModal .ai-goal-card.is-selected .ai-goal-icon {
+#aiQuoteModal .ai-plan-opt.is-selected .ai-plan-opt-icon {
   background: var(--accent);
   border-color: var(--accent);
   color: #FFFFFF;
 }
 
-#aiQuoteModal .ai-goal-copy {
-  display: flex;
-  flex-direction: column;
-  gap: 0.15rem;
-  flex: 1;
-  min-width: 0;
-}
-
-#aiQuoteModal .ai-goal-title {
-  font-size: 0.94rem;
-  font-weight: 700;
-  color: var(--text);
-}
-
-#aiQuoteModal .ai-goal-desc {
-  font-size: 0.82rem;
-  color: var(--text-muted);
-  line-height: 1.38;
+#aiQuoteModal .ai-plan-opt-badge {
+  padding: 0.16rem 0.55rem;
+  border-radius: 999px;
+  background: var(--accent);
+  color: #FFFFFF;
+  font-size: 0.68rem;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
 }
 
 #aiQuoteModal .ai-radio-dot {
+  margin-left: auto;
   width: 20px;
   height: 20px;
   border-radius: 999px;
@@ -5551,17 +5558,482 @@ a {
   position: relative;
 }
 
-#aiQuoteModal .ai-goal-card.is-selected .ai-radio-dot {
+#aiQuoteModal .ai-plan-opt.is-selected .ai-radio-dot {
   border-color: var(--accent);
   background: var(--accent);
 }
 
-#aiQuoteModal .ai-goal-card.is-selected .ai-radio-dot::after {
+#aiQuoteModal .ai-plan-opt.is-selected .ai-radio-dot::after {
   content: '';
   position: absolute;
   inset: 4px;
   border-radius: 999px;
   background: #FFFFFF;
+}
+
+#aiQuoteModal .ai-plan-opt-title {
+  font-size: 0.94rem;
+  font-weight: 800;
+  color: var(--text);
+  line-height: 1.25;
+}
+
+#aiQuoteModal .ai-plan-opt-price {
+  font-size: 0.88rem;
+  font-weight: 800;
+  color: var(--accent);
+}
+
+#aiQuoteModal .ai-plan-opt-desc {
+  font-size: 0.8rem;
+  color: var(--text-muted);
+  line-height: 1.4;
+}
+
+#aiQuoteModal .ai-plan-opt-pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+  margin-top: 0.15rem;
+}
+
+#aiQuoteModal .ai-plan-opt-pills span {
+  font-size: 0.71rem;
+  font-weight: 700;
+  padding: 0.16rem 0.5rem;
+  border-radius: 999px;
+  background: var(--surface);
+  border: 1px solid var(--border-subtle);
+  color: var(--text-muted);
+}
+
+/* Shared 2-Column Grids & Icon-Badged Panels */
+#aiQuoteModal .ai-two-col {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.85rem;
+  align-items: stretch;
+}
+
+#aiQuoteModal .ai-card-panel {
+  padding: 0.95rem 1.05rem;
+  border-radius: 13px;
+  border: 1px solid var(--border-subtle);
+  background: var(--surface-alt);
+  display: flex;
+  flex-direction: column;
+  gap: 0.7rem;
+}
+
+#aiQuoteModal .ai-card-panel-head {
+  display: flex;
+  align-items: center;
+  gap: 0.55rem;
+}
+
+#aiQuoteModal .ai-card-panel-head--between {
+  justify-content: space-between;
+}
+
+#aiQuoteModal .ai-card-head-left {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.55rem;
+}
+
+#aiQuoteModal .ai-card-icon {
+  width: 30px;
+  height: 30px;
+  border-radius: 8px;
+  background: var(--badge-bg);
+  color: var(--accent);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+#aiQuoteModal .ai-card-title {
+  font-size: 0.9rem;
+  font-weight: 700;
+  color: var(--text);
+  line-height: 1.3;
+}
+
+#aiQuoteModal .ai-included-pill {
+  padding: 0.18rem 0.6rem;
+  border-radius: 999px;
+  background: rgba(16, 185, 129, 0.16);
+  color: #10b981;
+  border: 1px solid rgba(16, 185, 129, 0.35);
+  font-size: 0.72rem;
+  font-weight: 800;
+}
+
+[data-theme="light"] #aiQuoteModal .ai-included-pill {
+  background: #ecfdf5;
+  color: #047857;
+  border-color: #a7f3d0;
+}
+
+/* Form Stacks & Check/Radio Items */
+#aiQuoteModal .ai-q-block {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+#aiQuoteModal .ai-q-heading {
+  font-size: 0.88rem;
+  font-weight: 700;
+  color: var(--text);
+}
+
+#aiQuoteModal .ai-check-stack,
+#aiQuoteModal .ai-radio-stack,
+#aiQuoteModal .ai-priced-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 0.42rem;
+}
+
+#aiQuoteModal .ai-radio-grid-2,
+#aiQuoteModal .ai-check-grid-2 {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.45rem 0.75rem;
+}
+
+#aiQuoteModal .ai-check-item,
+#aiQuoteModal .ai-radio-item,
+#aiQuoteModal .ai-priced-item {
+  display: flex;
+  align-items: center;
+  gap: 0.55rem;
+  padding: 0.48rem 0.65rem;
+  border-radius: 9px;
+  border: 1px solid var(--border-subtle);
+  background: var(--surface);
+  font-size: 0.83rem;
+  color: var(--text);
+  line-height: 1.35;
+  cursor: pointer;
+  transition: border-color 0.14s ease, background 0.14s ease;
+}
+
+#aiQuoteModal .ai-check-item:hover,
+#aiQuoteModal .ai-radio-item:hover,
+#aiQuoteModal .ai-priced-item:hover {
+  border-color: var(--accent);
+}
+
+#aiQuoteModal .ai-check-item input,
+#aiQuoteModal .ai-radio-item input,
+#aiQuoteModal .ai-priced-item input {
+  width: 16px;
+  height: 16px;
+  accent-color: var(--accent);
+  flex-shrink: 0;
+  cursor: pointer;
+}
+
+#aiQuoteModal .ai-priced-label {
+  flex: 1;
+  font-weight: 600;
+}
+
+#aiQuoteModal .ai-price-chip {
+  font-size: 0.74rem;
+  font-weight: 800;
+  padding: 0.14rem 0.5rem;
+  border-radius: 999px;
+  background: var(--badge-bg);
+  color: var(--badge-fg);
+  white-space: nowrap;
+}
+
+#aiQuoteModal .ai-sub-field {
+  display: flex;
+  flex-direction: column;
+  gap: 0.3rem;
+  margin-top: 0.15rem;
+}
+
+#aiQuoteModal .ai-sub-label {
+  font-size: 0.78rem;
+  font-weight: 700;
+  color: var(--text-muted);
+}
+
+#aiQuoteModal .ai-core-grid {
+  list-style: none;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.45rem 0.7rem;
+  font-size: 0.84rem;
+  color: var(--text);
+}
+
+#aiQuoteModal .ai-core-grid li,
+#aiQuoteModal .ai-care-list li {
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+}
+
+#aiQuoteModal .ai-core-check {
+  width: 18px;
+  height: 18px;
+  border-radius: 999px;
+  background: rgba(16, 185, 129, 0.16);
+  color: #10b981;
+  font-size: 0.7rem;
+  font-weight: 800;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+[data-theme="light"] #aiQuoteModal .ai-core-check {
+  background: #ecfdf5;
+  color: #059669;
+}
+
+/* Step 4 Receipt Cards */
+#aiQuoteModal .ai-pkg-hero-card {
+  padding: 1.15rem 1.2rem;
+  border-radius: 14px;
+  background: linear-gradient(135deg, #4C1D95 0%, #6D28D9 52%, #7C3AED 100%);
+  color: #FFFFFF;
+  display: flex;
+  flex-direction: column;
+  gap: 0.45rem;
+  box-shadow: 0 12px 28px rgba(109, 40, 217, 0.28);
+}
+
+#aiQuoteModal .ai-pkg-hero-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+}
+
+#aiQuoteModal .ai-pkg-pill {
+  padding: 0.2rem 0.62rem;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.18);
+  border: 1px solid rgba(255, 255, 255, 0.32);
+  color: #FFFFFF;
+  font-size: 0.68rem;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+}
+
+#aiQuoteModal .ai-pkg-name {
+  font-family: var(--font-display);
+  font-size: 1.2rem;
+  font-weight: 800;
+  color: #FFFFFF;
+  line-height: 1.25;
+}
+
+#aiQuoteModal .ai-pkg-sub {
+  font-size: 0.82rem;
+  color: rgba(255, 255, 255, 0.88);
+  line-height: 1.4;
+}
+
+#aiQuoteModal .ai-pkg-price {
+  margin-top: 0.25rem;
+  font-family: var(--font-display);
+  font-size: 1.55rem;
+  font-weight: 800;
+  color: #FFFFFF;
+  line-height: 1.15;
+}
+
+#aiQuoteModal .ai-pkg-monthly {
+  margin-top: auto;
+  padding-top: 0.55rem;
+  border-top: 1px solid rgba(255, 255, 255, 0.22);
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: #EDE9FE;
+}
+
+#aiQuoteModal .ai-summary-dl {
+  display: flex;
+  flex-direction: column;
+  gap: 0.45rem;
+}
+
+#aiQuoteModal .ai-summary-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 0.75rem;
+  padding-bottom: 0.42rem;
+  border-bottom: 1px solid var(--border-subtle);
+  font-size: 0.81rem;
+}
+
+#aiQuoteModal .ai-summary-row:last-child {
+  padding-bottom: 0;
+  border-bottom: none;
+}
+
+#aiQuoteModal .ai-summary-row dt {
+  color: var(--text-muted);
+  font-weight: 600;
+  flex-shrink: 0;
+}
+
+#aiQuoteModal .ai-summary-row dd {
+  color: var(--text);
+  font-weight: 700;
+  text-align: right;
+}
+
+#aiQuoteModal .ai-receipt-lines,
+#aiQuoteModal .ai-payment-rows {
+  display: flex;
+  flex-direction: column;
+  gap: 0.55rem;
+}
+
+#aiQuoteModal .ai-receipt-line {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 0.75rem;
+  padding-bottom: 0.5rem;
+  border-bottom: 1px solid var(--border-subtle);
+  font-size: 0.83rem;
+}
+
+#aiQuoteModal .ai-receipt-line-copy {
+  display: flex;
+  flex-direction: column;
+  gap: 0.1rem;
+  min-width: 0;
+}
+
+#aiQuoteModal .ai-receipt-line-copy strong {
+  color: var(--text);
+  font-weight: 700;
+}
+
+#aiQuoteModal .ai-receipt-line-copy span {
+  font-size: 0.75rem;
+  color: var(--text-muted);
+}
+
+#aiQuoteModal .ai-receipt-line-amt {
+  font-weight: 800;
+  color: var(--text);
+  white-space: nowrap;
+}
+
+#aiQuoteModal .ai-receipt-total-row {
+  margin-top: auto;
+  padding-top: 0.65rem;
+  border-top: 2px solid var(--accent);
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 0.75rem;
+  font-size: 0.94rem;
+  font-weight: 700;
+  color: var(--text);
+}
+
+#aiQuoteModal .ai-receipt-total-row strong {
+  font-family: var(--font-display);
+  font-size: 1.38rem;
+  font-weight: 800;
+  color: var(--accent);
+}
+
+#aiQuoteModal .ai-pay-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 0.75rem;
+  font-size: 0.85rem;
+}
+
+#aiQuoteModal .ai-pay-row span {
+  color: var(--text-muted);
+  font-weight: 600;
+}
+
+#aiQuoteModal .ai-pay-row strong {
+  color: var(--text);
+  font-weight: 800;
+}
+
+#aiQuoteModal .ai-care-divider {
+  height: 1px;
+  background: var(--border-subtle);
+  margin: 0.1rem 0;
+}
+
+#aiQuoteModal .ai-care-block {
+  display: flex;
+  flex-direction: column;
+  gap: 0.45rem;
+}
+
+#aiQuoteModal .ai-care-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 0.5rem;
+  font-size: 0.86rem;
+}
+
+#aiQuoteModal .ai-care-price {
+  font-weight: 800;
+  color: var(--accent);
+}
+
+#aiQuoteModal .ai-care-list {
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+  font-size: 0.8rem;
+  color: var(--text-muted);
+}
+
+#aiQuoteModal .ai-prelim-bar {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.6rem;
+  padding: 0.7rem 0.9rem;
+  border-radius: 10px;
+  border: 1px solid var(--border-subtle);
+  background: var(--surface-alt);
+  font-size: 0.78rem;
+  color: var(--text-muted);
+  line-height: 1.45;
+}
+
+#aiQuoteModal .ai-prelim-bar svg {
+  color: var(--accent);
+  flex-shrink: 0;
+  margin-top: 0.1rem;
+}
+
+#aiQuoteModal .ai-enrich-pill {
+  font-size: 0.72rem;
+  font-weight: 700;
+  padding: 0.18rem 0.6rem;
+  border-radius: 999px;
+  background: var(--badge-bg);
+  color: var(--badge-fg);
+  border: 1px solid rgba(124, 58, 237, 0.35);
 }
 
 /* Icon-Prefixed Inputs (Guaranteed >= 2.65rem Left Padding Across States) */
@@ -5604,430 +6076,7 @@ a {
   padding-left: 2.65rem !important;
 }
 
-/* Step 2 Detail & Platform Grids + Add-On Rows */
-#aiQuoteModal .ai-pages-grid,
-#aiQuoteModal .ai-platform-grid {
-  display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 0.6rem;
-}
-
-#aiQuoteModal .ai-detail-card,
-#aiQuoteModal .ai-platform-card {
-  min-height: 48px;
-  padding: 0.7rem 0.6rem;
-  border-radius: 10px;
-  border: 1.5px solid var(--border-subtle);
-  background: var(--surface-alt);
-  color: var(--text);
-  font-family: var(--font-sans);
-  font-size: 0.85rem;
-  font-weight: 600;
-  cursor: pointer;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  text-align: center;
-  transition: border-color 0.15s ease, background 0.15s ease, color 0.15s ease;
-}
-
-#aiQuoteModal .ai-platform-card {
-  flex-direction: column;
-  gap: 0.4rem;
-  padding: 0.85rem 0.5rem;
-}
-
-#aiQuoteModal .ai-platform-icon {
-  color: var(--text-muted);
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-}
-
-#aiQuoteModal .ai-detail-card:hover,
-#aiQuoteModal .ai-platform-card:hover {
-  border-color: var(--accent);
-}
-
-#aiQuoteModal .ai-detail-card.is-selected,
-#aiQuoteModal .ai-platform-card.is-selected {
-  border-color: var(--accent);
-  background: var(--badge-bg);
-  color: var(--badge-fg);
-  box-shadow: 0 0 0 1px var(--accent);
-}
-
-#aiQuoteModal .ai-platform-card.is-selected .ai-platform-icon {
-  color: var(--accent);
-}
-
-#aiQuoteModal .ai-addon-list {
-  display: flex;
-  flex-direction: column;
-  gap: 0.5rem;
-}
-
-#aiQuoteModal .ai-addon-row {
-  width: 100%;
-  min-height: 46px;
-  padding: 0.65rem 0.9rem;
-  border-radius: 10px;
-  border: 1.5px solid var(--border-subtle);
-  background: var(--surface-alt);
-  color: var(--text);
-  font-family: var(--font-sans);
-  display: flex;
-  align-items: center;
-  gap: 0.75rem;
-  cursor: pointer;
-  text-align: left;
-  transition: border-color 0.15s ease, background 0.15s ease;
-}
-
-#aiQuoteModal .ai-addon-row:hover {
-  border-color: var(--accent);
-}
-
-#aiQuoteModal .ai-addon-row.is-selected {
-  border-color: var(--accent);
-  background: var(--badge-bg);
-}
-
-#aiQuoteModal .ai-check-box {
-  width: 20px;
-  height: 20px;
-  border-radius: 6px;
-  border: 1.5px solid var(--border);
-  background: var(--surface);
-  color: transparent;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  flex-shrink: 0;
-  transition: background 0.15s ease, border-color 0.15s ease, color 0.15s ease;
-}
-
-#aiQuoteModal .ai-addon-row.is-selected .ai-check-box {
-  background: var(--accent);
-  border-color: var(--accent);
-  color: #FFFFFF;
-}
-
-#aiQuoteModal .ai-addon-label {
-  flex: 1;
-  font-size: 0.88rem;
-  font-weight: 600;
-  color: var(--text);
-}
-
-#aiQuoteModal .ai-addon-price {
-  font-size: 0.8rem;
-  font-weight: 700;
-  padding: 0.2rem 0.55rem;
-  border-radius: 999px;
-  background: var(--surface);
-  border: 1px solid var(--border-subtle);
-  color: var(--accent);
-  white-space: nowrap;
-}
-
-/* Step 3 Recommended Plan Hero Banner Card */
-#aiQuoteModal .ai-plan-card {
-  border-radius: 14px;
-  border: 1px solid rgba(124, 58, 237, 0.35);
-  overflow: hidden;
-  background: var(--surface-alt);
-  box-shadow: 0 10px 28px rgba(109, 40, 217, 0.14);
-}
-
-#aiQuoteModal .ai-plan-card-head {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 1rem;
-  padding: 1.15rem 1.25rem;
-  background: linear-gradient(135deg, #5B21B6 0%, #7C3AED 55%, #6366F1 100%);
-  color: #FFFFFF;
-}
-
-#aiQuoteModal .ai-plan-head-copy {
-  min-width: 0;
-  flex: 1;
-}
-
-#aiQuoteModal .ai-plan-pill {
-  display: inline-block;
-  padding: 0.2rem 0.65rem;
-  border-radius: 999px;
-  background: #FFFFFF;
-  color: #5B21B6;
-  font-size: 0.7rem;
-  font-weight: 800;
-  letter-spacing: 0.04em;
-  text-transform: uppercase;
-  margin-bottom: 0.45rem;
-}
-
-#aiQuoteModal .ai-plan-title {
-  font-family: var(--font-display);
-  font-size: 1.18rem;
-  font-weight: 800;
-  color: #FFFFFF;
-  line-height: 1.25;
-}
-
-#aiQuoteModal .ai-plan-sub {
-  margin-top: 0.25rem;
-  font-size: 0.84rem;
-  color: rgba(255, 255, 255, 0.88);
-  line-height: 1.4;
-}
-
-#aiQuoteModal .ai-plan-art {
-  flex-shrink: 0;
-  display: flex;
-  align-items: center;
-}
-
-#aiQuoteModal .ai-plan-card-meta {
-  display: flex;
-  align-items: flex-end;
-  justify-content: space-between;
-  gap: 1rem;
-  padding: 0.95rem 1.25rem;
-  background: var(--surface);
-  border-top: 1px solid var(--border-subtle);
-}
-
-#aiQuoteModal .ai-plan-meta-col {
-  display: flex;
-  flex-direction: column;
-  gap: 0.2rem;
-}
-
-#aiQuoteModal .ai-plan-meta-col--right {
-  text-align: right;
-  align-items: flex-end;
-}
-
-#aiQuoteModal .ai-plan-meta-kicker {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.35rem;
-  font-size: 0.74rem;
-  font-weight: 600;
-  color: var(--text-muted);
-}
-
-#aiQuoteModal .ai-plan-price {
-  font-family: var(--font-display);
-  font-size: 1.55rem;
-  font-weight: 800;
-  color: var(--accent);
-  line-height: 1.15;
-}
-
-#aiQuoteModal .ai-plan-timeline {
-  font-size: 0.94rem;
-  font-weight: 700;
-  color: var(--text);
-}
-
-/* Step 3 Included, Assumptions, Optional Next Steps, Quick Questions */
-#aiQuoteModal .ai-est-section {
-  display: flex;
-  flex-direction: column;
-  gap: 0.5rem;
-}
-
-#aiQuoteModal .ai-est-heading {
-  font-size: 0.88rem;
-  font-weight: 700;
-  color: var(--text);
-}
-
-#aiQuoteModal .ai-included-list {
-  list-style: none;
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 0.45rem 0.9rem;
-}
-
-#aiQuoteModal .ai-included-list li {
-  display: flex;
-  align-items: flex-start;
-  gap: 0.5rem;
-  font-size: 0.85rem;
-  color: var(--text);
-  line-height: 1.4;
-}
-
-#aiQuoteModal .ai-included-check {
-  width: 18px;
-  height: 18px;
-  border-radius: 999px;
-  background: var(--badge-bg);
-  color: var(--accent);
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  font-size: 0.7rem;
-  font-weight: 800;
-  flex-shrink: 0;
-  margin-top: 0.1rem;
-}
-
-#aiQuoteModal .ai-assumptions-bar {
-  display: flex;
-  align-items: flex-start;
-  gap: 0.65rem;
-  padding: 0.75rem 0.95rem;
-  border-radius: 10px;
-  border: 1px solid var(--border-subtle);
-  background: var(--surface-alt);
-  font-size: 0.82rem;
-  color: var(--text-muted);
-  line-height: 1.45;
-}
-
-#aiQuoteModal .ai-assumptions-icon {
-  color: var(--accent);
-  flex-shrink: 0;
-  margin-top: 0.08rem;
-}
-
-#aiQuoteModal .ai-assumptions-copy strong {
-  color: var(--text);
-}
-
-#aiQuoteModal .ai-next-steps-grid {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 0.6rem;
-}
-
-#aiQuoteModal .ai-next-card {
-  display: flex;
-  flex-direction: column;
-  justify-content: space-between;
-  gap: 0.45rem;
-  padding: 0.78rem 0.85rem;
-  border-radius: 10px;
-  border: 1.5px solid var(--border-subtle);
-  background: var(--surface-alt);
-  color: var(--text);
-  text-align: left;
-  font-family: var(--font-sans);
-  cursor: pointer;
-  transition: border-color 0.15s ease, background 0.15s ease, box-shadow 0.15s ease;
-}
-
-#aiQuoteModal .ai-next-card:hover {
-  border-color: var(--accent);
-}
-
-#aiQuoteModal .ai-next-card.is-selected {
-  border-color: var(--accent);
-  background: var(--badge-bg);
-  box-shadow: 0 0 0 1px var(--accent);
-}
-
-#aiQuoteModal .ai-next-top {
-  display: flex;
-  align-items: flex-start;
-  justify-content: space-between;
-  gap: 0.4rem;
-}
-
-#aiQuoteModal .ai-next-title {
-  font-size: 0.81rem;
-  font-weight: 700;
-  line-height: 1.3;
-  color: var(--text);
-}
-
-#aiQuoteModal .ai-next-check {
-  width: 18px;
-  height: 18px;
-  border-radius: 999px;
-  border: 1.5px solid var(--border);
-  background: var(--surface);
-  color: transparent;
-  font-size: 0.68rem;
-  font-weight: 800;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  flex-shrink: 0;
-}
-
-#aiQuoteModal .ai-next-card.is-selected .ai-next-check {
-  background: var(--accent);
-  border-color: var(--accent);
-  color: #FFFFFF;
-}
-
-#aiQuoteModal .ai-next-price {
-  font-size: 0.8rem;
-  font-weight: 800;
-  color: var(--accent);
-}
-
-#aiQuoteModal .ai-questions-box {
-  padding: 0.9rem 1rem;
-  border-radius: 12px;
-  border: 1px solid rgba(124, 58, 237, 0.28);
-  background: var(--badge-bg);
-  display: flex;
-  flex-direction: column;
-  gap: 0.55rem;
-}
-
-[data-theme="light"] #aiQuoteModal .ai-questions-box {
-  background: #F5F3FF;
-  border-color: #DDD6FE;
-}
-
-#aiQuoteModal .ai-questions-head {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 0.5rem;
-  flex-wrap: wrap;
-}
-
-#aiQuoteModal .ai-questions-kicker {
-  font-size: 0.84rem;
-  font-weight: 700;
-  color: var(--text);
-}
-
-#aiQuoteModal .ai-enrich-pill {
-  font-size: 0.72rem;
-  font-weight: 700;
-  padding: 0.16rem 0.55rem;
-  border-radius: 999px;
-  background: var(--surface);
-  color: var(--accent);
-  border: 1px solid rgba(124, 58, 237, 0.3);
-}
-
-#aiQuoteModal .ai-questions-list {
-  margin: 0 0 0 1.1rem;
-  display: flex;
-  flex-direction: column;
-  gap: 0.28rem;
-  font-size: 0.83rem;
-  color: var(--text);
-  line-height: 1.4;
-}
-
-#aiQuoteModal .ai-questions-box textarea {
-  min-height: 64px;
-  background: var(--surface);
-}
-
-/* Step 4 Proposal Capture Summary */
+/* Proposal Contact Capture Summary */
 #aiQuoteModal .ai-capture-summary {
   padding: 0.8rem 1rem;
   border-radius: 12px;
@@ -6054,20 +6103,27 @@ a {
 }
 
 #aiQuoteModal .ai-capture-price {
-  font-size: 1rem;
+  font-size: 1.05rem;
   font-weight: 800;
   color: var(--accent);
 }
 
-/* Footer & Equal-Height 44px Buttons */
+/* Footers & Equal-Height >=44px Buttons */
 #aiQuoteModal .ai-quote-footer {
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 0.75rem;
-  padding-top: 0.65rem;
+  padding-top: 0.7rem;
   margin-top: 0.15rem;
   border-top: 1px solid var(--border-subtle);
+}
+
+#aiQuoteModal .ai-receipt-actions {
+  display: flex;
+  align-items: center;
+  gap: 0.65rem;
+  flex-wrap: wrap;
 }
 
 #aiQuoteModal .ai-footer-note {
@@ -6084,58 +6140,61 @@ a {
   justify-content: center;
   gap: 0.45rem;
   min-height: 44px;
-  padding: 0.62rem 1.2rem;
-  font-size: 0.9rem;
+  padding: 0.62rem 1.15rem;
+  font-size: 0.88rem;
   font-weight: 700;
   line-height: 1.2;
 }
 
+#aiQuoteModal .ai-node:focus-visible,
+#aiQuoteModal .ai-plan-opt:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
 @media (max-width: 767px) {
   #aiQuoteModal .ai-quote-head {
-    padding: 1.1rem 1rem 0.85rem;
+    padding: 1.05rem 1rem 0.75rem;
   }
 
-  #aiQuoteModal .ai-stepper {
-    padding: 0 1rem 0.85rem;
-    gap: 0.35rem;
+  #aiQuoteModal .ai-stepper-4 {
+    padding: 0.15rem 0.9rem 0.85rem;
+    gap: 0.2rem;
   }
 
-  #aiQuoteModal .ai-stepper-seg {
-    padding: 0.4rem 0.45rem;
-    font-size: 0.76rem;
-    gap: 0.35rem;
+  #aiQuoteModal .ai-node {
+    flex-direction: column;
+    gap: 0.25rem;
+    font-size: 0.68rem;
+    padding: 0.15rem;
+  }
+
+  #aiQuoteModal .ai-node-label {
+    white-space: normal;
+    text-align: center;
+    max-width: 68px;
+    line-height: 1.15;
   }
 
   #aiQuoteModal .ai-quote-body {
     padding: 1rem 1rem 1.2rem;
   }
 
-  #aiQuoteModal .ai-pages-grid,
-  #aiQuoteModal .ai-platform-grid {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-
-  #aiQuoteModal .ai-plan-art {
-    display: none;
-  }
-
-  #aiQuoteModal .ai-plan-card-meta {
-    flex-direction: column;
-    align-items: flex-start;
-  }
-
-  #aiQuoteModal .ai-plan-meta-col--right {
-    text-align: left;
-    align-items: flex-start;
-  }
-
-  #aiQuoteModal .ai-included-list,
-  #aiQuoteModal .ai-next-steps-grid {
+  #aiQuoteModal .ai-plan-grid,
+  #aiQuoteModal .ai-two-col,
+  #aiQuoteModal .ai-radio-grid-2,
+  #aiQuoteModal .ai-check-grid-2 {
     grid-template-columns: 1fr;
   }
 
-  #aiQuoteModal .ai-quote-footer {
+  #aiQuoteModal .ai-quote-footer,
+  #aiQuoteModal .ai-quote-footer--receipt {
     flex-direction: column-reverse;
+    align-items: stretch;
+  }
+
+  #aiQuoteModal .ai-receipt-actions {
+    flex-direction: column;
     align-items: stretch;
   }
 
