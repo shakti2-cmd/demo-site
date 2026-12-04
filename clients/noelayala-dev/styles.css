@@ -7594,3 +7594,809 @@ a {
     flex: 1 1 auto;
   }
 }
+
+
+/* ==========================================================================
+   Amy FitzPatrick 3-Step Lowcountry Real Estate Modal (#amyFitzpatrickGuidedModal)
+   Warm Linen #FAF7F2 · Pure White #FFFFFF · Soft Sage-Linen #E8ECD9 · Olive-Gold #7A7234/#B89352 · Charleston Pine #173A35
+   ========================================================================== */
+.amy-guided-modal {
+  margin: auto;
+  padding: 0;
+  border: 1px solid #DFD7C8;
+  border-radius: 18px;
+  background: #FAF7F2;
+  color: #173A35;
+  width: min(820px, calc(100vw - 1.5rem));
+  max-height: calc(100dvh - 2rem);
+  overflow: hidden;
+  box-shadow: 0 28px 70px rgba(23, 58, 53, 0.3);
+}
+
+.amy-guided-modal::backdrop {
+  background: rgba(16, 41, 37, 0.7);
+  backdrop-filter: blur(4px);
+}
+
+.amy-guided-box {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  max-height: calc(100dvh - 2rem);
+  background: #FAF7F2;
+  overflow: hidden;
+}
+
+.amy-palmetto-bg {
+  position: absolute;
+  top: -18px;
+  right: -12px;
+  color: rgba(184, 147, 82, 0.14);
+  pointer-events: none;
+  z-index: 0;
+}
+
+.amy-guided-head,
+.amy-stepper-wrap,
+.amy-guided-body {
+  position: relative;
+  z-index: 1;
+}
+
+.amy-guided-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 1.35rem 1.6rem 0.85rem;
+}
+
+.amy-eyebrow-row {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  margin-bottom: 0.3rem;
+}
+
+.amy-sparkle-mark {
+  display: inline-flex;
+  color: #B89352;
+}
+
+.amy-eyebrow {
+  font-size: 0.7rem;
+  font-weight: 800;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: #7A7234;
+}
+
+.amy-guided-title {
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: 1.55rem;
+  font-weight: 700;
+  line-height: 1.2;
+  color: #173A35;
+}
+
+.amy-guided-sub {
+  margin-top: 0.28rem;
+  font-size: 0.88rem;
+  color: #4A6355;
+}
+
+.amy-guided-close {
+  flex-shrink: 0;
+  width: 44px;
+  height: 44px;
+  border-radius: 10px;
+  border: 1px solid #DFD7C8;
+  background: #FFFFFF;
+  color: #173A35;
+  font-size: 1.45rem;
+  line-height: 1;
+  cursor: pointer;
+  display: grid;
+  place-items: center;
+  transition: border-color 0.15s ease, background 0.15s ease;
+}
+
+.amy-guided-close:hover {
+  border-color: #7A7234;
+  background: #E8ECD9;
+}
+
+.amy-guided-close:focus-visible,
+.amy-stepper-node:focus-visible,
+.amy-opt-card:focus-visible,
+.amy-btn:focus-visible,
+.amy-change-btn:focus-visible,
+.amy-input:focus-visible,
+.amy-select:focus-visible,
+.amy-textarea:focus-visible {
+  outline: 2px solid #173A35;
+  outline-offset: 2px;
+}
+
+/* 3-Node Connected Horizontal Stepper */
+.amy-stepper-wrap {
+  padding: 0.25rem 1.6rem 0.9rem;
+  border-bottom: 1px solid #EAE2D3;
+}
+
+.amy-stepper-wrap[hidden] { display: none; }
+
+.amy-stepper {
+  list-style: none;
+  margin: 0 auto;
+  padding: 0;
+  max-width: 520px;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+.amy-stepper-item {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.32rem;
+  position: relative;
+}
+
+.amy-stepper-item::before {
+  content: "";
+  position: absolute;
+  top: 15px;
+  right: 50%;
+  width: 100%;
+  height: 2px;
+  background: #DFD7C8;
+  z-index: 0;
+}
+
+.amy-stepper-item:first-child::before { display: none; }
+
+.amy-stepper-item.is-completed::before,
+.amy-stepper-item.is-active::before {
+  background: #7A7234;
+}
+
+.amy-stepper-node {
+  position: relative;
+  z-index: 1;
+  width: 32px;
+  height: 32px;
+  border-radius: 999px;
+  border: 2px solid #CFC6B4;
+  background: #FFFFFF;
+  color: #6B7B72;
+  font-family: var(--font-sans);
+  font-size: 0.82rem;
+  font-weight: 700;
+  display: grid;
+  place-items: center;
+  cursor: default;
+}
+
+.amy-node-check { display: none; font-size: 0.82rem; }
+
+.amy-stepper-item.is-active .amy-stepper-node {
+  border-color: #7A7234;
+  background: #7A7234;
+  color: #FFFFFF;
+  box-shadow: 0 0 0 4px rgba(122, 114, 52, 0.18);
+}
+
+.amy-stepper-item.is-completed .amy-stepper-node {
+  border-color: #7A7234;
+  background: #7A7234;
+  color: #FFFFFF;
+  cursor: pointer;
+}
+
+.amy-stepper-item.is-completed .amy-node-num { display: none; }
+.amy-stepper-item.is-completed .amy-node-check { display: inline; }
+
+.amy-stepper-label {
+  font-size: 0.76rem;
+  font-weight: 600;
+  color: #6B7B72;
+}
+
+.amy-stepper-item.is-active .amy-stepper-label,
+.amy-stepper-item.is-completed .amy-stepper-label {
+  color: #173A35;
+  font-weight: 700;
+}
+
+.amy-guided-body {
+  padding: 1.2rem 1.6rem 1.45rem;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+
+.amy-step {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+  animation: aiQuoteFadeIn 0.18s ease;
+}
+
+.amy-step[hidden] { display: none; }
+
+.amy-q-block {
+  display: flex;
+  flex-direction: column;
+  gap: 0.45rem;
+}
+
+.amy-q-title {
+  font-size: 0.94rem;
+  font-weight: 700;
+  color: #173A35;
+  line-height: 1.35;
+}
+
+.amy-q-hint,
+.amy-field-hint {
+  font-weight: 400;
+  font-size: 0.78rem;
+  color: #5C7265;
+}
+
+.amy-field-label {
+  font-size: 0.82rem;
+  font-weight: 700;
+  color: #173A35;
+}
+
+.amy-card-grid { display: grid; gap: 0.65rem; }
+.amy-card-grid--2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.amy-card-grid--3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+
+.amy-split-2 {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1rem;
+}
+
+.amy-right-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 0.85rem;
+}
+
+.amy-opt-card {
+  position: relative;
+  min-height: 44px;
+  border-radius: 12px;
+  border: 1.5px solid #DFD7C8;
+  background: #FFFFFF;
+  color: #173A35;
+  font-family: var(--font-sans);
+  font-size: 0.85rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: border-color 0.15s ease, background 0.15s ease, box-shadow 0.15s ease;
+}
+
+.amy-opt-card:hover {
+  border-color: #7A7234;
+  background: #F4F6EC;
+}
+
+.amy-opt-card.is-selected {
+  border-color: #7A7234;
+  background: #E8ECD9;
+  color: #173A35;
+  box-shadow: 0 0 0 1px rgba(122, 114, 52, 0.28);
+}
+
+.amy-opt-card--goal {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 0.35rem;
+  padding: 1.05rem 0.75rem;
+}
+
+.amy-opt-card--goal strong {
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: 0.98rem;
+  color: #173A35;
+}
+
+.amy-opt-card--goal span:not(.amy-opt-icon):not(.amy-opt-check) {
+  font-size: 0.77rem;
+  font-weight: 400;
+  color: #4A6355;
+  line-height: 1.35;
+}
+
+.amy-opt-icon {
+  width: 40px;
+  height: 40px;
+  border-radius: 10px;
+  background: #FAF7F2;
+  color: #7A7234;
+  display: grid;
+  place-items: center;
+  margin-bottom: 0.15rem;
+}
+
+.amy-opt-card.is-selected .amy-opt-icon {
+  background: #FFFFFF;
+  color: #173A35;
+}
+
+.amy-opt-check {
+  position: absolute;
+  top: 0.55rem;
+  right: 0.55rem;
+  width: 20px;
+  height: 20px;
+  border-radius: 999px;
+  background: #7A7234;
+  color: #FFFFFF;
+  font-size: 0.72rem;
+  font-weight: 800;
+  display: none;
+  place-items: center;
+}
+
+.amy-opt-card.is-selected .amy-opt-check { display: grid; }
+
+.amy-opt-card--pill {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  padding: 0.6rem 0.75rem;
+}
+
+.amy-opt-card--prop {
+  display: flex;
+  align-items: center;
+  gap: 0.55rem;
+  padding: 0.7rem 0.8rem;
+  text-align: left;
+}
+
+.amy-prop-icon {
+  color: #7A7234;
+  display: inline-flex;
+  flex-shrink: 0;
+}
+
+/* Step 2 Goal Strip & Area Multi-Select */
+.amy-goal-strip {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  padding: 0.7rem 0.95rem;
+  border-radius: 12px;
+  background: #E8ECD9;
+  border: 1px solid #D3DAB8;
+}
+
+.amy-goal-strip-left {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.55rem;
+}
+
+.amy-goal-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.22rem 0.6rem;
+  border-radius: 999px;
+  background: #173A35;
+  color: #FAF7F2;
+  font-size: 0.68rem;
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.amy-goal-strip-text {
+  font-size: 0.84rem;
+  font-weight: 600;
+  color: #173A35;
+}
+
+.amy-change-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  min-height: 36px;
+  padding: 0.3rem 0.65rem;
+  border-radius: 8px;
+  border: 1px solid #B8C49E;
+  background: #FFFFFF;
+  color: #173A35;
+  font-size: 0.78rem;
+  font-weight: 700;
+  cursor: pointer;
+  flex-shrink: 0;
+}
+
+.amy-change-btn:hover { background: #FAF7F2; }
+
+.amy-area-grid {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 0.5rem;
+}
+
+.amy-opt-card--area {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  padding: 0.55rem 0.7rem;
+  font-size: 0.82rem;
+}
+
+.amy-area-box {
+  width: 17px;
+  height: 17px;
+  border-radius: 4px;
+  border: 1.5px solid #B8B09E;
+  background: #FFFFFF;
+  color: transparent;
+  font-size: 0.68rem;
+  font-weight: 800;
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+}
+
+.amy-opt-card--area.is-selected .amy-area-box {
+  border-color: #7A7234;
+  background: #7A7234;
+  color: #FFFFFF;
+}
+
+/* Inputs & Autofill Safety */
+.amy-input,
+.amy-select,
+.amy-textarea,
+.amy-input:focus,
+.amy-select:focus,
+.amy-textarea:focus {
+  width: 100%;
+  min-height: 44px;
+  padding: 0.6rem 0.85rem;
+  border-radius: 10px;
+  border: 1.5px solid #DFD7C8;
+  background-color: #FFFFFF !important;
+  color: #173A35 !important;
+  caret-color: #173A35;
+  font-family: var(--font-sans);
+  font-size: 0.88rem;
+}
+
+.amy-input:focus,
+.amy-select:focus,
+.amy-textarea:focus {
+  border-color: #7A7234;
+}
+
+.amy-input:-webkit-autofill,
+.amy-input:-webkit-autofill:hover,
+.amy-input:-webkit-autofill:focus,
+.amy-textarea:-webkit-autofill,
+.amy-select:-webkit-autofill {
+  -webkit-box-shadow: 0 0 0 1000px #FFFFFF inset !important;
+  box-shadow: 0 0 0 1000px #FFFFFF inset !important;
+  -webkit-text-fill-color: #173A35 !important;
+  caret-color: #173A35;
+}
+
+.amy-textarea {
+  min-height: 84px;
+  resize: vertical;
+}
+
+/* Step 3 Asymmetric Layout & Consultation Summary Card */
+.amy-step3-grid {
+  display: grid;
+  grid-template-columns: 1.3fr 1fr;
+  gap: 1rem;
+  align-items: start;
+}
+
+.amy-step3-form {
+  display: flex;
+  flex-direction: column;
+  gap: 0.85rem;
+}
+
+.amy-contact-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.7rem;
+}
+
+.amy-contact-pills {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.35rem;
+}
+
+.amy-opt-card--contact {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  font-size: 0.8rem;
+}
+
+.amy-summary-card {
+  border-radius: 14px;
+  border: 1px solid #DFD7C8;
+  background: #FFFFFF;
+  overflow: hidden;
+  box-shadow: 0 6px 20px rgba(23, 58, 53, 0.08);
+}
+
+.amy-summary-photo {
+  width: 100%;
+  height: 112px;
+  object-fit: cover;
+  display: block;
+}
+
+.amy-summary-body {
+  padding: 0.85rem 1rem 1rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+}
+
+.amy-summary-title {
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: 1rem;
+  color: #173A35;
+  padding-bottom: 0.45rem;
+  border-bottom: 1px solid #EAE2D3;
+}
+
+.amy-summary-dl {
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.38rem;
+}
+
+.amy-summary-row {
+  display: flex;
+  justify-content: space-between;
+  gap: 0.5rem;
+  font-size: 0.8rem;
+}
+
+.amy-summary-row dt { color: #5C7265; font-weight: 500; }
+.amy-summary-row dd { margin: 0; color: #173A35; font-weight: 700; text-align: right; }
+
+.amy-benchmark-note {
+  margin: 0.2rem 0 0;
+  padding: 0.55rem 0.65rem;
+  border-radius: 8px;
+  background: #FAF7F2;
+  border: 1px solid #EAE2D3;
+  font-size: 0.74rem;
+  color: #4A6355;
+  line-height: 1.4;
+}
+
+.amy-next-banner {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.7rem;
+  padding: 0.8rem 1rem;
+  border-radius: 12px;
+  background: #E8ECD9;
+  border: 1px solid #D3DAB8;
+  color: #173A35;
+  font-size: 0.82rem;
+}
+
+.amy-next-banner-icon {
+  color: #7A7234;
+  flex-shrink: 0;
+  margin-top: 0.1rem;
+}
+
+.amy-next-banner strong { display: block; font-size: 0.85rem; margin-bottom: 0.1rem; }
+.amy-next-banner span { color: #3A5448; }
+
+.amy-error {
+  padding: 0.65rem 0.85rem;
+  border-radius: 8px;
+  border: 1px solid #FECACA;
+  background: #FEF2F2;
+  color: #991B1B;
+  font-size: 0.84rem;
+  font-weight: 600;
+}
+
+.amy-error[hidden] { display: none; }
+
+.amy-thinking {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.8rem 1rem;
+  border-radius: 12px;
+  border: 1px solid #B89352;
+  background: #FFFFFF;
+}
+
+.amy-thinking[hidden] { display: none; }
+
+.amy-thinking-icon {
+  flex-shrink: 0;
+  width: 34px;
+  height: 34px;
+  border-radius: 10px;
+  background: #173A35;
+  color: #B89352;
+  display: grid;
+  place-items: center;
+  animation: aiSparklePulse 1.5s ease-in-out infinite;
+}
+
+.amy-thinking-copy { flex: 1; display: flex; flex-direction: column; gap: 0.35rem; }
+.amy-thinking-title { font-size: 0.84rem; font-weight: 700; color: #173A35; }
+
+/* Footer & Buttons */
+.amy-guided-nav {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  padding-top: 0.65rem;
+  border-top: 1px solid #EAE2D3;
+}
+
+.amy-guided-nav[hidden] { display: none; }
+
+.amy-privacy-footer {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  font-size: 0.78rem;
+  color: #5C7265;
+}
+
+.amy-nav-btns {
+  display: flex;
+  align-items: center;
+  gap: 0.55rem;
+}
+
+.amy-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  height: 44px;
+  min-height: 44px;
+  padding: 0 1.2rem;
+  border-radius: 10px;
+  font-family: var(--font-sans);
+  font-size: 0.88rem;
+  font-weight: 700;
+  line-height: 1.2;
+  cursor: pointer;
+  border: 1.5px solid transparent;
+  transition: background 0.15s ease, border-color 0.15s ease;
+}
+
+.amy-btn:disabled { opacity: 0.6; cursor: not-allowed; }
+
+.amy-btn-pine {
+  background: #173A35;
+  color: #FAF7F2;
+}
+
+.amy-btn-pine:hover:not(:disabled) { background: #102925; }
+
+.amy-btn-ghost {
+  background: #FFFFFF;
+  color: #173A35;
+  border-color: #CFC6B4;
+}
+
+.amy-btn-ghost:hover:not(:disabled) { background: #F1EBE0; }
+
+/* Post-Submit Production Walkthrough */
+.amy-success { align-items: center; text-align: center; }
+
+.amy-success-icon {
+  width: 54px;
+  height: 54px;
+  border-radius: 999px;
+  background: #E8ECD9;
+  color: #173A35;
+  font-size: 1.65rem;
+  font-weight: 800;
+  display: grid;
+  place-items: center;
+}
+
+.amy-success-title { font-family: Georgia, "Times New Roman", serif; font-size: 1.35rem; color: #173A35; }
+.amy-success-msg { font-size: 0.88rem; color: #4A6355; max-width: 52ch; }
+.amy-lead-id { font-family: var(--font-mono); font-size: 0.82rem; font-weight: 700; color: #7A7234; }
+.amy-next-heading { font-size: 0.96rem; font-weight: 800; color: #173A35; margin-top: 0.25rem; }
+
+.amy-demo-steps {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 0.55rem;
+  text-align: left;
+}
+
+.amy-demo-steps li {
+  padding: 0.75rem 0.9rem;
+  border-radius: 10px;
+  border: 1px solid #DFD7C8;
+  background: #FFFFFF;
+  display: flex;
+  flex-direction: column;
+  gap: 0.2rem;
+}
+
+.amy-demo-steps li strong { font-size: 0.86rem; color: #173A35; }
+.amy-demo-steps li span { font-size: 0.8rem; color: #4A6355; line-height: 1.4; }
+
+.amy-success-actions {
+  display: flex;
+  justify-content: space-between;
+  gap: 0.65rem;
+  width: 100%;
+  margin-top: 0.35rem;
+}
+
+@media (max-width: 767px) {
+  .amy-guided-head,
+  .amy-stepper-wrap,
+  .amy-guided-body {
+    padding-left: 1rem;
+    padding-right: 1rem;
+  }
+
+  .amy-card-grid--3,
+  .amy-split-2,
+  .amy-step3-grid,
+  .amy-contact-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .amy-area-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .amy-guided-nav,
+  .amy-success-actions {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .amy-nav-btns {
+    flex-direction: column-reverse;
+  }
+
+  .amy-nav-btns .amy-btn,
+  .amy-success-actions .amy-btn {
+    width: 100%;
+  }
+}

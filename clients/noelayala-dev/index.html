@@ -12,12 +12,12 @@
   <meta property="og:description" content="Professional, mobile-friendly websites built for small and medium-sized businesses - without expensive agency fees." />
   <meta property="og:url" content="https://noelayala.dev/" />
   <meta name="twitter:card" content="summary" />
-  <link rel="icon" type="image/png" sizes="32x32" href="/clients/noelayala-dev/favicon.png?v=0.150.0" />
-  <link rel="apple-touch-icon" sizes="180x180" href="/clients/noelayala-dev/apple-touch-icon.png?v=0.150.0" />
+  <link rel="icon" type="image/png" sizes="32x32" href="/clients/noelayala-dev/favicon.png?v=0.151.0" />
+  <link rel="apple-touch-icon" sizes="180x180" href="/clients/noelayala-dev/apple-touch-icon.png?v=0.151.0" />
   <link rel="preload" as="image" href="/clients/noelayala-dev/assets/logo-dark.png" type="image/png" />
   <link rel="preload" as="image" href="/clients/noelayala-dev/assets/logo-light.png" type="image/png" />
   <link id="hero-bg-preload" rel="preload" as="image" href="/clients/noelayala-dev/assets/1st_section_BG.webp" type="image/webp" />
-  <link rel="stylesheet" href="/clients/noelayala-dev/styles.css?v=0.150.0" />
+  <link rel="stylesheet" href="/clients/noelayala-dev/styles.css?v=0.151.0" />
 </head>
 <body>
 
@@ -30,7 +30,7 @@
           <img class="brand-logo brand-logo-light" src="/clients/noelayala-dev/assets/logo-light.png" alt="" width="76" height="30" decoding="async" />
         </span>
         <span>
-          <span class="brand-name-row">Noel Ayala <span class="brand-version" aria-label="Version 0.150.0">v0.150.0</span></span>
+          <span class="brand-name-row">Noel Ayala <span class="brand-version" aria-label="Version 0.151.0">v0.151.0</span></span>
           <span class="brand-sub">Small &amp; Medium Business Websites</span>
         </span>
       </a>
@@ -2421,6 +2421,275 @@
     </div>
   </dialog>
 
+  <!-- DEDICATED 3-STEP LOWCOUNTRY REAL ESTATE CONSULTATION MODAL (AMY FITZPATRICK) -->
+  <dialog id="amyFitzpatrickGuidedModal" class="amy-guided-modal" aria-labelledby="amyGuidedTitle">
+    <div class="amy-guided-box">
+      <!-- Subtle decorative palmetto-frond SVG watermark -->
+      <svg class="amy-palmetto-bg" viewBox="0 0 220 220" width="220" height="220" fill="none" stroke="currentColor" stroke-width="1.3" aria-hidden="true">
+        <path d="M180 200 C165 140 140 100 115 70"></path>
+        <path d="M115 70 C85 55 55 52 25 62"></path>
+        <path d="M115 70 C80 38 55 24 28 24"></path>
+        <path d="M115 70 C102 35 96 18 98 6"></path>
+        <path d="M115 70 C128 35 145 18 172 10"></path>
+        <path d="M115 70 C148 52 178 46 208 52"></path>
+        <path d="M115 70 C150 76 178 86 206 104"></path>
+        <path d="M115 70 C85 82 60 98 40 120"></path>
+      </svg>
+
+      <div class="amy-guided-head">
+        <div class="amy-guided-head-copy">
+          <div class="amy-eyebrow-row">
+            <span class="amy-sparkle-mark" aria-hidden="true">
+              <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l1.9 5.8L20 11l-6.1 2.2L12 19l-1.9-5.8L4 11l6.1-2.2L12 3z"></path></svg>
+            </span>
+            <span class="amy-eyebrow">PERSONALIZED REAL ESTATE GUIDANCE</span>
+          </div>
+          <h2 id="amyGuidedTitle" class="amy-guided-title">Let&rsquo;s talk about your next move.</h2>
+          <p id="amyGuidedSub" class="amy-guided-sub">A few quick questions will help Amy understand your goals and how best to help.</p>
+        </div>
+        <button id="closeAmyGuidedBtn" class="amy-guided-close" type="button" aria-label="Close real estate consultation assistant">&times;</button>
+      </div>
+
+      <!-- 3-NODE CONNECTED HORIZONTAL STEPPER -->
+      <div id="amyStepperWrap" class="amy-stepper-wrap">
+        <ol class="amy-stepper" aria-label="Consultation steps">
+          <li class="amy-stepper-item is-active" data-amy-node="1">
+            <button type="button" class="amy-stepper-node" data-amy-jump="1" aria-label="Step 1: Your goals"><span class="amy-node-num">1</span><span class="amy-node-check" aria-hidden="true">&#10003;</span></button>
+            <span class="amy-stepper-label">Your goals</span>
+          </li>
+          <li class="amy-stepper-item" data-amy-node="2">
+            <button type="button" class="amy-stepper-node" data-amy-jump="2" aria-label="Step 2: Your plans"><span class="amy-node-num">2</span><span class="amy-node-check" aria-hidden="true">&#10003;</span></button>
+            <span class="amy-stepper-label">Your plans</span>
+          </li>
+          <li class="amy-stepper-item" data-amy-node="3">
+            <button type="button" class="amy-stepper-node" data-amy-jump="3" aria-label="Step 3: Your details"><span class="amy-node-num">3</span><span class="amy-node-check" aria-hidden="true">&#10003;</span></button>
+            <span class="amy-stepper-label">Your details</span>
+          </li>
+        </ol>
+      </div>
+
+      <div class="amy-guided-body">
+        <!-- STEP 1: YOUR GOALS -->
+        <section id="amyStep1" class="amy-step" data-amy-step="1">
+          <div class="amy-q-block">
+            <h3 class="amy-q-title">What brings you here today?</h3>
+            <div class="amy-card-grid amy-card-grid--3" role="group" aria-label="Primary real estate goal">
+              <button type="button" class="amy-opt-card amy-opt-card--goal" data-amy-single="goal" data-value="Buy a home" aria-pressed="false">
+                <span class="amy-opt-icon" aria-hidden="true"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10.5L12 3l9 7.5"></path><path d="M5 9.5V20h14V9.5"></path><path d="M9.5 20v-6h5v6"></path></svg></span>
+                <strong>Buy a home</strong>
+                <span>Find the right place in Charleston.</span>
+                <span class="amy-opt-check" aria-hidden="true">&#10003;</span>
+              </button>
+              <button type="button" class="amy-opt-card amy-opt-card--goal" data-amy-single="goal" data-value="Sell a property" aria-pressed="false">
+                <span class="amy-opt-icon" aria-hidden="true"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 21V5M4 6h14l-2 4 2 4H4"></path></svg></span>
+                <strong>Sell a property</strong>
+                <span>Plan your sale with confidence.</span>
+                <span class="amy-opt-check" aria-hidden="true">&#10003;</span>
+              </button>
+              <button type="button" class="amy-opt-card amy-opt-card--goal" data-amy-single="goal" data-value="Invest in real estate" aria-pressed="false">
+                <span class="amy-opt-icon" aria-hidden="true"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><ellipse cx="12" cy="6" rx="7" ry="3"></ellipse><path d="M5 6v6c0 1.7 3.1 3 7 3s7-1.3 7-3V6"></path><path d="M5 12v6c0 1.7 3.1 3 7 3s7-1.3 7-3v-6"></path></svg></span>
+                <strong>Invest in real estate</strong>
+                <span>Explore rental income and long-term value.</span>
+                <span class="amy-opt-check" aria-hidden="true">&#10003;</span>
+              </button>
+            </div>
+          </div>
+
+          <div class="amy-q-block">
+            <h3 class="amy-q-title">Where are you in the process?</h3>
+            <div class="amy-card-grid amy-card-grid--3" role="group" aria-label="Readiness stage">
+              <button type="button" class="amy-opt-card amy-opt-card--pill" data-amy-single="readiness" data-value="Just exploring" aria-pressed="false"><span>Just exploring</span></button>
+              <button type="button" class="amy-opt-card amy-opt-card--pill" data-amy-single="readiness" data-value="Ready within 3 months" aria-pressed="false"><span>Ready within 3 months</span></button>
+              <button type="button" class="amy-opt-card amy-opt-card--pill" data-amy-single="readiness" data-value="Ready now" aria-pressed="false"><span>Ready now</span></button>
+            </div>
+          </div>
+        </section>
+
+        <!-- STEP 2: YOUR PLANS -->
+        <section id="amyStep2" class="amy-step" data-amy-step="2" hidden>
+          <div class="amy-goal-strip">
+            <div class="amy-goal-strip-left">
+              <span id="amyGoalStripBadge" class="amy-goal-badge">BUYING A HOME</span>
+              <span id="amyGoalStripText" class="amy-goal-strip-text">Looking for a home in the Charleston area.</span>
+            </div>
+            <button id="amyChangeGoalBtn" type="button" class="amy-change-btn">
+              <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 20h9"></path><path d="M16.5 3.5a2.1 2.1 0 013 3L7 19l-4 1 1-4L16.5 3.5z"></path></svg>
+              Change
+            </button>
+          </div>
+
+          <div class="amy-split-2">
+            <div class="amy-q-block">
+              <h3 id="amyPropHeading" class="amy-q-title">What type of property are you looking for?</h3>
+              <div class="amy-card-grid amy-card-grid--2" role="group" aria-label="Property type">
+                <button type="button" class="amy-opt-card amy-opt-card--prop" data-amy-single="propertyType" data-value="Single-Family Home" aria-pressed="false">
+                  <span class="amy-prop-icon" aria-hidden="true"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 10.5L12 3l9 7.5"></path><path d="M5 9.5V20h14V9.5"></path></svg></span>
+                  <span>Single-Family Home</span>
+                </button>
+                <button type="button" class="amy-opt-card amy-opt-card--prop" data-amy-single="propertyType" data-value="Townhome" aria-pressed="false">
+                  <span class="amy-prop-icon" aria-hidden="true"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 20V8l4.5-3.5L12 8v12M12 20V8l4.5-3.5L21 8v12"></path></svg></span>
+                  <span>Townhome</span>
+                </button>
+                <button type="button" class="amy-opt-card amy-opt-card--prop" data-amy-single="propertyType" data-value="Condo" aria-pressed="false">
+                  <span class="amy-prop-icon" aria-hidden="true"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="4" y="3" width="16" height="18" rx="1.5"></rect><path d="M9 8h6M9 12h6M9 16h6"></path></svg></span>
+                  <span>Condo</span>
+                </button>
+                <button type="button" class="amy-opt-card amy-opt-card--prop" data-amy-single="propertyType" data-value="Land / Lot" aria-pressed="false">
+                  <span class="amy-prop-icon" aria-hidden="true"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 17l5-5 4 4 5-6 4 4"></path><rect x="3" y="4" width="18" height="16" rx="2"></rect></svg></span>
+                  <span>Land / Lot</span>
+                </button>
+              </div>
+            </div>
+
+            <div class="amy-right-stack">
+              <div class="amy-q-block">
+                <label id="amyBudgetLabel" for="amyBudgetSelect" class="amy-q-title">What&rsquo;s your estimated budget?</label>
+                <select id="amyBudgetSelect" class="amy-select">
+                  <option value="">Select a range...</option>
+                  <option value="Under $350,000">Under $350,000</option>
+                  <option value="$350,000 - $500,000">$350,000 &ndash; $500,000</option>
+                  <option value="$500,000 - $750,000">$500,000 &ndash; $750,000</option>
+                  <option value="$750,000 - $1,000,000">$750,000 &ndash; $1,000,000</option>
+                  <option value="$1,000,000 - $1,500,000">$1,000,000 &ndash; $1,500,000</option>
+                  <option value="$1,500,000+">$1,500,000+</option>
+                </select>
+              </div>
+
+              <div class="amy-q-block">
+                <h3 id="amyTimelineHeading" class="amy-q-title">When are you hoping to buy?</h3>
+                <div class="amy-card-grid amy-card-grid--2" role="group" aria-label="Target timeline">
+                  <button type="button" class="amy-opt-card amy-opt-card--pill" data-amy-single="timeline" data-value="Within 3 months" aria-pressed="false"><span>Within 3 months</span></button>
+                  <button type="button" class="amy-opt-card amy-opt-card--pill" data-amy-single="timeline" data-value="3 - 6 months" aria-pressed="false"><span>3 &ndash; 6 months</span></button>
+                  <button type="button" class="amy-opt-card amy-opt-card--pill" data-amy-single="timeline" data-value="6 - 12 months" aria-pressed="false"><span>6 &ndash; 12 months</span></button>
+                  <button type="button" class="amy-opt-card amy-opt-card--pill" data-amy-single="timeline" data-value="Just exploring" aria-pressed="false"><span>Just exploring</span></button>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="amy-q-block">
+            <h3 class="amy-q-title">Which areas are you interested in? <span class="amy-q-hint">(Select one or more)</span></h3>
+            <div class="amy-area-grid" role="group" aria-label="Charleston areas">
+              <button type="button" class="amy-opt-card amy-opt-card--area" data-amy-multi="areas" data-value="Charleston" aria-pressed="false"><span class="amy-area-box" aria-hidden="true">&#10003;</span><span>Charleston</span></button>
+              <button type="button" class="amy-opt-card amy-opt-card--area" data-amy-multi="areas" data-value="Mount Pleasant" aria-pressed="false"><span class="amy-area-box" aria-hidden="true">&#10003;</span><span>Mount Pleasant</span></button>
+              <button type="button" class="amy-opt-card amy-opt-card--area" data-amy-multi="areas" data-value="West Ashley" aria-pressed="false"><span class="amy-area-box" aria-hidden="true">&#10003;</span><span>West Ashley</span></button>
+              <button type="button" class="amy-opt-card amy-opt-card--area" data-amy-multi="areas" data-value="Johns Island" aria-pressed="false"><span class="amy-area-box" aria-hidden="true">&#10003;</span><span>Johns Island</span></button>
+              <button type="button" class="amy-opt-card amy-opt-card--area" data-amy-multi="areas" data-value="Other" aria-pressed="false"><span class="amy-area-box" aria-hidden="true">&#10003;</span><span>Other</span></button>
+            </div>
+            <span class="amy-field-hint">Also serving James Island, Daniel Island, Sullivan&rsquo;s Island &amp; Emerald Isle, NC.</span>
+          </div>
+        </section>
+
+        <!-- STEP 3: YOUR DETAILS + CONSULTATION SUMMARY -->
+        <section id="amyStep3" class="amy-step" data-amy-step="3" hidden>
+          <div class="amy-step3-grid">
+            <div class="amy-step3-form">
+              <div class="amy-contact-grid">
+                <div class="amy-q-block">
+                  <label for="amyContactName" class="amy-field-label">Full Name <span aria-hidden="true">*</span></label>
+                  <input id="amyContactName" class="amy-input" type="text" required autocomplete="name" placeholder="Your full name" />
+                </div>
+                <div class="amy-q-block">
+                  <label for="amyContactEmail" class="amy-field-label">Email Address <span aria-hidden="true">*</span></label>
+                  <input id="amyContactEmail" class="amy-input" type="email" required autocomplete="email" placeholder="you@example.com" />
+                </div>
+                <div class="amy-q-block">
+                  <label for="amyContactPhone" class="amy-field-label">Phone Number <span aria-hidden="true">*</span></label>
+                  <input id="amyContactPhone" class="amy-input" type="tel" required autocomplete="tel" placeholder="(843) 555-0123" />
+                </div>
+                <div class="amy-q-block">
+                  <span class="amy-field-label">Preferred Contact Method</span>
+                  <div class="amy-contact-pills" role="group" aria-label="Preferred contact method">
+                    <button type="button" class="amy-opt-card amy-opt-card--contact is-selected" data-amy-single="contactMethod" data-value="Email" aria-pressed="true">Email</button>
+                    <button type="button" class="amy-opt-card amy-opt-card--contact" data-amy-single="contactMethod" data-value="Phone" aria-pressed="false">Phone</button>
+                    <button type="button" class="amy-opt-card amy-opt-card--contact" data-amy-single="contactMethod" data-value="Text" aria-pressed="false">Text</button>
+                  </div>
+                </div>
+              </div>
+
+              <div class="amy-q-block">
+                <label for="amyNotesInput" class="amy-field-label">Any additional notes? <span class="amy-q-hint">(Optional)</span></label>
+                <textarea id="amyNotesInput" class="amy-textarea" rows="3" placeholder="e.g., specific neighborhoods, must-have features, timing, or questions..."></textarea>
+              </div>
+            </div>
+
+            <!-- RIGHT COLUMN: YOUR CONSULTATION SUMMARY CARD -->
+            <aside class="amy-summary-card" aria-label="Consultation summary">
+              <img class="amy-summary-photo" src="/clients/amyfitzpatrick/assets/amy-charleston.webp" alt="Charleston Lowcountry waterfront" loading="lazy" />
+              <div class="amy-summary-body">
+                <h3 class="amy-summary-title">Your Consultation Summary</h3>
+                <dl id="amySummaryDl" class="amy-summary-dl"></dl>
+                <p id="amyBenchmarkNote" class="amy-benchmark-note"></p>
+              </div>
+            </aside>
+          </div>
+
+          <div class="amy-next-banner">
+            <span class="amy-next-banner-icon" aria-hidden="true"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2"></rect><path d="M16 2v4M8 2v4M3 10h18"></path></svg></span>
+            <div>
+              <strong>What happens next?</strong>
+              <span>Amy will review your details and reach out shortly to schedule a personalized consultation.</span>
+            </div>
+          </div>
+
+          <div id="amyBookThinking" class="amy-thinking" role="status" aria-live="polite" hidden>
+            <span class="amy-thinking-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3l1.9 5.8L20 11l-6.1 2.2L12 19l-1.9-5.8L4 11l6.1-2.2L12 3z"></path></svg>
+            </span>
+            <div class="amy-thinking-copy">
+              <span class="amy-thinking-title">Sending your Charleston consultation request to Amy&rsquo;s desk...</span>
+              <div class="ai-quote-progress-track" aria-hidden="true"><div class="ai-quote-progress-bar"></div></div>
+            </div>
+          </div>
+        </section>
+
+        <!-- POST-SUBMIT STEP 4: CONFIRMATION + WHAT HAPPENS NEXT IN LIVE PRODUCTION -->
+        <section id="amyStepSuccess" class="amy-step amy-success" hidden>
+          <div class="amy-success-icon" aria-hidden="true">&#10003;</div>
+          <span class="amy-goal-badge">LIVE DEMO COMPLETE &bull; BEHIND THE SCENES</span>
+          <h3 class="amy-success-title">Consultation Request Received</h3>
+          <p class="amy-success-msg">Thank you! Amy FitzPatrick will review your Lowcountry real estate goals and reach out via your preferred contact method shortly.</p>
+          <p id="amySuccessLeadId" class="amy-lead-id"></p>
+
+          <h4 class="amy-next-heading">What Happens Next in Live Production</h4>
+          <ol class="amy-demo-steps">
+            <li>
+              <strong>1. Instant Google Sheet CRM Log</strong>
+              <span>Your buyer/seller/investor profile, target Charleston neighborhoods, budget range, and Column J guidance were just logged to the live Leads sheet.</span>
+            </li>
+            <li>
+              <strong>2. Real-Time Email &amp; Telegram / SMS Dispatch</strong>
+              <span>The agent receives an instant inbox &amp; phone alert with a one-tap call link and preferred contact channel.</span>
+            </li>
+            <li>
+              <strong>3. Built Custom for Your Business</strong>
+              <span>Tailored to your market, brokerage brand palette, and lead intake flow &mdash; running on zero-monthly-fee edge infrastructure.</span>
+            </li>
+          </ol>
+
+          <div class="amy-success-actions">
+            <button id="amySuccessCloseBtn" type="button" class="amy-btn amy-btn-ghost">Close Demo</button>
+            <button id="amySuccessConvertBtn" type="button" class="amy-btn amy-btn-pine">Get This AI Quote Engine on Your Site &rarr;</button>
+          </div>
+        </section>
+
+        <div id="amyStepError" class="amy-error" role="alert" hidden></div>
+
+        <!-- WIZARD NAV FOOTER (STEPS 1-3) -->
+        <div id="amyGuidedNav" class="amy-guided-nav">
+          <span id="amyPrivacyFooter" class="amy-privacy-footer">
+            <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="4" y="11" width="16" height="10" rx="2"></rect><path d="M8 11V7a4 4 0 018 0v4"></path></svg>
+            <span id="amyPrivacyFooterText">Your answers stay private.</span>
+          </span>
+          <div class="amy-nav-btns">
+            <button id="amyBackBtn" type="button" class="amy-btn amy-btn-ghost" hidden>Back</button>
+            <button id="amyNextBtn" type="button" class="amy-btn amy-btn-pine">Continue &rarr;</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </dialog>
+
   <footer class="site-footer">
     <div class="container">
       <div class="footer-inner">
@@ -2463,6 +2732,6 @@
     <button type="button" class="mobile-pkg-cta" data-open-calendar>Book Call</button>
   </aside>
 
-  <script src="/clients/noelayala-dev/app.js?v=0.150.0"></script>
+  <script src="/clients/noelayala-dev/app.js?v=0.151.0"></script>
 </body>
 </html>

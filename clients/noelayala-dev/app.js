@@ -499,11 +499,13 @@
         if (!floatingBtn) return;
         var sjModalEl = document.getElementById('sjNotaryGuidedModal');
         var mmModalEl = document.getElementById('manyMenGuidedModal');
+        var amyModalEl = document.getElementById('amyFitzpatrickGuidedModal');
         var anyOpen = Boolean(
           aiQuoteModal.open ||
           (calendarModalEl && calendarModalEl.open) ||
           (sjModalEl && sjModalEl.open) ||
-          (mmModalEl && mmModalEl.open)
+          (mmModalEl && mmModalEl.open) ||
+          (amyModalEl && amyModalEl.open)
         );
         floatingBtn.classList.toggle('is-modal-open', anyOpen);
         floatingBtn.setAttribute('aria-hidden', anyOpen ? 'true' : 'false');
@@ -862,6 +864,10 @@
           }
           if (cid === 'many-men' && typeof window.__openManyMenGuidedModal === 'function') {
             window.__openManyMenGuidedModal(btn);
+            return;
+          }
+          if (cid === 'amy-fitzpatrick' && typeof window.__openAmyGuidedModal === 'function') {
+            window.__openAmyGuidedModal(btn);
             return;
           }
           openAiQuoteModal(btn, cid);
@@ -2405,6 +2411,389 @@
         else mmModal.setAttribute('open', '');
         if (typeof window.__syncFloatingModalState === 'function') window.__syncFloatingModalState();
         if (mmCloseBtn) mmCloseBtn.focus();
+      };
+    }
+
+    // -----------------------------------------------------------------------
+    // Dedicated 3-Step Lowcountry Real Estate Modal (#amyFitzpatrickGuidedModal)
+    // -----------------------------------------------------------------------
+    var amyModal = document.getElementById('amyFitzpatrickGuidedModal');
+    if (amyModal) {
+      var AMY_API_BASE = 'https://api.noelayala.dev';
+
+      var AMY_GOAL_COPY = {
+        'Buy a home': {
+          badge: 'BUYING A HOME',
+          strip: 'Looking for a home in the Charleston area.',
+          propQ: 'What type of property are you looking for?',
+          budgetQ: "What's your estimated budget?",
+          timeQ: 'When are you hoping to buy?',
+          benchmark: 'Buyer Consultation: $0 upfront (representation structured at closing). Includes curated Charleston MLS & off-market Lowcountry matches.',
+          estimateLabel: 'Buyer Consultation ($0 Upfront)'
+        },
+        'Sell a property': {
+          badge: 'SELLING A PROPERTY',
+          strip: 'Planning a home sale & valuation in Charleston.',
+          propQ: 'What type of property are you selling?',
+          budgetQ: "What's your estimated property value?",
+          timeQ: 'When are you hoping to sell?',
+          benchmark: 'Seller Consultation: Complimentary comparative market analysis, staging guidance, and custom net-sheet estimate.',
+          estimateLabel: 'Seller Valuation & Net-Sheet Consultation'
+        },
+        'Invest in real estate': {
+          badge: 'INVESTING IN REAL ESTATE',
+          strip: 'Exploring Charleston short-term rental & investment opportunities.',
+          propQ: 'What type of investment property interests you?',
+          budgetQ: "What's your target investment budget?",
+          timeQ: 'When are you hoping to invest?',
+          benchmark: 'Investor & STR Review: Complimentary 1-on-1 Charleston & coastal rental ROI review, zoning check, and revenue projection.',
+          estimateLabel: 'Charleston Investment / STR ROI Review'
+        }
+      };
+
+      var AMY_STEP_HEADERS = {
+        1: {
+          title: "Let\u2019s talk about your next move.",
+          sub: 'A few quick questions will help Amy understand your goals and how best to help.'
+        },
+        2: {
+          title: 'Tell me a bit more about your plans.',
+          sub: 'This helps me give you relevant recommendations and next steps.'
+        },
+        3: {
+          title: 'Almost there!',
+          sub: 'Share a few details so Amy can reach out with personalized recommendations.'
+        }
+      };
+
+      var amyState = {
+        step: 1,
+        goal: '',
+        readiness: '',
+        propertyType: '',
+        budget: '',
+        timeline: '',
+        areas: [],
+        name: '',
+        email: '',
+        phone: '',
+        contactMethod: 'Email',
+        notes: ''
+      };
+
+      var amyTriggerEl = null;
+      var amyCloseBtn = document.getElementById('closeAmyGuidedBtn');
+      var amyTitleEl = document.getElementById('amyGuidedTitle');
+      var amySubEl = document.getElementById('amyGuidedSub');
+      var amyStepperWrap = document.getElementById('amyStepperWrap');
+      var amyGoalStripBadge = document.getElementById('amyGoalStripBadge');
+      var amyGoalStripText = document.getElementById('amyGoalStripText');
+      var amyChangeGoalBtn = document.getElementById('amyChangeGoalBtn');
+      var amyPropHeading = document.getElementById('amyPropHeading');
+      var amyBudgetLabel = document.getElementById('amyBudgetLabel');
+      var amyBudgetSelect = document.getElementById('amyBudgetSelect');
+      var amyTimelineHeading = document.getElementById('amyTimelineHeading');
+      var amyContactName = document.getElementById('amyContactName');
+      var amyContactEmail = document.getElementById('amyContactEmail');
+      var amyContactPhone = document.getElementById('amyContactPhone');
+      var amyNotesInput = document.getElementById('amyNotesInput');
+      var amySummaryDl = document.getElementById('amySummaryDl');
+      var amyBenchmarkNote = document.getElementById('amyBenchmarkNote');
+      var amyBookThinking = document.getElementById('amyBookThinking');
+      var amyStepSuccess = document.getElementById('amyStepSuccess');
+      var amySuccessLeadId = document.getElementById('amySuccessLeadId');
+      var amySuccessCloseBtn = document.getElementById('amySuccessCloseBtn');
+      var amySuccessConvertBtn = document.getElementById('amySuccessConvertBtn');
+      var amyStepErr = document.getElementById('amyStepError');
+      var amyNav = document.getElementById('amyGuidedNav');
+      var amyPrivacyText = document.getElementById('amyPrivacyFooterText');
+      var amyBackBtn = document.getElementById('amyBackBtn');
+      var amyNextBtn = document.getElementById('amyNextBtn');
+
+      function setAmyErr(msg) {
+        if (!amyStepErr) return;
+        if (!msg) { amyStepErr.textContent = ''; amyStepErr.hidden = true; }
+        else { amyStepErr.textContent = msg; amyStepErr.hidden = false; }
+      }
+
+      function syncAmyGoalCopy() {
+        var cfg = AMY_GOAL_COPY[amyState.goal] || AMY_GOAL_COPY['Buy a home'];
+        if (amyGoalStripBadge) amyGoalStripBadge.textContent = cfg.badge;
+        if (amyGoalStripText) amyGoalStripText.textContent = cfg.strip;
+        if (amyPropHeading) amyPropHeading.textContent = cfg.propQ;
+        if (amyBudgetLabel) amyBudgetLabel.textContent = cfg.budgetQ;
+        if (amyTimelineHeading) amyTimelineHeading.textContent = cfg.timeQ;
+      }
+
+      function renderAmySummaryCard() {
+        var cfg = AMY_GOAL_COPY[amyState.goal] || AMY_GOAL_COPY['Buy a home'];
+        if (amySummaryDl) {
+          var rows = [
+            ['Goal', amyState.goal || 'Not selected'],
+            ['Areas', amyState.areas.length ? amyState.areas.join(', ') : 'Charleston Area'],
+            ['Property Type', amyState.propertyType || 'Flexible'],
+            ['Budget / Value', amyState.budget || 'Flexible'],
+            ['Timeline', amyState.timeline || amyState.readiness || 'Flexible']
+          ];
+          amySummaryDl.innerHTML = '';
+          rows.forEach(function (pair) {
+            var div = document.createElement('div');
+            div.className = 'amy-summary-row';
+            var dt = document.createElement('dt');
+            dt.textContent = pair[0];
+            var dd = document.createElement('dd');
+            dd.textContent = pair[1];
+            div.appendChild(dt);
+            div.appendChild(dd);
+            amySummaryDl.appendChild(div);
+          });
+        }
+        if (amyBenchmarkNote) amyBenchmarkNote.textContent = cfg.benchmark;
+      }
+
+      function renderAmyView(view) {
+        setAmyErr('');
+        for (var i = 1; i <= 3; i++) {
+          var sec = document.getElementById('amyStep' + i);
+          if (sec) sec.hidden = view !== i;
+        }
+        if (amyStepSuccess) amyStepSuccess.hidden = view !== 'success';
+
+        var isStep = typeof view === 'number';
+        if (amyStepperWrap) amyStepperWrap.hidden = !isStep;
+        if (amyNav) amyNav.hidden = !isStep;
+
+        if (isStep) {
+          amyState.step = view;
+          var hdr = AMY_STEP_HEADERS[view] || AMY_STEP_HEADERS[1];
+          if (amyTitleEl) amyTitleEl.textContent = hdr.title;
+          if (amySubEl) amySubEl.textContent = hdr.sub;
+
+          amyModal.querySelectorAll('[data-amy-node]').forEach(function (li) {
+            var n = Number(li.getAttribute('data-amy-node'));
+            li.classList.toggle('is-completed', n < view);
+            li.classList.toggle('is-active', n === view);
+          });
+
+          if (view === 2) syncAmyGoalCopy();
+          if (view === 3) renderAmySummaryCard();
+
+          if (amyBackBtn) amyBackBtn.hidden = view === 1;
+          if (amyNextBtn) amyNextBtn.textContent = view === 3 ? 'Request My Consultation \u2192' : 'Continue \u2192';
+          if (amyPrivacyText) {
+            amyPrivacyText.textContent = view === 3
+              ? 'Your information is always private and secure.'
+              : 'Your answers stay private.';
+          }
+        }
+        var amyBody = amyModal.querySelector('.amy-guided-body');
+        if (amyBody) amyBody.scrollTop = 0;
+        amyModal.scrollTop = 0;
+      }
+
+      function resetAmyState() {
+        amyState.step = 1;
+        amyState.goal = '';
+        amyState.readiness = '';
+        amyState.propertyType = '';
+        amyState.budget = '';
+        amyState.timeline = '';
+        amyState.areas = [];
+        amyState.name = '';
+        amyState.email = '';
+        amyState.phone = '';
+        amyState.contactMethod = 'Email';
+        amyState.notes = '';
+        amyModal.querySelectorAll('.amy-opt-card').forEach(function (c) {
+          var isDefEmail = c.getAttribute('data-amy-single') === 'contactMethod' && c.getAttribute('data-value') === 'Email';
+          c.classList.toggle('is-selected', isDefEmail);
+          c.setAttribute('aria-pressed', isDefEmail ? 'true' : 'false');
+        });
+        if (amyBudgetSelect) amyBudgetSelect.value = '';
+        if (amyContactName) amyContactName.value = '';
+        if (amyContactEmail) amyContactEmail.value = '';
+        if (amyContactPhone) amyContactPhone.value = '';
+        if (amyNotesInput) amyNotesInput.value = '';
+      }
+
+      amyModal.querySelectorAll('[data-amy-jump]').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          var target = Number(btn.getAttribute('data-amy-jump'));
+          if (target < amyState.step) renderAmyView(target);
+        });
+      });
+
+      if (amyChangeGoalBtn) {
+        amyChangeGoalBtn.addEventListener('click', function () { renderAmyView(1); });
+      }
+
+      amyModal.querySelectorAll('[data-amy-single]').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          var field = btn.getAttribute('data-amy-single');
+          var val = btn.getAttribute('data-value') || '';
+          amyState[field] = val;
+          amyModal.querySelectorAll('[data-amy-single="' + field + '"]').forEach(function (sib) {
+            var active = sib === btn;
+            sib.classList.toggle('is-selected', active);
+            sib.setAttribute('aria-pressed', active ? 'true' : 'false');
+          });
+          setAmyErr('');
+        });
+      });
+
+      amyModal.querySelectorAll('[data-amy-multi]').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          var val = btn.getAttribute('data-value') || '';
+          var idx = amyState.areas.indexOf(val);
+          if (idx === -1) {
+            amyState.areas.push(val);
+            btn.classList.add('is-selected');
+            btn.setAttribute('aria-pressed', 'true');
+          } else {
+            amyState.areas.splice(idx, 1);
+            btn.classList.remove('is-selected');
+            btn.setAttribute('aria-pressed', 'false');
+          }
+          setAmyErr('');
+        });
+      });
+
+      if (amyBudgetSelect) {
+        amyBudgetSelect.addEventListener('change', function () {
+          amyState.budget = amyBudgetSelect.value;
+          setAmyErr('');
+        });
+      }
+
+      function validateAmyStep(step) {
+        if (step === 1 && (!amyState.goal || !amyState.readiness)) {
+          return 'Please select what brings you here today and where you are in the process.';
+        }
+        if (step === 2) {
+          amyState.budget = amyBudgetSelect ? amyBudgetSelect.value : '';
+          if (!amyState.propertyType) return 'Please choose a property type.';
+          if (!amyState.budget) return 'Please select an estimated budget or property value range.';
+          if (!amyState.timeline) return 'Please select your target timeline.';
+          if (!amyState.areas.length) return 'Please select at least one area of interest.';
+        }
+        if (step === 3) {
+          amyState.name = amyContactName ? amyContactName.value.trim() : '';
+          amyState.email = amyContactEmail ? amyContactEmail.value.trim() : '';
+          amyState.phone = amyContactPhone ? amyContactPhone.value.trim() : '';
+          amyState.notes = amyNotesInput ? amyNotesInput.value.trim() : '';
+          if (!amyState.name) return 'Please enter your full name.';
+          if (!amyState.email) return 'Please enter your email address.';
+          if (!amyState.phone) return 'Please enter your phone number.';
+        }
+        return '';
+      }
+
+      if (amyBackBtn) {
+        amyBackBtn.addEventListener('click', function () {
+          if (amyState.step > 1) renderAmyView(amyState.step - 1);
+        });
+      }
+
+      if (amyNextBtn) {
+        amyNextBtn.addEventListener('click', function () {
+          var err = validateAmyStep(amyState.step);
+          if (err) { setAmyErr(err); return; }
+          if (amyState.step < 3) { renderAmyView(amyState.step + 1); return; }
+
+          // Step 3 -> Submit consultation request to POST /book
+          var cfg = AMY_GOAL_COPY[amyState.goal] || AMY_GOAL_COPY['Buy a home'];
+          amyNextBtn.disabled = true;
+          if (amyBackBtn) amyBackBtn.disabled = true;
+          if (amyBookThinking) amyBookThinking.hidden = false;
+
+          var tz = '';
+          try { tz = Intl.DateTimeFormat().resolvedOptions().timeZone || ''; } catch (e) {}
+          var areasStr = amyState.areas.join(', ');
+          var locWithTz = areasStr + (tz ? ' (' + tz + ')' : '');
+
+          var summaryText = '[DEMO: Amy FitzPatrick Real Estate] ' +
+            amyState.goal + ' (' + amyState.readiness + ') | ' +
+            amyState.propertyType + ' | Budget/Value: ' + amyState.budget +
+            ' | Areas: ' + areasStr +
+            (amyState.notes ? ' | Notes: ' + amyState.notes : '');
+
+          var aiNotesStr = [
+            'Benchmark: ' + cfg.benchmark,
+            'Preferred Contact: ' + amyState.contactMethod,
+            'Timeline: ' + amyState.timeline,
+            'Disclaimer: Personalized Charleston real estate guidance provided by Amy FitzPatrick; consultation does not constitute legal, tax, or mortgage advice.'
+          ].join(' || ');
+
+          fetch(AMY_API_BASE + '/book', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
+            body: JSON.stringify({
+              name: amyState.name,
+              phone: amyState.phone,
+              email: amyState.email,
+              zip: locWithTz,
+              summary: summaryText,
+              estimateRange: cfg.estimateLabel + ' (' + amyState.budget + ')',
+              preferredWindow: 'Prefer ' + amyState.contactMethod + ' \u2022 ' + amyState.timeline + (tz ? ' (' + tz + ')' : ''),
+              aiNotes: aiNotesStr
+            })
+          })
+            .then(function (r) {
+              return r.json().catch(function () { return {}; }).then(function (d) { return { ok: r.ok, data: d }; });
+            })
+            .then(function (res) {
+              if (!res.ok || !res.data || !res.data.ok) {
+                setAmyErr((res.data && res.data.error) || 'Could not submit consultation request right now. Please try again.');
+                return;
+              }
+              if (amySuccessLeadId) {
+                amySuccessLeadId.textContent = res.data.leadId ? 'Reference: ' + res.data.leadId : '';
+              }
+              renderAmyView('success');
+              if (amySuccessConvertBtn) amySuccessConvertBtn.focus({ preventScroll: true });
+            })
+            .catch(function () {
+              setAmyErr('Connection issue while sending request. Please try again.');
+            })
+            .finally(function () {
+              if (amyBookThinking) amyBookThinking.hidden = true;
+              amyNextBtn.disabled = false;
+              if (amyBackBtn) amyBackBtn.disabled = false;
+            });
+        });
+      }
+
+      function closeAmyModal() {
+        if (typeof amyModal.close === 'function' && amyModal.open) amyModal.close();
+        else amyModal.removeAttribute('open');
+        if (typeof window.__syncFloatingModalState === 'function') window.__syncFloatingModalState();
+        if (amyTriggerEl && typeof amyTriggerEl.focus === 'function') amyTriggerEl.focus();
+      }
+
+      if (amyCloseBtn) amyCloseBtn.addEventListener('click', closeAmyModal);
+      if (amySuccessCloseBtn) amySuccessCloseBtn.addEventListener('click', closeAmyModal);
+      if (amySuccessConvertBtn) {
+        amySuccessConvertBtn.addEventListener('click', function () {
+          closeAmyModal();
+          if (typeof window.__openAgencyQuotePrefilled === 'function') {
+            window.__openAgencyQuotePrefilled(
+              amyTriggerEl,
+              'I just tested the Amy FitzPatrick 3-Step Real Estate Guided Consultation Wizard and want a custom AI Quote & Consultation Engine built for my own business website.'
+            );
+          }
+        });
+      }
+
+      amyModal.addEventListener('cancel', function (e) { e.preventDefault(); });
+
+      window.__openAmyGuidedModal = function (trigger) {
+        amyTriggerEl = trigger || document.activeElement;
+        resetAmyState();
+        renderAmyView(1);
+        if (typeof amyModal.showModal === 'function') amyModal.showModal();
+        else amyModal.setAttribute('open', '');
+        if (typeof window.__syncFloatingModalState === 'function') window.__syncFloatingModalState();
+        if (amyCloseBtn) amyCloseBtn.focus({ preventScroll: true });
       };
     }
   });
