@@ -12,12 +12,12 @@
   <meta property="og:description" content="Professional, mobile-friendly websites built for small and medium-sized businesses - without expensive agency fees." />
   <meta property="og:url" content="https://noelayala.dev/" />
   <meta name="twitter:card" content="summary" />
-  <link rel="icon" type="image/png" sizes="32x32" href="/clients/noelayala-dev/favicon.png?v=0.149.0" />
-  <link rel="apple-touch-icon" sizes="180x180" href="/clients/noelayala-dev/apple-touch-icon.png?v=0.149.0" />
+  <link rel="icon" type="image/png" sizes="32x32" href="/clients/noelayala-dev/favicon.png?v=0.150.0" />
+  <link rel="apple-touch-icon" sizes="180x180" href="/clients/noelayala-dev/apple-touch-icon.png?v=0.150.0" />
   <link rel="preload" as="image" href="/clients/noelayala-dev/assets/logo-dark.png" type="image/png" />
   <link rel="preload" as="image" href="/clients/noelayala-dev/assets/logo-light.png" type="image/png" />
   <link id="hero-bg-preload" rel="preload" as="image" href="/clients/noelayala-dev/assets/1st_section_BG.webp" type="image/webp" />
-  <link rel="stylesheet" href="/clients/noelayala-dev/styles.css?v=0.149.0" />
+  <link rel="stylesheet" href="/clients/noelayala-dev/styles.css?v=0.150.0" />
 </head>
 <body>
 
@@ -30,7 +30,7 @@
           <img class="brand-logo brand-logo-light" src="/clients/noelayala-dev/assets/logo-light.png" alt="" width="76" height="30" decoding="async" />
         </span>
         <span>
-          <span class="brand-name-row">Noel Ayala <span class="brand-version" aria-label="Version 0.149.0">v0.149.0</span></span>
+          <span class="brand-name-row">Noel Ayala <span class="brand-version" aria-label="Version 0.150.0">v0.150.0</span></span>
           <span class="brand-sub">Small &amp; Medium Business Websites</span>
         </span>
       </a>
@@ -1611,173 +1611,341 @@
   <dialog id="sjNotaryGuidedModal" class="sj-guided-modal" aria-labelledby="sjGuidedTitle">
     <div class="sj-guided-box">
       <div class="sj-guided-head">
-        <div class="sj-guided-head-copy">
-          <div class="sj-guided-brand-row">
-            <img class="sj-guided-logo" src="/clients/sj-notary-mobile-notary-service/assets/logo-nav.webp" alt="SJ's Mobile Notary Services" />
-            <span class="sj-guided-badge">AI Booking Coordinator &bull; Live Demo</span>
+        <div class="sj-guided-head-left">
+          <img class="sj-guided-logo" src="/clients/sj-notary-mobile-notary-service/assets/logo-nav.webp" alt="SJ's Mobile Notary Services" />
+          <span class="sj-guided-divider" aria-hidden="true"></span>
+          <div class="sj-guided-head-copy">
+            <div class="sj-guided-title-row">
+              <span class="sj-sparkle-mark" aria-hidden="true">
+                <svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l1.9 5.8L20 11l-6.1 2.2L12 19l-1.9-5.8L4 11l6.1-2.2L12 3z"></path></svg>
+              </span>
+              <h2 id="sjGuidedTitle" class="sj-guided-title">Get Your Instant AI Quote</h2>
+            </div>
+            <p class="sj-guided-sub">Answer a few quick questions and get an estimated price.</p>
           </div>
-          <h2 id="sjGuidedTitle" class="sj-guided-title">Get Your Instant AI Quote</h2>
-          <p class="sj-guided-sub">Answer a few quick questions and get an estimated price for your mobile notary service.</p>
         </div>
         <button id="closeSjGuidedBtn" class="sj-guided-close" type="button" aria-label="Close mobile notary quote assistant">&times;</button>
       </div>
 
       <div id="sjGuidedProgressWrap" class="sj-guided-progress-wrap">
         <div class="sj-guided-progress-meta">
-          <span id="sjGuidedStepCounter" class="sj-guided-step-counter">Step 1 of 7</span>
-          <span id="sjGuidedStepName" class="sj-guided-step-name">Document Type</span>
+          <span id="sjGuidedStepCounter" class="sj-guided-step-counter">Step 1 of 6</span>
+          <span id="sjGuidedPct" class="sj-guided-pct">17%</span>
         </div>
-        <div class="sj-guided-progress-track" aria-hidden="true">
-          <div id="sjGuidedProgressFill" class="sj-guided-progress-fill" style="width: 14.28%"></div>
+        <div class="sj-seg-bar" aria-hidden="true">
+          <span class="sj-seg is-filled" data-sj-seg="1"></span>
+          <span class="sj-seg" data-sj-seg="2"></span>
+          <span class="sj-seg" data-sj-seg="3"></span>
+          <span class="sj-seg" data-sj-seg="4"></span>
+          <span class="sj-seg" data-sj-seg="5"></span>
+          <span class="sj-seg" data-sj-seg="6"></span>
         </div>
       </div>
 
       <div class="sj-guided-body">
-        <!-- STEP 1: DOCUMENT TYPE (MULTI-SELECT) -->
+        <!-- STEP 1 (17%): DOCUMENT TYPE (3x3 ICON-TOP MULTI-SELECT) -->
         <section id="sjStep1" class="sj-step" data-sj-step="1">
-          <h3 class="sj-q-title">Which document(s) need notarization? <span class="sj-q-hint">(Select all that apply)</span></h3>
-          <div class="sj-card-grid" role="group" aria-label="Document types">
-            <button type="button" class="sj-opt-card" data-sj-multi="docTypes" data-value="Power of Attorney" aria-pressed="false"><span class="sj-opt-label">Power of Attorney</span><span class="sj-opt-check" aria-hidden="true">&#10003;</span></button>
-            <button type="button" class="sj-opt-card" data-sj-multi="docTypes" data-value="Affidavit / Sworn Statement" aria-pressed="false"><span class="sj-opt-label">Affidavit / Sworn Statement</span><span class="sj-opt-check" aria-hidden="true">&#10003;</span></button>
-            <button type="button" class="sj-opt-card" data-sj-multi="docTypes" data-value="Real Estate Documents / Deeds" aria-pressed="false"><span class="sj-opt-label">Real Estate Documents / Deeds</span><span class="sj-opt-check" aria-hidden="true">&#10003;</span></button>
-            <button type="button" class="sj-opt-card" data-sj-multi="docTypes" data-value="Loan / Mortgage Documents" aria-pressed="false"><span class="sj-opt-label">Loan / Mortgage Documents</span><span class="sj-opt-check" aria-hidden="true">&#10003;</span></button>
-            <button type="button" class="sj-opt-card" data-sj-multi="docTypes" data-value="Will / Trust Documents" aria-pressed="false"><span class="sj-opt-label">Will / Trust Documents</span><span class="sj-opt-check" aria-hidden="true">&#10003;</span></button>
-            <button type="button" class="sj-opt-card" data-sj-multi="docTypes" data-value="Medical / Healthcare Documents" aria-pressed="false"><span class="sj-opt-label">Medical / Healthcare Documents</span><span class="sj-opt-check" aria-hidden="true">&#10003;</span></button>
-            <button type="button" class="sj-opt-card" data-sj-multi="docTypes" data-value="Vehicle Title / Bill of Sale" aria-pressed="false"><span class="sj-opt-label">Vehicle Title / Bill of Sale</span><span class="sj-opt-check" aria-hidden="true">&#10003;</span></button>
-            <button type="button" class="sj-opt-card" data-sj-multi="docTypes" data-value="Contract / Agreement" aria-pressed="false"><span class="sj-opt-label">Contract / Agreement</span><span class="sj-opt-check" aria-hidden="true">&#10003;</span></button>
-            <button type="button" class="sj-opt-card" data-sj-multi="docTypes" data-value="Other / Not Sure" aria-pressed="false"><span class="sj-opt-label">Other / Not Sure</span><span class="sj-opt-check" aria-hidden="true">&#10003;</span></button>
+          <div class="sj-step-intro">
+            <h3 class="sj-q-title">What type of document do you need notarized?</h3>
+            <p class="sj-q-sub">You can select one or more document types.</p>
+          </div>
+          <div class="sj-card-grid sj-card-grid--3" role="group" aria-label="Document types">
+            <button type="button" class="sj-opt-card sj-opt-card--vicon" data-sj-multi="docTypes" data-value="Power of Attorney" aria-pressed="false">
+              <span class="sj-opt-top-icon" aria-hidden="true"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"></path><path d="M14 2v6h6M8 13h8M8 17h5"></path></svg></span>
+              <span class="sj-opt-label">Power of Attorney</span>
+              <span class="sj-opt-check" aria-hidden="true">&#10003;</span>
+            </button>
+            <button type="button" class="sj-opt-card sj-opt-card--vicon" data-sj-multi="docTypes" data-value="Affidavit / Sworn Statement" aria-pressed="false">
+              <span class="sj-opt-top-icon" aria-hidden="true"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v18M5 7h14M6 7l-3 6h6l-3-6zM18 7l-3 6h6l-3-6zM8 21h8"></path></svg></span>
+              <span class="sj-opt-label">Affidavit / Sworn Statement</span>
+              <span class="sj-opt-check" aria-hidden="true">&#10003;</span>
+            </button>
+            <button type="button" class="sj-opt-card sj-opt-card--vicon" data-sj-multi="docTypes" data-value="Real Estate Documents / Deeds" aria-pressed="false">
+              <span class="sj-opt-top-icon" aria-hidden="true"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10.5L12 3l9 7.5"></path><path d="M5 9.5V20h14V9.5"></path><path d="M9.5 20v-6h5v6"></path></svg></span>
+              <span class="sj-opt-label">Real Estate Documents / Deeds</span>
+              <span class="sj-opt-check" aria-hidden="true">&#10003;</span>
+            </button>
+            <button type="button" class="sj-opt-card sj-opt-card--vicon" data-sj-multi="docTypes" data-value="Loan / Mortgage Documents" aria-pressed="false">
+              <span class="sj-opt-top-icon" aria-hidden="true"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><ellipse cx="12" cy="6" rx="7" ry="3"></ellipse><path d="M5 6v6c0 1.7 3.1 3 7 3s7-1.3 7-3V6"></path><path d="M5 12v6c0 1.7 3.1 3 7 3s7-1.3 7-3v-6"></path></svg></span>
+              <span class="sj-opt-label">Loan / Mortgage Documents</span>
+              <span class="sj-opt-check" aria-hidden="true">&#10003;</span>
+            </button>
+            <button type="button" class="sj-opt-card sj-opt-card--vicon" data-sj-multi="docTypes" data-value="Will / Trust Documents" aria-pressed="false">
+              <span class="sj-opt-top-icon" aria-hidden="true"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"></path><circle cx="12" cy="13" r="2.5"></circle><path d="M10.5 15.5L9.5 20l2.5-1.2 2.5 1.2-1-4.5"></path></svg></span>
+              <span class="sj-opt-label">Will / Trust Documents</span>
+              <span class="sj-opt-check" aria-hidden="true">&#10003;</span>
+            </button>
+            <button type="button" class="sj-opt-card sj-opt-card--vicon" data-sj-multi="docTypes" data-value="Medical / Healthcare Documents" aria-pressed="false">
+              <span class="sj-opt-top-icon" aria-hidden="true"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="2.5"></rect><path d="M12 8v8M8 12h8"></path></svg></span>
+              <span class="sj-opt-label">Medical / Healthcare Documents</span>
+              <span class="sj-opt-check" aria-hidden="true">&#10003;</span>
+            </button>
+            <button type="button" class="sj-opt-card sj-opt-card--vicon" data-sj-multi="docTypes" data-value="Vehicle Title / Bill of Sale" aria-pressed="false">
+              <span class="sj-opt-top-icon" aria-hidden="true"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 11l2-5h10l2 5"></path><rect x="3" y="11" width="18" height="6" rx="1.5"></rect><circle cx="7" cy="17" r="1.5"></circle><circle cx="17" cy="17" r="1.5"></circle></svg></span>
+              <span class="sj-opt-label">Vehicle Title / Bill of Sale</span>
+              <span class="sj-opt-check" aria-hidden="true">&#10003;</span>
+            </button>
+            <button type="button" class="sj-opt-card sj-opt-card--vicon" data-sj-multi="docTypes" data-value="Contract / Agreement" aria-pressed="false">
+              <span class="sj-opt-top-icon" aria-hidden="true"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M16 11l2 2a2 2 0 01-2.8 2.8L12 12.6"></path><path d="M8 11l-2 2a2 2 0 002.8 2.8l3.2-3.2"></path><path d="M3 10l4-4 4 2 4-2 4 4"></path></svg></span>
+              <span class="sj-opt-label">Contract / Agreement</span>
+              <span class="sj-opt-check" aria-hidden="true">&#10003;</span>
+            </button>
+            <button type="button" class="sj-opt-card sj-opt-card--vicon" data-sj-multi="docTypes" data-value="Other / Not Sure" aria-pressed="false">
+              <span class="sj-opt-top-icon" aria-hidden="true"><svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor"><circle cx="6" cy="12" r="1.8"></circle><circle cx="12" cy="12" r="1.8"></circle><circle cx="18" cy="12" r="1.8"></circle></svg></span>
+              <span class="sj-opt-label">Other / Not Sure</span>
+              <span class="sj-opt-check" aria-hidden="true">&#10003;</span>
+            </button>
           </div>
         </section>
 
-        <!-- STEP 2: SIGNING DETAILS -->
+        <!-- STEP 2 (33%): SIGNING DETAILS -->
         <section id="sjStep2" class="sj-step" data-sj-step="2" hidden>
           <div class="sj-q-block">
-            <h3 class="sj-q-title">How many documents need notarization?</h3>
-            <div class="sj-card-grid sj-card-grid--compact" role="group" aria-label="Document count">
-              <button type="button" class="sj-opt-card" data-sj-single="docCount" data-value="1 document" aria-pressed="false"><span class="sj-opt-label">1 document</span><span class="sj-opt-check" aria-hidden="true">&#10003;</span></button>
-              <button type="button" class="sj-opt-card" data-sj-single="docCount" data-value="2-3 documents" aria-pressed="false"><span class="sj-opt-label">2&ndash;3 documents</span><span class="sj-opt-check" aria-hidden="true">&#10003;</span></button>
-              <button type="button" class="sj-opt-card" data-sj-single="docCount" data-value="4-6 documents" aria-pressed="false"><span class="sj-opt-label">4&ndash;6 documents</span><span class="sj-opt-check" aria-hidden="true">&#10003;</span></button>
-              <button type="button" class="sj-opt-card" data-sj-single="docCount" data-value="7-10 documents" aria-pressed="false"><span class="sj-opt-label">7&ndash;10 documents</span><span class="sj-opt-check" aria-hidden="true">&#10003;</span></button>
-              <button type="button" class="sj-opt-card" data-sj-single="docCount" data-value="More than 10" aria-pressed="false"><span class="sj-opt-label">More than 10</span><span class="sj-opt-check" aria-hidden="true">&#10003;</span></button>
+            <div class="sj-q-head">
+              <span class="sj-q-badge" aria-hidden="true"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"></path><path d="M14 2v6h6M8 13h8M8 17h5"></path></svg></span>
+              <h3 class="sj-q-title">How many documents need notarization?</h3>
+            </div>
+            <div class="sj-card-grid sj-card-grid--5" role="group" aria-label="Document count">
+              <button type="button" class="sj-opt-card sj-opt-card--center" data-sj-single="docCount" data-value="1 Document" aria-pressed="false"><span class="sj-opt-label">1 Document</span><span class="sj-opt-check" aria-hidden="true">&#10003;</span></button>
+              <button type="button" class="sj-opt-card sj-opt-card--center" data-sj-single="docCount" data-value="2 - 3 Documents" aria-pressed="false"><span class="sj-opt-label">2 &ndash; 3 Documents</span><span class="sj-opt-check" aria-hidden="true">&#10003;</span></button>
+              <button type="button" class="sj-opt-card sj-opt-card--center" data-sj-single="docCount" data-value="4 - 6 Documents" aria-pressed="false"><span class="sj-opt-label">4 &ndash; 6 Documents</span><span class="sj-opt-check" aria-hidden="true">&#10003;</span></button>
+              <button type="button" class="sj-opt-card sj-opt-card--center" data-sj-single="docCount" data-value="7 - 10 Documents" aria-pressed="false"><span class="sj-opt-label">7 &ndash; 10 Documents</span><span class="sj-opt-check" aria-hidden="true">&#10003;</span></button>
+              <button type="button" class="sj-opt-card sj-opt-card--center" data-sj-single="docCount" data-value="More than 10" aria-pressed="false"><span class="sj-opt-label">More than 10</span><span class="sj-opt-check" aria-hidden="true">&#10003;</span></button>
             </div>
           </div>
+
+          <hr class="sj-hairline" />
+
           <div class="sj-q-block">
-            <h3 class="sj-q-title">How many people need to sign?</h3>
-            <div class="sj-card-grid sj-card-grid--compact" role="group" aria-label="Signer count">
-              <button type="button" class="sj-opt-card" data-sj-single="signerCount" data-value="1 signer" aria-pressed="false"><span class="sj-opt-label">1 signer</span><span class="sj-opt-check" aria-hidden="true">&#10003;</span></button>
-              <button type="button" class="sj-opt-card" data-sj-single="signerCount" data-value="2 signers" aria-pressed="false"><span class="sj-opt-label">2 signers</span><span class="sj-opt-check" aria-hidden="true">&#10003;</span></button>
-              <button type="button" class="sj-opt-card" data-sj-single="signerCount" data-value="3 signers" aria-pressed="false"><span class="sj-opt-label">3 signers</span><span class="sj-opt-check" aria-hidden="true">&#10003;</span></button>
-              <button type="button" class="sj-opt-card" data-sj-single="signerCount" data-value="4 or more signers" aria-pressed="false"><span class="sj-opt-label">4 or more signers</span><span class="sj-opt-check" aria-hidden="true">&#10003;</span></button>
+            <div class="sj-q-head">
+              <span class="sj-q-badge" aria-hidden="true"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.9"><circle cx="9" cy="8" r="3.2"></circle><path d="M3 20a6 6 0 0112 0"></path><circle cx="17" cy="9" r="2.5"></circle><path d="M16 14a4.5 4.5 0 015 4.5"></path></svg></span>
+              <h3 class="sj-q-title">How many people need to sign?</h3>
+            </div>
+            <div class="sj-card-grid sj-card-grid--4" role="group" aria-label="Signer count">
+              <button type="button" class="sj-opt-card sj-opt-card--center" data-sj-single="signerCount" data-value="1 Signer" aria-pressed="false"><span class="sj-opt-label">1 Signer</span><span class="sj-opt-check" aria-hidden="true">&#10003;</span></button>
+              <button type="button" class="sj-opt-card sj-opt-card--center" data-sj-single="signerCount" data-value="2 Signers" aria-pressed="false"><span class="sj-opt-label">2 Signers</span><span class="sj-opt-check" aria-hidden="true">&#10003;</span></button>
+              <button type="button" class="sj-opt-card sj-opt-card--center" data-sj-single="signerCount" data-value="3 Signers" aria-pressed="false"><span class="sj-opt-label">3 Signers</span><span class="sj-opt-check" aria-hidden="true">&#10003;</span></button>
+              <button type="button" class="sj-opt-card sj-opt-card--center" data-sj-single="signerCount" data-value="4 or More Signers" aria-pressed="false"><span class="sj-opt-label">4 or More Signers</span><span class="sj-opt-check" aria-hidden="true">&#10003;</span></button>
             </div>
           </div>
         </section>
 
-        <!-- STEP 3: SERVICE LOCATION -->
+        <!-- STEP 3 (50%): SERVICE LOCATION -->
         <section id="sjStep3" class="sj-step" data-sj-step="3" hidden>
           <div class="sj-q-block">
-            <h3 class="sj-q-title">Where would you like the notary to meet you?</h3>
-            <div class="sj-card-grid sj-card-grid--compact" role="group" aria-label="Location type">
-              <button type="button" class="sj-opt-card" data-sj-single="locationType" data-value="My Home" aria-pressed="false"><span class="sj-opt-label">My Home</span><span class="sj-opt-check" aria-hidden="true">&#10003;</span></button>
-              <button type="button" class="sj-opt-card" data-sj-single="locationType" data-value="Office / Business" aria-pressed="false"><span class="sj-opt-label">Office / Business</span><span class="sj-opt-check" aria-hidden="true">&#10003;</span></button>
-              <button type="button" class="sj-opt-card" data-sj-single="locationType" data-value="Hospital / Medical Facility" aria-pressed="false"><span class="sj-opt-label">Hospital / Medical Facility</span><span class="sj-opt-check" aria-hidden="true">&#10003;</span></button>
-              <button type="button" class="sj-opt-card" data-sj-single="locationType" data-value="Nursing Home / Assisted Living" aria-pressed="false"><span class="sj-opt-label">Nursing Home / Assisted Living</span><span class="sj-opt-check" aria-hidden="true">&#10003;</span></button>
-              <button type="button" class="sj-opt-card" data-sj-single="locationType" data-value="Other Location" aria-pressed="false"><span class="sj-opt-label">Other Location</span><span class="sj-opt-check" aria-hidden="true">&#10003;</span></button>
+            <div class="sj-q-head">
+              <span class="sj-q-badge" aria-hidden="true"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M12 21s7-5.7 7-11a7 7 0 10-14 0c0 5.3 7 11 7 11z"></path><circle cx="12" cy="10" r="2.5"></circle></svg></span>
+              <h3 class="sj-q-title">Where would you like the notary to meet you?</h3>
+            </div>
+            <div class="sj-card-grid sj-card-grid--5" role="group" aria-label="Location type">
+              <button type="button" class="sj-opt-card sj-opt-card--vicon" data-sj-single="locationType" data-value="My Home" aria-pressed="false">
+                <span class="sj-opt-top-icon" aria-hidden="true"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 10.5L12 3l9 7.5"></path><path d="M5 9.5V20h14V9.5"></path></svg></span>
+                <span class="sj-opt-label">My Home</span>
+                <span class="sj-opt-check" aria-hidden="true">&#10003;</span>
+              </button>
+              <button type="button" class="sj-opt-card sj-opt-card--vicon" data-sj-single="locationType" data-value="Office / Business" aria-pressed="false">
+                <span class="sj-opt-top-icon" aria-hidden="true"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="4" y="3" width="16" height="18" rx="1.5"></rect><path d="M9 8h6M9 12h6M9 16h6"></path></svg></span>
+                <span class="sj-opt-label">Office / Business</span>
+                <span class="sj-opt-check" aria-hidden="true">&#10003;</span>
+              </button>
+              <button type="button" class="sj-opt-card sj-opt-card--vicon" data-sj-single="locationType" data-value="Hospital / Medical Facility" aria-pressed="false">
+                <span class="sj-opt-top-icon" aria-hidden="true"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="4" width="18" height="16" rx="2"></rect><path d="M12 8v8M8 12h8"></path></svg></span>
+                <span class="sj-opt-label">Hospital / Medical Facility</span>
+                <span class="sj-opt-check" aria-hidden="true">&#10003;</span>
+              </button>
+              <button type="button" class="sj-opt-card sj-opt-card--vicon" data-sj-single="locationType" data-value="Nursing Home / Assisted Living" aria-pressed="false">
+                <span class="sj-opt-top-icon" aria-hidden="true"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 20s-7-4.5-7-10a4 4 0 017-2.5A4 4 0 0119 10c0 5.5-7 10-7 10z"></path></svg></span>
+                <span class="sj-opt-label">Nursing Home / Assisted Living</span>
+                <span class="sj-opt-check" aria-hidden="true">&#10003;</span>
+              </button>
+              <button type="button" class="sj-opt-card sj-opt-card--vicon" data-sj-single="locationType" data-value="Other Location" aria-pressed="false">
+                <span class="sj-opt-top-icon" aria-hidden="true"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 21s7-5.7 7-11a7 7 0 10-14 0c0 5.3 7 11 7 11z"></path><circle cx="12" cy="10" r="2.2"></circle></svg></span>
+                <span class="sj-opt-label">Other Location</span>
+                <span class="sj-opt-check" aria-hidden="true">&#10003;</span>
+              </button>
             </div>
           </div>
+
+          <hr class="sj-hairline" />
+
           <div class="sj-q-block">
-            <label for="sjZipInput" class="sj-q-title sj-field-label">What is the ZIP code of your signing location?</label>
-            <input id="sjZipInput" class="sj-input" type="text" inputmode="numeric" pattern="[0-9]{5}" maxlength="5" placeholder="e.g. 77002 (5-digit ZIP code)" autocomplete="postal-code" />
+            <div class="sj-q-head">
+              <span class="sj-q-badge" aria-hidden="true"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.9"><rect x="3" y="5" width="18" height="14" rx="2"></rect><path d="M3 7l9 6 9-6"></path></svg></span>
+              <label for="sjZipInput" class="sj-q-title">What is the ZIP code of your signing location?</label>
+            </div>
+            <div class="sj-input-icon-wrap">
+              <span class="sj-input-lead-icon" aria-hidden="true"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 21s7-5.7 7-11a7 7 0 10-14 0c0 5.3 7 11 7 11z"></path><circle cx="12" cy="10" r="2.5"></circle></svg></span>
+              <input id="sjZipInput" class="sj-input sj-input--icon" type="text" inputmode="numeric" pattern="[0-9]{5}" maxlength="5" placeholder="Enter ZIP code (e.g., 77002)" autocomplete="postal-code" />
+            </div>
             <div class="sj-zip-helper-row">
-              <span class="sj-field-hint">Street address is not required yet &mdash; ZIP code is only used to estimate mobile travel distance.</span>
+              <span class="sj-field-hint">We only need your ZIP code for an initial travel estimate.</span>
               <button type="button" id="sjSampleZipBtn" class="sj-sample-zip-btn">Use Sample Houston ZIP (77002)</button>
             </div>
           </div>
         </section>
 
-        <!-- STEP 4: APPOINTMENT SCHEDULE -->
+        <!-- STEP 4 (67%): APPOINTMENT SCHEDULE -->
         <section id="sjStep4" class="sj-step" data-sj-step="4" hidden>
           <div class="sj-q-block">
-            <h3 class="sj-q-title">When do you need the notary?</h3>
-            <div class="sj-card-grid sj-card-grid--compact" role="group" aria-label="Preferred date">
-              <button type="button" class="sj-opt-card" data-sj-single="dateOption" data-value="ASAP (Emergency / Immediate)" aria-pressed="false"><span class="sj-opt-label">ASAP (Emergency / Immediate)</span><span class="sj-opt-check" aria-hidden="true">&#10003;</span></button>
-              <button type="button" class="sj-opt-card" data-sj-single="dateOption" data-value="Within 2-4 Hours" aria-pressed="false"><span class="sj-opt-label">Within 2&ndash;4 Hours</span><span class="sj-opt-check" aria-hidden="true">&#10003;</span></button>
-              <button type="button" class="sj-opt-card" data-sj-single="dateOption" data-value="Later Today" aria-pressed="false"><span class="sj-opt-label">Later Today</span><span class="sj-opt-check" aria-hidden="true">&#10003;</span></button>
-              <button type="button" class="sj-opt-card" data-sj-single="dateOption" data-value="Tomorrow" aria-pressed="false"><span class="sj-opt-label">Tomorrow</span><span class="sj-opt-check" aria-hidden="true">&#10003;</span></button>
-              <button type="button" class="sj-opt-card" data-sj-single="dateOption" data-value="Schedule for Another Day" aria-pressed="false"><span class="sj-opt-label">Schedule for Another Day</span><span class="sj-opt-check" aria-hidden="true">&#10003;</span></button>
+            <div class="sj-q-head">
+              <span class="sj-q-badge" aria-hidden="true"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.9"><rect x="3" y="4" width="18" height="18" rx="2"></rect><path d="M16 2v4M8 2v4M3 10h18"></path></svg></span>
+              <h3 class="sj-q-title">When do you need the notary?</h3>
+            </div>
+            <div class="sj-card-grid sj-card-grid--5" role="group" aria-label="Preferred date">
+              <button type="button" class="sj-opt-card sj-opt-card--vicon" data-sj-single="dateOption" data-value="ASAP (Emergency)" aria-pressed="false">
+                <span class="sj-opt-top-icon" aria-hidden="true"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"></polygon></svg></span>
+                <span class="sj-opt-label">ASAP (Emergency)</span>
+                <span class="sj-opt-check" aria-hidden="true">&#10003;</span>
+              </button>
+              <button type="button" class="sj-opt-card sj-opt-card--vicon" data-sj-single="dateOption" data-value="Within 2 - 4 Hours" aria-pressed="false">
+                <span class="sj-opt-top-icon" aria-hidden="true"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9"></circle><path d="M12 7v5l3 2"></path></svg></span>
+                <span class="sj-opt-label">Within 2 &ndash; 4 Hours</span>
+                <span class="sj-opt-check" aria-hidden="true">&#10003;</span>
+              </button>
+              <button type="button" class="sj-opt-card sj-opt-card--vicon" data-sj-single="dateOption" data-value="Later Today" aria-pressed="false">
+                <span class="sj-opt-top-icon" aria-hidden="true"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="4" width="18" height="18" rx="2"></rect><path d="M16 2v4M8 2v4M3 10h18"></path></svg></span>
+                <span class="sj-opt-label">Later Today</span>
+                <span class="sj-opt-check" aria-hidden="true">&#10003;</span>
+              </button>
+              <button type="button" class="sj-opt-card sj-opt-card--vicon" data-sj-single="dateOption" data-value="Tomorrow" aria-pressed="false">
+                <span class="sj-opt-top-icon" aria-hidden="true"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="4" width="18" height="18" rx="2"></rect><path d="M16 2v4M8 2v4M3 10h18M9 15l2 2 4-4"></path></svg></span>
+                <span class="sj-opt-label">Tomorrow</span>
+                <span class="sj-opt-check" aria-hidden="true">&#10003;</span>
+              </button>
+              <button type="button" class="sj-opt-card sj-opt-card--vicon" data-sj-single="dateOption" data-value="Another Day" aria-pressed="false">
+                <span class="sj-opt-top-icon" aria-hidden="true"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="4" width="18" height="18" rx="2"></rect><path d="M16 2v4M8 2v4M3 10h18M8 14h2M14 14h2M8 18h2"></path></svg></span>
+                <span class="sj-opt-label">Another Day</span>
+                <span class="sj-opt-check" aria-hidden="true">&#10003;</span>
+              </button>
             </div>
             <div id="sjCustomDateWrap" class="sj-cond-field" hidden>
               <label for="sjCustomDate" class="sj-field-label">Select your preferred date:</label>
               <input id="sjCustomDate" class="sj-input" type="date" />
             </div>
           </div>
+
+          <hr class="sj-hairline" />
+
           <div class="sj-q-block">
-            <h3 class="sj-q-title">What time works best?</h3>
-            <div class="sj-card-grid sj-card-grid--compact" role="group" aria-label="Preferred time">
-              <button type="button" class="sj-opt-card" data-sj-single="timeOption" data-value="Morning" aria-pressed="false"><span class="sj-opt-label">Morning</span><span class="sj-opt-check" aria-hidden="true">&#10003;</span></button>
-              <button type="button" class="sj-opt-card" data-sj-single="timeOption" data-value="Afternoon" aria-pressed="false"><span class="sj-opt-label">Afternoon</span><span class="sj-opt-check" aria-hidden="true">&#10003;</span></button>
-              <button type="button" class="sj-opt-card" data-sj-single="timeOption" data-value="Evening" aria-pressed="false"><span class="sj-opt-label">Evening</span><span class="sj-opt-check" aria-hidden="true">&#10003;</span></button>
-              <button type="button" class="sj-opt-card" data-sj-single="timeOption" data-value="Late Night / Overnight" aria-pressed="false"><span class="sj-opt-label">Late Night / Overnight</span><span class="sj-opt-check" aria-hidden="true">&#10003;</span></button>
-              <button type="button" class="sj-opt-card" data-sj-single="timeOption" data-value="Flexible" aria-pressed="false"><span class="sj-opt-label">Flexible</span><span class="sj-opt-check" aria-hidden="true">&#10003;</span></button>
+            <div class="sj-q-head">
+              <span class="sj-q-badge" aria-hidden="true"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.9"><circle cx="12" cy="12" r="9"></circle><path d="M12 7v5l3 2"></path></svg></span>
+              <h3 class="sj-q-title">What time works best?</h3>
+            </div>
+            <div class="sj-card-grid sj-card-grid--5" role="group" aria-label="Preferred time">
+              <button type="button" class="sj-opt-card sj-opt-card--vicon" data-sj-single="timeOption" data-value="Morning (8 AM - 12 PM)" aria-pressed="false">
+                <span class="sj-opt-label">Morning</span><span class="sj-opt-sub">(8 AM &ndash; 12 PM)</span><span class="sj-opt-check" aria-hidden="true">&#10003;</span>
+              </button>
+              <button type="button" class="sj-opt-card sj-opt-card--vicon" data-sj-single="timeOption" data-value="Afternoon (12 PM - 5 PM)" aria-pressed="false">
+                <span class="sj-opt-label">Afternoon</span><span class="sj-opt-sub">(12 PM &ndash; 5 PM)</span><span class="sj-opt-check" aria-hidden="true">&#10003;</span>
+              </button>
+              <button type="button" class="sj-opt-card sj-opt-card--vicon" data-sj-single="timeOption" data-value="Evening (5 PM - 9 PM)" aria-pressed="false">
+                <span class="sj-opt-label">Evening</span><span class="sj-opt-sub">(5 PM &ndash; 9 PM)</span><span class="sj-opt-check" aria-hidden="true">&#10003;</span>
+              </button>
+              <button type="button" class="sj-opt-card sj-opt-card--vicon" data-sj-single="timeOption" data-value="Late Night / Overnight (9 PM - 6 AM)" aria-pressed="false">
+                <span class="sj-opt-label">Late Night / Overnight</span><span class="sj-opt-sub">(9 PM &ndash; 6 AM)</span><span class="sj-opt-check" aria-hidden="true">&#10003;</span>
+              </button>
+              <button type="button" class="sj-opt-card sj-opt-card--vicon" data-sj-single="timeOption" data-value="Flexible (Any Time)" aria-pressed="false">
+                <span class="sj-opt-label">Flexible</span><span class="sj-opt-sub">(Any Time)</span><span class="sj-opt-check" aria-hidden="true">&#10003;</span>
+              </button>
             </div>
           </div>
         </section>
 
-        <!-- STEP 5: SIGNING REQUIREMENTS -->
+        <!-- STEP 5 (83%): SIGNING REQUIREMENTS (HORIZONTAL SPLIT ROWS) -->
         <section id="sjStep5" class="sj-step" data-sj-step="5" hidden>
-          <div class="sj-q-block">
-            <h3 class="sj-q-title">Do all signers have a valid, unexpired government-issued photo ID?</h3>
-            <div class="sj-card-grid sj-card-grid--3" role="group" aria-label="Valid photo ID">
-              <button type="button" class="sj-opt-card" data-sj-single="hasValidId" data-value="Yes" aria-pressed="false"><span class="sj-opt-label">Yes</span><span class="sj-opt-check" aria-hidden="true">&#10003;</span></button>
-              <button type="button" class="sj-opt-card" data-sj-single="hasValidId" data-value="No" aria-pressed="false"><span class="sj-opt-label">No</span><span class="sj-opt-check" aria-hidden="true">&#10003;</span></button>
-              <button type="button" class="sj-opt-card" data-sj-single="hasValidId" data-value="Not Sure" aria-pressed="false"><span class="sj-opt-label">Not Sure</span><span class="sj-opt-check" aria-hidden="true">&#10003;</span></button>
+          <div class="sj-req-row">
+            <div class="sj-q-head">
+              <span class="sj-q-badge" aria-hidden="true"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.9"><rect x="3" y="5" width="18" height="14" rx="2"></rect><circle cx="8.5" cy="11" r="2"></circle><path d="M13 10h5M13 14h4"></path></svg></span>
+              <h3 class="sj-q-title">Do all signers have a valid, unexpired government-issued photo ID?</h3>
+            </div>
+            <div class="sj-req-opts" role="group" aria-label="Valid photo ID">
+              <button type="button" class="sj-opt-card sj-opt-card--inline" data-sj-single="hasValidId" data-value="Yes" aria-pressed="false"><span>Yes</span></button>
+              <button type="button" class="sj-opt-card sj-opt-card--inline" data-sj-single="hasValidId" data-value="No" aria-pressed="false"><span>No</span></button>
+              <button type="button" class="sj-opt-card sj-opt-card--inline" data-sj-single="hasValidId" data-value="Not Sure" aria-pressed="false"><span>Not Sure</span></button>
             </div>
           </div>
-          <div class="sj-q-block">
-            <h3 class="sj-q-title">Are all signers physically available and able to appear before the notary?</h3>
-            <div class="sj-card-grid sj-card-grid--3" role="group" aria-label="Physical availability">
-              <button type="button" class="sj-opt-card" data-sj-single="allAvailable" data-value="Yes" aria-pressed="false"><span class="sj-opt-label">Yes</span><span class="sj-opt-check" aria-hidden="true">&#10003;</span></button>
-              <button type="button" class="sj-opt-card" data-sj-single="allAvailable" data-value="No" aria-pressed="false"><span class="sj-opt-label">No</span><span class="sj-opt-check" aria-hidden="true">&#10003;</span></button>
-              <button type="button" class="sj-opt-card" data-sj-single="allAvailable" data-value="Some Signers Are Unavailable" aria-pressed="false"><span class="sj-opt-label">Some Signers Are Unavailable</span><span class="sj-opt-check" aria-hidden="true">&#10003;</span></button>
+
+          <hr class="sj-hairline" />
+
+          <div class="sj-req-row">
+            <div class="sj-q-head">
+              <span class="sj-q-badge" aria-hidden="true"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.9"><circle cx="9" cy="8" r="3"></circle><path d="M3 20a6 6 0 0112 0"></path><circle cx="17" cy="9" r="2.4"></circle><path d="M16 14a4.5 4.5 0 015 4.5"></path></svg></span>
+              <h3 class="sj-q-title">Are all signers physically available and able to appear before the notary?</h3>
+            </div>
+            <div class="sj-req-opts" role="group" aria-label="Physical availability">
+              <button type="button" class="sj-opt-card sj-opt-card--inline" data-sj-single="allAvailable" data-value="Yes" aria-pressed="false"><span>Yes</span></button>
+              <button type="button" class="sj-opt-card sj-opt-card--inline" data-sj-single="allAvailable" data-value="No" aria-pressed="false"><span>No</span></button>
+              <button type="button" class="sj-opt-card sj-opt-card--inline" data-sj-single="allAvailable" data-value="Some Unavailable" aria-pressed="false"><span>Some Unavailable</span></button>
             </div>
           </div>
-          <div class="sj-q-block">
-            <h3 class="sj-q-title">Does your document require witnesses?</h3>
-            <div class="sj-card-grid sj-card-grid--compact" role="group" aria-label="Witness requirements">
-              <button type="button" class="sj-opt-card" data-sj-single="witnesses" data-value="Yes, I Have Witnesses" aria-pressed="false"><span class="sj-opt-label">Yes, I Have Witnesses</span><span class="sj-opt-check" aria-hidden="true">&#10003;</span></button>
-              <button type="button" class="sj-opt-card" data-sj-single="witnesses" data-value="Yes, I Need Witnesses" aria-pressed="false"><span class="sj-opt-label">Yes, I Need Witnesses</span><span class="sj-opt-check" aria-hidden="true">&#10003;</span></button>
-              <button type="button" class="sj-opt-card" data-sj-single="witnesses" data-value="No" aria-pressed="false"><span class="sj-opt-label">No</span><span class="sj-opt-check" aria-hidden="true">&#10003;</span></button>
-              <button type="button" class="sj-opt-card" data-sj-single="witnesses" data-value="I'm Not Sure" aria-pressed="false"><span class="sj-opt-label">I&rsquo;m Not Sure</span><span class="sj-opt-check" aria-hidden="true">&#10003;</span></button>
+
+          <hr class="sj-hairline" />
+
+          <div class="sj-req-row">
+            <div class="sj-q-head">
+              <span class="sj-q-badge" aria-hidden="true"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M16 11l2 2a2 2 0 01-2.8 2.8L12 12.6"></path><path d="M8 11l-2 2a2 2 0 002.8 2.8l3.2-3.2"></path><path d="M3 10l4-4 4 2 4-2 4 4"></path></svg></span>
+              <h3 class="sj-q-title">Does your document require witnesses?</h3>
+            </div>
+            <div class="sj-req-opts sj-req-opts--wrap" role="group" aria-label="Witness requirements">
+              <button type="button" class="sj-opt-card sj-opt-card--inline" data-sj-single="witnesses" data-value="Yes, I Have Witnesses" aria-pressed="false"><span>Yes, I Have Witnesses</span></button>
+              <button type="button" class="sj-opt-card sj-opt-card--inline" data-sj-single="witnesses" data-value="Yes, I Need Witnesses" aria-pressed="false"><span>Yes, I Need Witnesses</span></button>
+              <button type="button" class="sj-opt-card sj-opt-card--inline" data-sj-single="witnesses" data-value="No" aria-pressed="false"><span>No</span></button>
+              <button type="button" class="sj-opt-card sj-opt-card--inline" data-sj-single="witnesses" data-value="I'm Not Sure" aria-pressed="false"><span>I&rsquo;m Not Sure</span></button>
             </div>
           </div>
         </section>
 
-        <!-- STEP 6: ADDITIONAL INFORMATION -->
+        <!-- STEP 6 (100%): ADDITIONAL INFO & CONTACT INFORMATION -->
         <section id="sjStep6" class="sj-step" data-sj-step="6" hidden>
           <div class="sj-q-block">
-            <label for="sjNotesInput" class="sj-q-title sj-field-label">Is there anything else we should know about your appointment? <span class="sj-q-hint">(Optional)</span></label>
-            <textarea id="sjNotesInput" class="sj-textarea" rows="4" placeholder="Tell us about any special requirements, urgent deadlines, multiple signing locations, hospital bedside signings, or other arrangements."></textarea>
-            <span class="sj-field-hint">Please do not paste sensitive personal ID numbers or upload legal documents here.</span>
+            <div class="sj-q-head">
+              <span class="sj-q-badge" aria-hidden="true"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M21 15a2 2 0 01-2 2H7l-4 4V5a2 2 0 012-2h14a2 2 0 012 2z"></path></svg></span>
+              <div>
+                <label for="sjNotesInput" class="sj-q-title">Is there anything else we should know about your appointment?</label>
+                <p class="sj-q-sub">Optional &ndash; Tell us about any special requirements, urgent deadlines, multiple signing locations, hospital bedside signings, or other arrangements.</p>
+              </div>
+            </div>
+            <textarea id="sjNotesInput" class="sj-textarea" rows="3" placeholder="e.g., Hospital bedside signing, elderly signer, urgent deadline, multiple locations, etc."></textarea>
           </div>
-        </section>
 
-        <!-- STEP 7: CONTACT INFORMATION -->
-        <section id="sjStep7" class="sj-step" data-sj-step="7" hidden>
-          <h3 class="sj-q-title">Where should we send your instant estimate?</h3>
-          <div class="sj-contact-grid">
-            <div class="sj-q-block">
-              <label for="sjContactName" class="sj-field-label">Full Name <span aria-hidden="true">*</span></label>
-              <input id="sjContactName" class="sj-input" type="text" required autocomplete="name" placeholder="Jane Doe" />
+          <hr class="sj-hairline" />
+
+          <div class="sj-q-block">
+            <div class="sj-q-head">
+              <span class="sj-q-badge" aria-hidden="true"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.9"><circle cx="12" cy="8" r="4"></circle><path d="M4 20a8 8 0 0116 0"></path></svg></span>
+              <div>
+                <h3 class="sj-q-title">Your Contact Information</h3>
+                <p class="sj-q-sub">We&rsquo;ll use this to send your quote and confirm your appointment.</p>
+              </div>
             </div>
-            <div class="sj-q-block">
-              <label for="sjContactPhone" class="sj-field-label">Phone Number <span aria-hidden="true">*</span></label>
-              <input id="sjContactPhone" class="sj-input" type="tel" required autocomplete="tel" placeholder="(713) 555-0199" />
+            <div class="sj-contact-grid">
+              <div class="sj-q-block sj-contact-full">
+                <label for="sjContactName" class="sj-field-label">Full Name <span aria-hidden="true">*</span></label>
+                <div class="sj-input-icon-wrap">
+                  <span class="sj-input-lead-icon" aria-hidden="true"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="8" r="4"></circle><path d="M4 20a8 8 0 0116 0"></path></svg></span>
+                  <input id="sjContactName" class="sj-input sj-input--icon" type="text" required autocomplete="name" placeholder="Jane Doe" />
+                </div>
+              </div>
+              <div class="sj-q-block">
+                <label for="sjContactPhone" class="sj-field-label">Phone Number <span aria-hidden="true">*</span></label>
+                <div class="sj-input-icon-wrap">
+                  <span class="sj-input-lead-icon" aria-hidden="true"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 16.9v3a2 2 0 01-2.2 2A19.8 19.8 0 013.1 5.2 2 2 0 015.1 3h3a2 2 0 012 1.7c.1 1 .4 2 .7 2.8a2 2 0 01-.5 2.1L9 10.9a16 16 0 006.1 6.1l1.3-1.3a2 2 0 012.1-.5c.9.3 1.8.6 2.8.7a2 2 0 011.7 2z"></path></svg></span>
+                  <input id="sjContactPhone" class="sj-input sj-input--icon" type="tel" required autocomplete="tel" placeholder="(713) 555-0199" />
+                </div>
+              </div>
+              <div class="sj-q-block">
+                <label for="sjContactEmail" class="sj-field-label">Email Address <span class="sj-q-hint">(Optional)</span></label>
+                <div class="sj-input-icon-wrap">
+                  <span class="sj-input-lead-icon" aria-hidden="true"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="5" width="18" height="14" rx="2"></rect><path d="M3 7l9 6 9-6"></path></svg></span>
+                  <input id="sjContactEmail" class="sj-input sj-input--icon" type="email" autocomplete="email" placeholder="jane@example.com" />
+                </div>
+              </div>
             </div>
-            <div class="sj-q-block sj-contact-full">
-              <label for="sjContactEmail" class="sj-field-label">Email Address <span class="sj-q-hint">(Optional)</span></label>
-              <input id="sjContactEmail" class="sj-input" type="email" autocomplete="email" placeholder="jane@example.com" />
-            </div>
+            <p class="sj-privacy-note">
+              <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path></svg>
+              <span>Your information is kept private and will only be used for your service request.</span>
+            </p>
           </div>
-          <p class="sj-privacy-note">Your contact information is only used to prepare your estimate and respond to your mobile notary service request. Never upload sensitive legal documents or IDs here.</p>
 
           <div id="sjGuidedThinkingPanel" class="sj-thinking" role="status" aria-live="polite" hidden>
             <span class="sj-thinking-paw" aria-hidden="true">
@@ -1877,10 +2045,10 @@
 
         <div id="sjStepError" class="sj-error" role="alert" hidden></div>
 
-        <!-- WIZARD NAV FOOTER (STEPS 1-7) -->
+        <!-- WIZARD NAV FOOTER (STEPS 1-6) -->
         <div id="sjGuidedNav" class="sj-guided-nav">
-          <button id="sjBackBtn" type="button" class="sj-btn sj-btn-ghost" hidden>&larr; Back</button>
-          <button id="sjNextBtn" type="button" class="sj-btn sj-btn-primary">Continue &rarr;</button>
+          <button id="sjBackBtn" type="button" class="sj-btn sj-btn-ghost" disabled>Back</button>
+          <button id="sjNextBtn" type="button" class="sj-btn sj-btn-crimson">Continue &rarr;</button>
         </div>
       </div>
     </div>
@@ -2295,6 +2463,6 @@
     <button type="button" class="mobile-pkg-cta" data-open-calendar>Book Call</button>
   </aside>
 
-  <script src="/clients/noelayala-dev/app.js?v=0.149.0"></script>
+  <script src="/clients/noelayala-dev/app.js?v=0.150.0"></script>
 </body>
 </html>

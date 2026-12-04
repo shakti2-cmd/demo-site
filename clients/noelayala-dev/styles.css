@@ -7259,3 +7259,338 @@ a {
   transform: translateY(-50%);
   pointer-events: none;
 }
+
+
+/* ==========================================================================
+   SJ's Mobile Notary 6-Step Visual Reference Redesign (v0.150.0)
+   Crisp White #FFFFFF · Deep Crimson #9B111E / #B00E0E · Blush Rose #FDF2F2
+   ========================================================================== */
+#sjNotaryGuidedModal {
+  width: min(760px, calc(100vw - 1.5rem));
+  border-color: #E2E8F0;
+}
+
+#sjNotaryGuidedModal .sj-guided-head {
+  background: #FFFFFF;
+  padding: 1.25rem 1.5rem 0.95rem;
+  border-bottom: 1px solid #F1F5F9;
+}
+
+.sj-guided-head-left {
+  display: flex;
+  align-items: center;
+  gap: 0.95rem;
+  min-width: 0;
+}
+
+#sjNotaryGuidedModal .sj-guided-logo {
+  height: 36px;
+  width: auto;
+  max-width: 120px;
+  flex-shrink: 0;
+}
+
+.sj-guided-divider {
+  width: 1px;
+  height: 38px;
+  background: #E2E8F0;
+  flex-shrink: 0;
+}
+
+.sj-guided-title-row {
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+}
+
+.sj-sparkle-mark {
+  display: inline-flex;
+  color: #9B111E;
+  flex-shrink: 0;
+}
+
+#sjNotaryGuidedModal .sj-guided-title {
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: 1.38rem;
+  font-weight: 700;
+  color: #0F172A;
+}
+
+#sjNotaryGuidedModal .sj-guided-sub {
+  margin-top: 0.2rem;
+  font-size: 0.86rem;
+  color: #64748B;
+}
+
+#sjNotaryGuidedModal .sj-guided-progress-wrap {
+  padding: 0.7rem 1.5rem 0.85rem;
+  background: #FFFFFF;
+  border-bottom: 1px solid #F1F5F9;
+}
+
+#sjNotaryGuidedModal .sj-guided-step-counter {
+  color: #0F172A;
+  font-weight: 700;
+}
+
+.sj-guided-pct {
+  color: #9B111E;
+  font-weight: 800;
+}
+
+.sj-seg-bar {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 0.4rem;
+}
+
+.sj-seg {
+  height: 6px;
+  border-radius: 999px;
+  background: #E2E8F0;
+  transition: background 0.2s ease;
+}
+
+.sj-seg.is-filled {
+  background: #9B111E;
+}
+
+.sj-step-intro {
+  display: flex;
+  flex-direction: column;
+  gap: 0.2rem;
+}
+
+.sj-q-sub {
+  font-size: 0.84rem;
+  color: #64748B;
+  margin: 0.15rem 0 0;
+}
+
+.sj-q-head {
+  display: flex;
+  align-items: center;
+  gap: 0.65rem;
+}
+
+.sj-q-badge {
+  flex-shrink: 0;
+  width: 34px;
+  height: 34px;
+  border-radius: 9px;
+  background: #FDF2F2;
+  color: #9B111E;
+  display: grid;
+  place-items: center;
+}
+
+.sj-hairline {
+  border: none;
+  border-top: 1px solid #F1F5F9;
+  margin: 0.15rem 0;
+}
+
+#sjNotaryGuidedModal .sj-card-grid--3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+#sjNotaryGuidedModal .sj-card-grid--4 { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+#sjNotaryGuidedModal .sj-card-grid--5 { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+
+#sjNotaryGuidedModal .sj-opt-card {
+  position: relative;
+  border: 1.5px solid #E2E8F0;
+  background: #FFFFFF;
+  color: #0F172A;
+  border-radius: 12px;
+  transition: border-color 0.15s ease, background 0.15s ease, box-shadow 0.15s ease;
+}
+
+#sjNotaryGuidedModal .sj-opt-card:hover {
+  border-color: #9B111E;
+  background: #FFFBFB;
+}
+
+#sjNotaryGuidedModal .sj-opt-card.is-selected {
+  border-color: #9B111E;
+  background: #FDF2F2;
+  color: #7F1D1D;
+  box-shadow: 0 0 0 1px rgba(155, 17, 30, 0.25);
+}
+
+#sjNotaryGuidedModal .sj-opt-card--vicon {
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  padding: 0.9rem 0.6rem;
+  min-height: 92px;
+  gap: 0.45rem;
+}
+
+#sjNotaryGuidedModal .sj-opt-card--center {
+  justify-content: center;
+  text-align: center;
+  padding: 0.7rem 0.55rem;
+  min-height: 48px;
+}
+
+#sjNotaryGuidedModal .sj-opt-card--inline {
+  justify-content: center;
+  text-align: center;
+  padding: 0.55rem 0.85rem;
+  min-height: 42px;
+  font-size: 0.82rem;
+}
+
+.sj-opt-top-icon {
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  border-radius: 9px;
+  background: #F8FAFC;
+  color: #475569;
+  transition: background 0.15s ease, color 0.15s ease;
+}
+
+#sjNotaryGuidedModal .sj-opt-card.is-selected .sj-opt-top-icon {
+  background: #FEE2E2;
+  color: #9B111E;
+}
+
+#sjNotaryGuidedModal .sj-opt-label {
+  font-size: 0.82rem;
+  font-weight: 700;
+  line-height: 1.25;
+}
+
+.sj-opt-sub {
+  font-size: 0.72rem;
+  font-weight: 500;
+  color: #64748B;
+}
+
+#sjNotaryGuidedModal .sj-opt-check {
+  position: absolute;
+  top: 0.45rem;
+  right: 0.45rem;
+  width: 19px;
+  height: 19px;
+  border-radius: 999px;
+  border: none;
+  background: #9B111E;
+  color: #FFFFFF;
+  font-size: 0.7rem;
+  font-weight: 800;
+  display: none;
+  place-items: center;
+}
+
+#sjNotaryGuidedModal .sj-opt-card.is-selected .sj-opt-check {
+  display: grid;
+}
+
+/* Step 5: Horizontal Split Requirement Rows */
+.sj-req-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+}
+
+.sj-req-row .sj-q-head {
+  flex: 1 1 52%;
+}
+
+.sj-req-opts {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 0.45rem;
+  flex-shrink: 0;
+}
+
+.sj-req-opts--wrap {
+  flex-wrap: wrap;
+  max-width: 360px;
+}
+
+/* Icon-Prefixed Inputs (Strict >=2.65rem Left Padding) */
+.sj-input-icon-wrap {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+
+.sj-input-lead-icon {
+  position: absolute;
+  left: 0.85rem;
+  top: 50%;
+  transform: translateY(-50%);
+  color: #64748B;
+  display: inline-flex;
+  pointer-events: none;
+}
+
+#sjNotaryGuidedModal .sj-input-icon-wrap .sj-input.sj-input--icon,
+#sjNotaryGuidedModal .sj-input-icon-wrap .sj-input.sj-input--icon:focus,
+#sjNotaryGuidedModal .sj-input-icon-wrap .sj-input.sj-input--icon:-webkit-autofill,
+#sjNotaryGuidedModal .sj-input-icon-wrap .sj-input.sj-input--icon:-webkit-autofill:hover,
+#sjNotaryGuidedModal .sj-input-icon-wrap .sj-input.sj-input--icon:-webkit-autofill:focus {
+  padding-left: 2.65rem !important;
+}
+
+#sjNotaryGuidedModal .sj-privacy-note {
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+  color: #475569;
+}
+
+#sjNotaryGuidedModal .sj-privacy-note svg {
+  color: #9B111E;
+  flex-shrink: 0;
+}
+
+#sjNotaryGuidedModal .sj-btn-crimson {
+  background: #9B111E;
+  color: #FFFFFF;
+}
+
+#sjNotaryGuidedModal .sj-btn-crimson:hover:not(:disabled) {
+  background: #7F0E19;
+}
+
+@media (max-width: 767px) {
+  .sj-guided-head-left {
+    gap: 0.6rem;
+  }
+
+  .sj-guided-divider {
+    display: none;
+  }
+
+  #sjNotaryGuidedModal .sj-guided-logo {
+    height: 28px;
+  }
+
+  #sjNotaryGuidedModal .sj-card-grid--3,
+  #sjNotaryGuidedModal .sj-card-grid--4,
+  #sjNotaryGuidedModal .sj-card-grid--5 {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .sj-req-row {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .sj-req-opts,
+  .sj-req-opts--wrap {
+    justify-content: flex-start;
+    flex-wrap: wrap;
+    max-width: none;
+  }
+
+  .sj-req-opts .sj-opt-card--inline {
+    flex: 1 1 auto;
+  }
+}

@@ -1239,10 +1239,23 @@
 
         var isMoreThan10 = state.docCount === 'More than 10';
         var idIssue = state.hasValidId === 'No';
-        var availIssue = state.allAvailable === 'No' || state.allAvailable === 'Some Signers Are Unavailable';
+        var availIssue = state.allAvailable === 'No' ||
+          state.allAvailable === 'Some Unavailable' ||
+          state.allAvailable === 'Some Signers Are Unavailable';
 
-        var docCountMap = { '1 document': 1, '2-3 documents': 3, '4-6 documents': 5, '7-10 documents': 8, 'More than 10': 11 };
-        var signerCountMap = { '1 signer': 1, '2 signers': 2, '3 signers': 3, '4 or more signers': 4 };
+        var docCountMap = {
+          '1 Document': 1, '1 document': 1,
+          '2 - 3 Documents': 3, '2-3 documents': 3,
+          '4 - 6 Documents': 5, '4-6 documents': 5,
+          '7 - 10 Documents': 8, '7-10 documents': 8,
+          'More than 10': 11
+        };
+        var signerCountMap = {
+          '1 Signer': 1, '1 signer': 1,
+          '2 Signers': 2, '2 signers': 2,
+          '3 Signers': 3, '3 signers': 3,
+          '4 or More Signers': 4, '4 or more signers': 4
+        };
         var docs = docCountMap[state.docCount] || 1;
         var signers = signerCountMap[state.signerCount] || 1;
         var isLoanSigning = state.docTypes.indexOf('Loan / Mortgage Documents') !== -1;
@@ -1263,8 +1276,10 @@
           additionalFee += cfg.facilityCoordinationFee;
           addNotes.push('Hospital / facility coordination');
         }
-        var urgentDate = state.dateOption === 'ASAP (Emergency / Immediate)' || state.dateOption === 'Within 2-4 Hours';
-        var afterHoursTime = state.timeOption === 'Evening' || state.timeOption === 'Late Night / Overnight';
+        var urgentDate = String(state.dateOption || '').indexOf('ASAP') !== -1 ||
+          String(state.dateOption || '').indexOf('2') !== -1;
+        var afterHoursTime = String(state.timeOption || '').indexOf('Evening') !== -1 ||
+          String(state.timeOption || '').indexOf('Late Night') !== -1;
         if (urgentDate || afterHoursTime) {
           additionalFee += cfg.afterHoursEmergencyFee;
           addNotes.push('After-hours / urgent dispatch');
@@ -1273,7 +1288,7 @@
           additionalFee += cfg.witnessCoordinationFee;
           addNotes.push('Witness coordination');
         }
-        if (!isLoanSigning && (state.docCount === '4-6 documents' || state.docCount === '7-10 documents')) {
+        if (!isLoanSigning && (docs === 5 || docs === 8)) {
           additionalFee += cfg.multiDocHandlingFee;
           addNotes.push('Multi-document handling');
         }
@@ -1341,15 +1356,7 @@
         };
       }
 
-      var SJ_STEP_NAMES = {
-        1: 'Document Type',
-        2: 'Signing Details',
-        3: 'Service Location',
-        4: 'Appointment Schedule',
-        5: 'Signing Requirements',
-        6: 'Additional Information',
-        7: 'Contact Information'
-      };
+      var SJ_STEP_PCTS = { 1: '17%', 2: '33%', 3: '50%', 4: '67%', 5: '83%', 6: '100%' };
 
       var sjState = {
         step: 1,
@@ -1376,8 +1383,7 @@
       var sjCloseBtn = document.getElementById('closeSjGuidedBtn');
       var sjProgressWrap = document.getElementById('sjGuidedProgressWrap');
       var sjStepCounter = document.getElementById('sjGuidedStepCounter');
-      var sjStepName = document.getElementById('sjGuidedStepName');
-      var sjProgressFill = document.getElementById('sjGuidedProgressFill');
+      var sjPctEl = document.getElementById('sjGuidedPct');
       var sjNav = document.getElementById('sjGuidedNav');
       var sjBackBtn = document.getElementById('sjBackBtn');
       var sjNextBtn = document.getElementById('sjNextBtn');
@@ -1436,7 +1442,7 @@
       function renderSjView(view) {
         setSjErr(sjStepErr, '');
         setSjErr(sjQuoteActionErr, '');
-        for (var i = 1; i <= 7; i++) {
+        for (var i = 1; i <= 6; i++) {
           var sec = document.getElementById('sjStep' + i);
           if (sec) sec.hidden = view !== i;
         }
@@ -1449,11 +1455,18 @@
 
         if (isWizard) {
           sjState.step = view;
-          if (sjStepCounter) sjStepCounter.textContent = 'Step ' + view + ' of 7';
-          if (sjStepName) sjStepName.textContent = SJ_STEP_NAMES[view] || '';
-          if (sjProgressFill) sjProgressFill.style.width = ((view / 7) * 100).toFixed(2) + '%';
-          if (sjBackBtn) sjBackBtn.hidden = view === 1;
-          if (sjNextBtn) sjNextBtn.textContent = view === 7 ? 'Get My Instant Estimate' : 'Continue \u2192';
+          if (sjStepCounter) sjStepCounter.textContent = 'Step ' + view + ' of 6';
+          if (sjPctEl) sjPctEl.textContent = SJ_STEP_PCTS[view] || '100%';
+          sjModal.querySelectorAll('[data-sj-seg]').forEach(function (seg) {
+            var n = Number(seg.getAttribute('data-sj-seg'));
+            seg.classList.toggle('is-filled', n <= view);
+          });
+          if (sjBackBtn) {
+            sjBackBtn.hidden = false;
+            sjBackBtn.disabled = view === 1;
+            sjBackBtn.textContent = view === 1 ? 'Back' : '\u2190 Back';
+          }
+          if (sjNextBtn) sjNextBtn.textContent = view === 6 ? 'Get My Estimated Quote \u2192' : 'Continue \u2192';
         }
         var sjBody = sjModal.querySelector('.sj-guided-body');
         if (sjBody) sjBody.scrollTop = 0;
@@ -1521,7 +1534,7 @@
             sib.setAttribute('aria-pressed', active ? 'true' : 'false');
           });
           if (field === 'dateOption' && sjCustomDateWrap) {
-            sjCustomDateWrap.hidden = val !== 'Schedule for Another Day';
+            sjCustomDateWrap.hidden = val !== 'Another Day';
           }
           setSjErr(sjStepErr, '');
         });
@@ -1542,7 +1555,7 @@
         }
         if (step === 4) {
           if (!sjState.dateOption) return 'Please select when you need the notary.';
-          if (sjState.dateOption === 'Schedule for Another Day') {
+          if (sjState.dateOption === 'Another Day') {
             sjState.customDate = sjCustomDate ? sjCustomDate.value.trim() : '';
             if (!sjState.customDate) return 'Please pick your preferred date.';
           }
@@ -1553,8 +1566,6 @@
         }
         if (step === 6) {
           sjState.notes = sjNotesInput ? sjNotesInput.value.trim() : '';
-        }
-        if (step === 7) {
           sjState.name = sjContactName ? sjContactName.value.trim() : '';
           sjState.phone = sjContactPhone ? sjContactPhone.value.trim() : '';
           sjState.email = sjContactEmail ? sjContactEmail.value.trim() : '';
@@ -1565,7 +1576,7 @@
       }
 
       function formatSjDateSummary() {
-        var d = sjState.dateOption === 'Schedule for Another Day' && sjState.customDate
+        var d = sjState.dateOption === 'Another Day' && sjState.customDate
           ? sjState.customDate
           : sjState.dateOption;
         return d + ' \u2022 ' + sjState.timeOption;
@@ -1667,12 +1678,12 @@
             setSjErr(sjStepErr, err);
             return;
           }
-          if (sjState.step < 7) {
+          if (sjState.step < 6) {
             renderSjView(sjState.step + 1);
             return;
           }
 
-          // Step 7 -> Run deterministic pricing engine + AI coordinator summary
+          // Step 6 -> Run deterministic pricing engine + AI coordinator summary
           var quote = calculateSjNotaryQuote(sjState);
           sjState.quote = quote;
 
@@ -1715,7 +1726,7 @@
 
       if (sjQuoteEditBtn) {
         sjQuoteEditBtn.addEventListener('click', function () {
-          renderSjView(7);
+          renderSjView(6);
         });
       }
 
