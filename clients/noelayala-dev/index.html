@@ -12,12 +12,12 @@
   <meta property="og:description" content="Professional, mobile-friendly websites built for small and medium-sized businesses - without expensive agency fees." />
   <meta property="og:url" content="https://noelayala.dev/" />
   <meta name="twitter:card" content="summary" />
-  <link rel="icon" type="image/png" sizes="32x32" href="/clients/noelayala-dev/favicon.png?v=0.147.0" />
-  <link rel="apple-touch-icon" sizes="180x180" href="/clients/noelayala-dev/apple-touch-icon.png?v=0.147.0" />
+  <link rel="icon" type="image/png" sizes="32x32" href="/clients/noelayala-dev/favicon.png?v=0.148.0" />
+  <link rel="apple-touch-icon" sizes="180x180" href="/clients/noelayala-dev/apple-touch-icon.png?v=0.148.0" />
   <link rel="preload" as="image" href="/clients/noelayala-dev/assets/logo-dark.png" type="image/png" />
   <link rel="preload" as="image" href="/clients/noelayala-dev/assets/logo-light.png" type="image/png" />
   <link id="hero-bg-preload" rel="preload" as="image" href="/clients/noelayala-dev/assets/1st_section_BG.webp" type="image/webp" />
-  <link rel="stylesheet" href="/clients/noelayala-dev/styles.css?v=0.147.0" />
+  <link rel="stylesheet" href="/clients/noelayala-dev/styles.css?v=0.148.0" />
 </head>
 <body>
 
@@ -30,7 +30,7 @@
           <img class="brand-logo brand-logo-light" src="/clients/noelayala-dev/assets/logo-light.png" alt="" width="76" height="30" decoding="async" />
         </span>
         <span>
-          <span class="brand-name-row">Noel Ayala <span class="brand-version" aria-label="Version 0.147.0">v0.147.0</span></span>
+          <span class="brand-name-row">Noel Ayala <span class="brand-version" aria-label="Version 0.148.0">v0.148.0</span></span>
           <span class="brand-sub">Small &amp; Medium Business Websites</span>
         </span>
       </a>
@@ -1886,212 +1886,304 @@
     </div>
   </dialog>
 
-  <!-- DEDICATED 6-STEP GUIDED CLEANING AI ASSISTANT MODAL (MANY MEN SERVICES) -->
+  <!-- DEDICATED 5-STEP GUIDED CLEANING AI ASSISTANT MODAL (MANY MEN SERVICES) -->
   <dialog id="manyMenGuidedModal" class="mm-guided-modal" aria-labelledby="mmGuidedTitle">
     <div class="mm-guided-box">
       <div class="mm-guided-head">
         <div class="mm-guided-head-copy">
-          <div class="mm-guided-brand-row">
-            <img class="mm-guided-logo" src="/clients/many-men-services/assets/logo.webp" alt="Many Men Services" />
-            <span class="mm-guided-badge">
-              <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l1.9 5.8L20 11l-6.1 2.2L12 19l-1.9-5.8L4 11l6.1-2.2L12 3z"></path></svg>
-              AI Cleaning Coordinator &bull; Live Demo
+          <div class="mm-guided-title-row">
+            <span class="mm-sparkle-mark" aria-hidden="true">
+              <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l1.9 5.8L20 11l-6.1 2.2L12 19l-1.9-5.8L4 11l6.1-2.2L12 3z"></path></svg>
             </span>
+            <h2 id="mmGuidedTitle" class="mm-guided-title">GET YOUR FREE QUOTE</h2>
           </div>
-          <h2 id="mmGuidedTitle" class="mm-guided-title">Get Your Instant Cleaning Quote</h2>
-          <p class="mm-guided-sub">Answer a few quick questions to see your estimated cleaning price.</p>
+          <p id="mmGuidedSub" class="mm-guided-sub">Answer a few quick questions about your cleaning needs.</p>
         </div>
         <button id="closeMmGuidedBtn" class="mm-guided-close" type="button" aria-label="Close cleaning quote assistant">&times;</button>
       </div>
 
-      <div id="mmGuidedProgressWrap" class="mm-guided-progress-wrap">
-        <div class="mm-guided-progress-meta">
-          <span id="mmGuidedStepCounter" class="mm-guided-step-counter">Step 1 of 6</span>
-          <span id="mmGuidedStepName" class="mm-guided-step-name">Cleaning Service Type</span>
-        </div>
-        <div class="mm-guided-progress-track" aria-hidden="true">
-          <div id="mmGuidedProgressFill" class="mm-guided-progress-fill" style="width: 16.66%"></div>
+      <!-- 5-NODE CONNECTED HORIZONTAL STEPPER BAR -->
+      <div id="mmStepperWrap" class="mm-stepper-wrap">
+        <ol class="mm-stepper" aria-label="Quote progress">
+          <li class="mm-stepper-item is-active" data-mm-node="1">
+            <button type="button" class="mm-stepper-node" data-mm-jump="1" aria-label="Step 1: Service"><span class="mm-node-num">1</span><span class="mm-node-check" aria-hidden="true">&#10003;</span></button>
+            <span class="mm-stepper-label">Service</span>
+          </li>
+          <li class="mm-stepper-item" data-mm-node="2">
+            <button type="button" class="mm-stepper-node" data-mm-jump="2" aria-label="Step 2: Space"><span class="mm-node-num">2</span><span class="mm-node-check" aria-hidden="true">&#10003;</span></button>
+            <span class="mm-stepper-label">Space</span>
+          </li>
+          <li class="mm-stepper-item" data-mm-node="3">
+            <button type="button" class="mm-stepper-node" data-mm-jump="3" aria-label="Step 3: Details"><span class="mm-node-num">3</span><span class="mm-node-check" aria-hidden="true">&#10003;</span></button>
+            <span class="mm-stepper-label">Details</span>
+          </li>
+          <li class="mm-stepper-item" data-mm-node="4">
+            <button type="button" class="mm-stepper-node" data-mm-jump="4" aria-label="Step 4: Contact"><span class="mm-node-num">4</span><span class="mm-node-check" aria-hidden="true">&#10003;</span></button>
+            <span class="mm-stepper-label">Contact</span>
+          </li>
+          <li class="mm-stepper-item" data-mm-node="5">
+            <button type="button" class="mm-stepper-node" data-mm-jump="5" aria-label="Step 5: Quote"><span class="mm-node-num">5</span><span class="mm-node-check" aria-hidden="true">&#10003;</span></button>
+            <span class="mm-stepper-label">Quote</span>
+          </li>
+        </ol>
+        <div class="mm-step-pill-row">
+          <span id="mmStepPill" class="mm-step-pill">STEP 1 OF 5</span>
         </div>
       </div>
 
       <div class="mm-guided-body">
-        <!-- STEP 1: CLEANING SERVICE TYPE -->
+        <!-- STEP 1: SERVICE -->
         <section id="mmStep1" class="mm-step" data-mm-step="1">
-          <h3 class="mm-q-title">What type of cleaning service do you need?</h3>
-          <div class="mm-card-grid" role="group" aria-label="Cleaning service type">
-            <button type="button" class="mm-opt-card" data-mm-single="serviceType" data-value="Standard Home Cleaning" aria-pressed="false"><span class="mm-opt-label">Standard Home Cleaning</span><span class="mm-opt-check" aria-hidden="true">&#10003;</span></button>
-            <button type="button" class="mm-opt-card" data-mm-single="serviceType" data-value="Apartment / Condo Cleaning" aria-pressed="false"><span class="mm-opt-label">Apartment / Condo Cleaning</span><span class="mm-opt-check" aria-hidden="true">&#10003;</span></button>
-            <button type="button" class="mm-opt-card" data-mm-single="serviceType" data-value="Deep Cleaning (Top-to-Bottom)" aria-pressed="false"><span class="mm-opt-label">Deep Cleaning (Top-to-Bottom)</span><span class="mm-opt-check" aria-hidden="true">&#10003;</span></button>
-            <button type="button" class="mm-opt-card" data-mm-single="serviceType" data-value="Move-In / Move-Out Cleaning" aria-pressed="false"><span class="mm-opt-label">Move-In / Move-Out Cleaning</span><span class="mm-opt-check" aria-hidden="true">&#10003;</span></button>
-            <button type="button" class="mm-opt-card" data-mm-single="serviceType" data-value="Custom Cleaning / Organizing" aria-pressed="false"><span class="mm-opt-label">Custom Cleaning / Organizing</span><span class="mm-opt-check" aria-hidden="true">&#10003;</span></button>
+          <div class="mm-step-intro">
+            <h3 class="mm-q-title">What type of cleaning service do you need?</h3>
+            <p class="mm-q-sub">You can select one option to get started.</p>
+          </div>
+          <div class="mm-card-grid mm-card-grid--2" role="group" aria-label="Cleaning service type">
+            <button type="button" class="mm-opt-card mm-opt-card--rich" data-mm-single="serviceType" data-value="Home Cleaning" aria-pressed="false">
+              <span class="mm-opt-icon" aria-hidden="true"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10.5L12 3l9 7.5"></path><path d="M5 9.5V20h14V9.5"></path><path d="M9.5 20v-6h5v6"></path></svg></span>
+              <span class="mm-opt-copy"><strong>Home Cleaning</strong><span>Regular or one-time cleaning</span></span>
+              <span class="mm-opt-check" aria-hidden="true">&#10003;</span>
+            </button>
+            <button type="button" class="mm-opt-card mm-opt-card--rich" data-mm-single="serviceType" data-value="Apartment Cleaning" aria-pressed="false">
+              <span class="mm-opt-icon" aria-hidden="true"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="3" width="16" height="18" rx="1.5"></rect><path d="M9 7h1M14 7h1M9 11h1M14 11h1M9 15h1M14 15h1M10 21v-3h4v3"></path></svg></span>
+              <span class="mm-opt-copy"><strong>Apartment Cleaning</strong><span>Keep your apartment fresh and spotless</span></span>
+              <span class="mm-opt-check" aria-hidden="true">&#10003;</span>
+            </button>
+            <button type="button" class="mm-opt-card mm-opt-card--rich" data-mm-single="serviceType" data-value="Move-In / Move-Out Cleaning" aria-pressed="false">
+              <span class="mm-opt-icon" aria-hidden="true"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 8l-9-5-9 5 9 5 9-5z"></path><path d="M3 8v8l9 5 9-5V8"></path><path d="M12 13v8"></path></svg></span>
+              <span class="mm-opt-copy"><strong>Move-In / Move-Out Cleaning</strong><span>A thorough clean for your next move</span></span>
+              <span class="mm-opt-check" aria-hidden="true">&#10003;</span>
+            </button>
+            <button type="button" class="mm-opt-card mm-opt-card--rich" data-mm-single="serviceType" data-value="Custom Cleaning" aria-pressed="false">
+              <span class="mm-opt-icon" aria-hidden="true"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l1.9 5.8L20 11l-6.1 2.2L12 19l-1.9-5.8L4 11l6.1-2.2L12 3z"></path></svg></span>
+              <span class="mm-opt-copy"><strong>Custom Cleaning</strong><span>A tailored cleaning plan for your specific needs</span></span>
+              <span class="mm-opt-check" aria-hidden="true">&#10003;</span>
+            </button>
           </div>
         </section>
 
-        <!-- STEP 2: SPACE SIZE -->
+        <!-- STEP 2: SPACE -->
         <section id="mmStep2" class="mm-step" data-mm-step="2" hidden>
           <div class="mm-q-block">
-            <h3 class="mm-q-title">How many bedrooms?</h3>
-            <div class="mm-card-grid" role="group" aria-label="Bedrooms">
-              <button type="button" class="mm-opt-card" data-mm-single="bedrooms" data-value="Studio / 1 Bedroom" aria-pressed="false"><span class="mm-opt-label">Studio / 1 Bedroom</span><span class="mm-opt-check" aria-hidden="true">&#10003;</span></button>
-              <button type="button" class="mm-opt-card" data-mm-single="bedrooms" data-value="2 Bedrooms" aria-pressed="false"><span class="mm-opt-label">2 Bedrooms</span><span class="mm-opt-check" aria-hidden="true">&#10003;</span></button>
-              <button type="button" class="mm-opt-card" data-mm-single="bedrooms" data-value="3 Bedrooms" aria-pressed="false"><span class="mm-opt-label">3 Bedrooms</span><span class="mm-opt-check" aria-hidden="true">&#10003;</span></button>
-              <button type="button" class="mm-opt-card" data-mm-single="bedrooms" data-value="4 Bedrooms" aria-pressed="false"><span class="mm-opt-label">4 Bedrooms</span><span class="mm-opt-check" aria-hidden="true">&#10003;</span></button>
-              <button type="button" class="mm-opt-card" data-mm-single="bedrooms" data-value="5+ Bedrooms" aria-pressed="false"><span class="mm-opt-label">5+ Bedrooms</span><span class="mm-opt-check" aria-hidden="true">&#10003;</span></button>
+            <h3 class="mm-q-title">What type of space do you need cleaned?</h3>
+            <div class="mm-card-grid mm-card-grid--2" role="group" aria-label="Space type">
+              <button type="button" class="mm-opt-card mm-opt-card--rich" data-mm-single="spaceType" data-value="House / Home" aria-pressed="false">
+                <span class="mm-opt-icon" aria-hidden="true"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10.5L12 3l9 7.5"></path><path d="M5 9.5V20h14V9.5"></path></svg></span>
+                <span class="mm-opt-copy"><strong>House / Home</strong><span>Single-family home, townhouse or similar</span></span>
+                <span class="mm-opt-check" aria-hidden="true">&#10003;</span>
+              </button>
+              <button type="button" class="mm-opt-card mm-opt-card--rich" data-mm-single="spaceType" data-value="Apartment" aria-pressed="false">
+                <span class="mm-opt-icon" aria-hidden="true"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="3" width="16" height="18" rx="1.5"></rect><path d="M9 8h6M9 12h6M9 16h6"></path></svg></span>
+                <span class="mm-opt-copy"><strong>Apartment</strong><span>Apartment, condo or rental unit</span></span>
+                <span class="mm-opt-check" aria-hidden="true">&#10003;</span>
+              </button>
+              <button type="button" class="mm-opt-card mm-opt-card--rich" data-mm-single="spaceType" data-value="Commercial" aria-pressed="false">
+                <span class="mm-opt-icon" aria-hidden="true"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 21h18"></path><path d="M5 21V7l8-4v18"></path><path d="M19 21V11l-6-4"></path><path d="M9 9v.01M9 13v.01M9 17v.01"></path></svg></span>
+                <span class="mm-opt-copy"><strong>Commercial</strong><span>Office, retail or business space</span></span>
+                <span class="mm-opt-check" aria-hidden="true">&#10003;</span>
+              </button>
+              <button type="button" class="mm-opt-card mm-opt-card--rich" data-mm-single="spaceType" data-value="Other" aria-pressed="false">
+                <span class="mm-opt-icon" aria-hidden="true"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"></circle><path d="M9.5 9a2.5 2.5 0 015 0c0 1.5-2.5 2-2.5 3.5"></path><circle cx="12" cy="17" r=".8" fill="currentColor"></circle></svg></span>
+                <span class="mm-opt-copy"><strong>Other</strong><span>Not sure or have a special request</span></span>
+                <span class="mm-opt-check" aria-hidden="true">&#10003;</span>
+              </button>
             </div>
           </div>
           <div class="mm-q-block">
-            <h3 class="mm-q-title">How many bathrooms?</h3>
-            <div class="mm-card-grid" role="group" aria-label="Bathrooms">
-              <button type="button" class="mm-opt-card" data-mm-single="bathrooms" data-value="1 Bathroom" aria-pressed="false"><span class="mm-opt-label">1 Bathroom</span><span class="mm-opt-check" aria-hidden="true">&#10003;</span></button>
-              <button type="button" class="mm-opt-card" data-mm-single="bathrooms" data-value="2 Bathrooms" aria-pressed="false"><span class="mm-opt-label">2 Bathrooms</span><span class="mm-opt-check" aria-hidden="true">&#10003;</span></button>
-              <button type="button" class="mm-opt-card" data-mm-single="bathrooms" data-value="3 Bathrooms" aria-pressed="false"><span class="mm-opt-label">3 Bathrooms</span><span class="mm-opt-check" aria-hidden="true">&#10003;</span></button>
-              <button type="button" class="mm-opt-card" data-mm-single="bathrooms" data-value="4+ Bathrooms" aria-pressed="false"><span class="mm-opt-label">4+ Bathrooms</span><span class="mm-opt-check" aria-hidden="true">&#10003;</span></button>
+            <h3 class="mm-q-subhead">Approximately how large is the space?</h3>
+            <div class="mm-card-grid mm-card-grid--4" role="group" aria-label="Space size">
+              <button type="button" class="mm-opt-card mm-opt-card--pill" data-mm-single="spaceSize" data-value="Under 1,000 sq ft" aria-pressed="false"><span>Under 1,000 sq ft</span></button>
+              <button type="button" class="mm-opt-card mm-opt-card--pill" data-mm-single="spaceSize" data-value="1,000 - 2,000 sq ft" aria-pressed="false"><span>1,000 &ndash; 2,000 sq ft</span></button>
+              <button type="button" class="mm-opt-card mm-opt-card--pill" data-mm-single="spaceSize" data-value="2,001 - 3,000 sq ft" aria-pressed="false"><span>2,001 &ndash; 3,000 sq ft</span></button>
+              <button type="button" class="mm-opt-card mm-opt-card--pill" data-mm-single="spaceSize" data-value="Over 3,000 sq ft" aria-pressed="false"><span>Over 3,000 sq ft</span></button>
             </div>
           </div>
         </section>
 
-        <!-- STEP 3: SERVICE AREA & ZIP -->
+        <!-- STEP 3: DETAILS -->
         <section id="mmStep3" class="mm-step" data-mm-step="3" hidden>
-          <div class="mm-q-block">
-            <h3 class="mm-q-title">Which area is your space in?</h3>
-            <div class="mm-card-grid" role="group" aria-label="Service area">
-              <button type="button" class="mm-opt-card" data-mm-single="serviceArea" data-value="Atlanta, GA" aria-pressed="false"><span class="mm-opt-label">Atlanta, GA</span><span class="mm-opt-check" aria-hidden="true">&#10003;</span></button>
-              <button type="button" class="mm-opt-card" data-mm-single="serviceArea" data-value="Marietta, GA" aria-pressed="false"><span class="mm-opt-label">Marietta, GA</span><span class="mm-opt-check" aria-hidden="true">&#10003;</span></button>
-              <button type="button" class="mm-opt-card" data-mm-single="serviceArea" data-value="Sandy Springs, GA" aria-pressed="false"><span class="mm-opt-label">Sandy Springs, GA</span><span class="mm-opt-check" aria-hidden="true">&#10003;</span></button>
-              <button type="button" class="mm-opt-card" data-mm-single="serviceArea" data-value="Decatur / Buckhead / Smyrna" aria-pressed="false"><span class="mm-opt-label">Decatur / Buckhead / Smyrna</span><span class="mm-opt-check" aria-hidden="true">&#10003;</span></button>
-              <button type="button" class="mm-opt-card" data-mm-single="serviceArea" data-value="Other Metro Area" aria-pressed="false"><span class="mm-opt-label">Other Metro Area</span><span class="mm-opt-check" aria-hidden="true">&#10003;</span></button>
+          <h3 class="mm-q-title">Tell us more about your cleaning needs.</h3>
+
+          <div class="mm-split-2">
+            <div class="mm-q-block">
+              <span class="mm-icon-label">
+                <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7v11M3 14h18v4M21 14v-3a2 2 0 00-2-2H9v5"></path><circle cx="6.5" cy="11" r="1.5"></circle></svg>
+                How many bedrooms?
+              </span>
+              <div class="mm-pill-strip mm-pill-strip--5" role="group" aria-label="Bedrooms">
+                <button type="button" class="mm-opt-card mm-opt-card--pill" data-mm-single="bedrooms" data-value="Studio" aria-pressed="false"><span>Studio</span></button>
+                <button type="button" class="mm-opt-card mm-opt-card--pill" data-mm-single="bedrooms" data-value="1" aria-pressed="false"><span>1</span></button>
+                <button type="button" class="mm-opt-card mm-opt-card--pill" data-mm-single="bedrooms" data-value="2" aria-pressed="false"><span>2</span></button>
+                <button type="button" class="mm-opt-card mm-opt-card--pill" data-mm-single="bedrooms" data-value="3" aria-pressed="false"><span>3</span></button>
+                <button type="button" class="mm-opt-card mm-opt-card--pill" data-mm-single="bedrooms" data-value="4+" aria-pressed="false"><span>4+</span></button>
+              </div>
+            </div>
+
+            <div class="mm-q-block">
+              <span class="mm-icon-label">
+                <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12h16v3a4 4 0 01-4 4H8a4 4 0 01-4-4v-3z"></path><path d="M6 12V6a2 2 0 012-2h1"></path></svg>
+                How many bathrooms?
+              </span>
+              <div class="mm-pill-strip mm-pill-strip--4" role="group" aria-label="Bathrooms">
+                <button type="button" class="mm-opt-card mm-opt-card--pill" data-mm-single="bathrooms" data-value="1" aria-pressed="false"><span>1</span></button>
+                <button type="button" class="mm-opt-card mm-opt-card--pill" data-mm-single="bathrooms" data-value="2" aria-pressed="false"><span>2</span></button>
+                <button type="button" class="mm-opt-card mm-opt-card--pill" data-mm-single="bathrooms" data-value="3" aria-pressed="false"><span>3</span></button>
+                <button type="button" class="mm-opt-card mm-opt-card--pill" data-mm-single="bathrooms" data-value="4+" aria-pressed="false"><span>4+</span></button>
+              </div>
             </div>
           </div>
+
           <div class="mm-q-block">
-            <label for="mmZipInput" class="mm-q-title mm-field-label">What is your 5-digit ZIP code?</label>
-            <input id="mmZipInput" class="mm-input" type="text" inputmode="numeric" pattern="[0-9]{5}" maxlength="5" placeholder="e.g. 30301 (5-digit ZIP code)" autocomplete="postal-code" />
-            <div class="mm-zip-helper-row">
-              <span class="mm-field-hint">No street address needed yet &mdash; ZIP is only used to check Metro Atlanta coverage.</span>
+            <span class="mm-icon-label">
+              <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l1.9 5.8L20 11l-6.1 2.2L12 19l-1.9-5.8L4 11l6.1-2.2L12 3z"></path></svg>
+              What&rsquo;s the current condition?
+            </span>
+            <div class="mm-card-grid mm-card-grid--3" role="group" aria-label="Space condition">
+              <button type="button" class="mm-opt-card mm-opt-card--rich" data-mm-single="condition" data-value="Regular" aria-pressed="false">
+                <span class="mm-opt-copy"><strong>Regular</strong><span>Generally tidy, standard cleaning</span></span>
+                <span class="mm-opt-check" aria-hidden="true">&#10003;</span>
+              </button>
+              <button type="button" class="mm-opt-card mm-opt-card--rich" data-mm-single="condition" data-value="Heavier Cleaning" aria-pressed="false">
+                <span class="mm-opt-copy"><strong>Heavier Cleaning</strong><span>Needs more time and attention</span></span>
+                <span class="mm-opt-check" aria-hidden="true">&#10003;</span>
+              </button>
+              <button type="button" class="mm-opt-card mm-opt-card--rich" data-mm-single="condition" data-value="Move-In / Move-Out" aria-pressed="false">
+                <span class="mm-opt-copy"><strong>Move-In / Move-Out</strong><span>Empty or recently vacated space</span></span>
+                <span class="mm-opt-check" aria-hidden="true">&#10003;</span>
+              </button>
+            </div>
+          </div>
+
+          <div class="mm-q-block">
+            <label for="mmNotesInput" class="mm-icon-label">
+              <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="4" width="14" height="17" rx="2"></rect><path d="M9 2h6v4H9z"></path></svg>
+              Any special requests? <span class="mm-q-hint">(Optional)</span>
+            </label>
+            <textarea id="mmNotesInput" class="mm-textarea" rows="3" placeholder="e.g., focus on kitchen, inside fridge, pet areas, deep cleaning, etc."></textarea>
+          </div>
+        </section>
+
+        <!-- STEP 4: CONTACT -->
+        <section id="mmStep4" class="mm-step" data-mm-step="4" hidden>
+          <h3 class="mm-q-title">When and where would you like us to clean?</h3>
+
+          <div class="mm-split-2">
+            <div class="mm-q-block">
+              <label for="mmLocationInput" class="mm-icon-label">
+                <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s7-5.7 7-11a7 7 0 10-14 0c0 5.3 7 11 7 11z"></path><circle cx="12" cy="10" r="2.5"></circle></svg>
+                Cleaning Location
+              </label>
+              <div class="mm-input-icon-wrap">
+                <span class="mm-input-lead-icon" aria-hidden="true"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 21s7-5.7 7-11a7 7 0 10-14 0c0 5.3 7 11 7 11z"></path><circle cx="12" cy="10" r="2.5"></circle></svg></span>
+                <input id="mmLocationInput" class="mm-input mm-input--icon" type="text" placeholder="Enter your address or ZIP code" autocomplete="postal-code" />
+              </div>
               <button type="button" id="mmSampleZipBtn" class="mm-sample-zip-btn">Use Sample Atlanta ZIP (30301)</button>
             </div>
-          </div>
-        </section>
 
-        <!-- STEP 4: FREQUENCY & PREFERRED SCHEDULE -->
-        <section id="mmStep4" class="mm-step" data-mm-step="4" hidden>
-          <div class="mm-q-block">
-            <h3 class="mm-q-title">How often would you like service?</h3>
-            <div class="mm-card-grid" role="group" aria-label="Cleaning frequency">
-              <button type="button" class="mm-opt-card" data-mm-single="frequency" data-value="One-Time Cleaning" aria-pressed="false"><span class="mm-opt-label">One-Time Cleaning</span><span class="mm-opt-check" aria-hidden="true">&#10003;</span></button>
-              <button type="button" class="mm-opt-card" data-mm-single="frequency" data-value="Weekly (Save 15%)" aria-pressed="false"><span class="mm-opt-label">Weekly <em class="mm-save-tag">Save 15%</em></span><span class="mm-opt-check" aria-hidden="true">&#10003;</span></button>
-              <button type="button" class="mm-opt-card" data-mm-single="frequency" data-value="Bi-Weekly (Save 10%)" aria-pressed="false"><span class="mm-opt-label">Bi-Weekly <em class="mm-save-tag">Save 10%</em></span><span class="mm-opt-check" aria-hidden="true">&#10003;</span></button>
-              <button type="button" class="mm-opt-card" data-mm-single="frequency" data-value="Monthly (Save 5%)" aria-pressed="false"><span class="mm-opt-label">Monthly <em class="mm-save-tag">Save 5%</em></span><span class="mm-opt-check" aria-hidden="true">&#10003;</span></button>
-            </div>
-          </div>
-          <div class="mm-q-block">
-            <h3 class="mm-q-title">When would you like us to clean?</h3>
-            <div class="mm-card-grid" role="group" aria-label="Target cleaning date">
-              <button type="button" class="mm-opt-card" data-mm-single="dateOption" data-value="ASAP / Next Available" aria-pressed="false"><span class="mm-opt-label">ASAP / Next Available</span><span class="mm-opt-check" aria-hidden="true">&#10003;</span></button>
-              <button type="button" class="mm-opt-card" data-mm-single="dateOption" data-value="This Week" aria-pressed="false"><span class="mm-opt-label">This Week</span><span class="mm-opt-check" aria-hidden="true">&#10003;</span></button>
-              <button type="button" class="mm-opt-card" data-mm-single="dateOption" data-value="Next Week" aria-pressed="false"><span class="mm-opt-label">Next Week</span><span class="mm-opt-check" aria-hidden="true">&#10003;</span></button>
-              <button type="button" class="mm-opt-card" data-mm-single="dateOption" data-value="Schedule for a Specific Date" aria-pressed="false"><span class="mm-opt-label">Schedule for a Specific Date</span><span class="mm-opt-check" aria-hidden="true">&#10003;</span></button>
-            </div>
-            <div id="mmCustomDateWrap" class="mm-cond-field" hidden>
-              <label for="mmCustomDate" class="mm-field-label">Select your preferred cleaning date:</label>
-              <input id="mmCustomDate" class="mm-input" type="date" />
-            </div>
-          </div>
-          <div class="mm-q-block">
-            <h3 class="mm-q-title">Preferred arrival window?</h3>
-            <div class="mm-card-grid mm-card-grid--3" role="group" aria-label="Preferred arrival window">
-              <button type="button" class="mm-opt-card" data-mm-single="timeOption" data-value="Morning (8 AM - 12 PM)" aria-pressed="false"><span class="mm-opt-label">Morning (8 AM &ndash; 12 PM)</span><span class="mm-opt-check" aria-hidden="true">&#10003;</span></button>
-              <button type="button" class="mm-opt-card" data-mm-single="timeOption" data-value="Afternoon (12 PM - 4 PM)" aria-pressed="false"><span class="mm-opt-label">Afternoon (12 PM &ndash; 4 PM)</span><span class="mm-opt-check" aria-hidden="true">&#10003;</span></button>
-              <button type="button" class="mm-opt-card" data-mm-single="timeOption" data-value="Flexible" aria-pressed="false"><span class="mm-opt-label">Flexible</span><span class="mm-opt-check" aria-hidden="true">&#10003;</span></button>
-            </div>
-          </div>
-        </section>
-
-        <!-- STEP 5: CONDITION & OPTIONAL ADD-ONS -->
-        <section id="mmStep5" class="mm-step" data-mm-step="5" hidden>
-          <div class="mm-q-block">
-            <h3 class="mm-q-title">Current space condition?</h3>
-            <div class="mm-card-grid mm-card-grid--3" role="group" aria-label="Space condition">
-              <button type="button" class="mm-opt-card" data-mm-single="condition" data-value="Light / Routine Upkeep" aria-pressed="false"><span class="mm-opt-label">Light / Routine Upkeep</span><span class="mm-opt-check" aria-hidden="true">&#10003;</span></button>
-              <button type="button" class="mm-opt-card" data-mm-single="condition" data-value="Moderate Buildup (+$25)" aria-pressed="false"><span class="mm-opt-label">Moderate Buildup (+$25)</span><span class="mm-opt-check" aria-hidden="true">&#10003;</span></button>
-              <button type="button" class="mm-opt-card" data-mm-single="condition" data-value="Heavy Buildup or Pet Hair (+$45)" aria-pressed="false"><span class="mm-opt-label">Heavy Buildup or Pet Hair (+$45)</span><span class="mm-opt-check" aria-hidden="true">&#10003;</span></button>
-            </div>
-          </div>
-          <div class="mm-q-block">
-            <h3 class="mm-q-title">Any optional deep-clean add-ons? <span class="mm-q-hint">(Optional, select any)</span></h3>
-            <div class="mm-card-grid" role="group" aria-label="Optional add-ons">
-              <button type="button" class="mm-opt-card" data-mm-multi="addons" data-value="Inside Oven (+$25)" aria-pressed="false"><span class="mm-opt-label">Inside Oven (+$25)</span><span class="mm-opt-check" aria-hidden="true">&#10003;</span></button>
-              <button type="button" class="mm-opt-card" data-mm-multi="addons" data-value="Inside Refrigerator (+$40)" aria-pressed="false"><span class="mm-opt-label">Inside Refrigerator (+$40)</span><span class="mm-opt-check" aria-hidden="true">&#10003;</span></button>
-              <button type="button" class="mm-opt-card" data-mm-multi="addons" data-value="Interior Windows & Blinds (+$35)" aria-pressed="false"><span class="mm-opt-label">Interior Windows &amp; Blinds (+$35)</span><span class="mm-opt-check" aria-hidden="true">&#10003;</span></button>
-              <button type="button" class="mm-opt-card" data-mm-multi="addons" data-value="Baseboards & Detail Scrub (+$30)" aria-pressed="false"><span class="mm-opt-label">Baseboards &amp; Detail Scrub (+$30)</span><span class="mm-opt-check" aria-hidden="true">&#10003;</span></button>
-            </div>
-          </div>
-        </section>
-
-        <!-- STEP 6: SPECIAL NOTES & CONTACT INFO -->
-        <section id="mmStep6" class="mm-step" data-mm-step="6" hidden>
-          <div class="mm-q-block">
-            <label for="mmNotesInput" class="mm-q-title mm-field-label">Special Notes <span class="mm-q-hint">(Optional)</span></label>
-            <textarea id="mmNotesInput" class="mm-textarea" rows="3" placeholder="Tell us about square footage, pets, gate/parking access, or priority rooms..."></textarea>
-          </div>
-          <div class="mm-contact-grid">
             <div class="mm-q-block">
-              <label for="mmContactName" class="mm-field-label">Full Name <span aria-hidden="true">*</span></label>
-              <input id="mmContactName" class="mm-input" type="text" required autocomplete="name" placeholder="Jordan Taylor" />
+              <label for="mmDateInput" class="mm-icon-label">
+                <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="18" rx="2"></rect><path d="M16 2v4M8 2v4M3 10h18"></path></svg>
+                Preferred Cleaning Date
+              </label>
+              <input id="mmDateInput" class="mm-input" type="date" />
+            </div>
+          </div>
+
+          <div class="mm-q-block">
+            <span class="mm-icon-label">
+              <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"></circle><path d="M12 7v5l3 2"></path></svg>
+              Preferred Time
+            </span>
+            <div class="mm-card-grid mm-card-grid--4" role="group" aria-label="Preferred time">
+              <button type="button" class="mm-opt-card mm-opt-card--time" data-mm-single="timeOption" data-value="Morning (8 AM - 12 PM)" aria-pressed="false"><strong>Morning</strong><span>(8 AM &ndash; 12 PM)</span><span class="mm-opt-check" aria-hidden="true">&#10003;</span></button>
+              <button type="button" class="mm-opt-card mm-opt-card--time" data-mm-single="timeOption" data-value="Afternoon (12 PM - 4 PM)" aria-pressed="false"><strong>Afternoon</strong><span>(12 PM &ndash; 4 PM)</span><span class="mm-opt-check" aria-hidden="true">&#10003;</span></button>
+              <button type="button" class="mm-opt-card mm-opt-card--time" data-mm-single="timeOption" data-value="Evening (4 PM - 8 PM)" aria-pressed="false"><strong>Evening</strong><span>(4 PM &ndash; 8 PM)</span><span class="mm-opt-check" aria-hidden="true">&#10003;</span></button>
+              <button type="button" class="mm-opt-card mm-opt-card--time" data-mm-single="timeOption" data-value="Flexible (Any time)" aria-pressed="false"><strong>Flexible</strong><span>(Any time)</span><span class="mm-opt-check" aria-hidden="true">&#10003;</span></button>
+            </div>
+          </div>
+
+          <div class="mm-q-block">
+            <span class="mm-icon-label">
+              <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"></circle><path d="M4 20a8 8 0 0116 0"></path></svg>
+              Your Contact Information
+            </span>
+            <div class="mm-split-2">
+              <div class="mm-q-block">
+                <label for="mmContactName" class="mm-field-label">Full Name <span aria-hidden="true">*</span></label>
+                <div class="mm-input-icon-wrap">
+                  <span class="mm-input-lead-icon" aria-hidden="true"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="8" r="4"></circle><path d="M4 20a8 8 0 0116 0"></path></svg></span>
+                  <input id="mmContactName" class="mm-input mm-input--icon" type="text" required autocomplete="name" placeholder="Enter your full name" />
+                </div>
+              </div>
+              <div class="mm-q-block">
+                <label for="mmContactPhone" class="mm-field-label">Phone Number <span aria-hidden="true">*</span></label>
+                <div class="mm-input-icon-wrap">
+                  <span class="mm-input-lead-icon" aria-hidden="true"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 16.9v3a2 2 0 01-2.2 2A19.8 19.8 0 013.1 5.2 2 2 0 015.1 3h3a2 2 0 012 1.7c.1 1 .4 2 .7 2.8a2 2 0 01-.5 2.1L9 10.9a16 16 0 006.1 6.1l1.3-1.3a2 2 0 012.1-.5c.9.3 1.8.6 2.8.7a2 2 0 011.7 2z"></path></svg></span>
+                  <input id="mmContactPhone" class="mm-input mm-input--icon" type="tel" required autocomplete="tel" placeholder="(404) 123-4567" />
+                </div>
+              </div>
             </div>
             <div class="mm-q-block">
-              <label for="mmContactPhone" class="mm-field-label">Phone Number <span aria-hidden="true">*</span></label>
-              <input id="mmContactPhone" class="mm-input" type="tel" required autocomplete="tel" placeholder="(404) 555-0148" />
-            </div>
-            <div class="mm-q-block mm-contact-full">
               <label for="mmContactEmail" class="mm-field-label">Email Address <span class="mm-q-hint">(Optional)</span></label>
-              <input id="mmContactEmail" class="mm-input" type="email" autocomplete="email" placeholder="jordan@example.com" />
+              <div class="mm-input-icon-wrap">
+                <span class="mm-input-lead-icon" aria-hidden="true"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="5" width="18" height="14" rx="2"></rect><path d="M3 7l9 6 9-6"></path></svg></span>
+                <input id="mmContactEmail" class="mm-input mm-input--icon" type="email" autocomplete="email" placeholder="you@example.com" />
+              </div>
             </div>
           </div>
-          <p class="mm-privacy-note">Your details are only used to calculate your cleaning estimate and follow up on your Many Men Services request.</p>
 
           <div id="mmGuidedThinkingPanel" class="mm-thinking" role="status" aria-live="polite" hidden>
             <span class="mm-thinking-icon" aria-hidden="true">
               <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l1.9 5.8L20 11l-6.1 2.2L12 19l-1.9-5.8L4 11l6.1-2.2L12 3z"></path></svg>
             </span>
             <div class="mm-thinking-copy">
-              <span class="mm-thinking-title">Polishing your custom Metro Atlanta cleaning estimate...</span>
+              <span class="mm-thinking-title">Crunching your custom cleaning quote on a pocket abacus...</span>
               <div class="ai-quote-progress-track" aria-hidden="true"><div class="ai-quote-progress-bar"></div></div>
             </div>
           </div>
         </section>
 
-        <!-- FINAL QUOTE SCREEN -->
-        <section id="mmStepQuote" class="mm-step" hidden>
-          <div class="mm-quote-banner">
-            <span class="mm-quote-kicker">PRELIMINARY CLEANING ESTIMATE</span>
-            <h3 class="mm-quote-heading">Your Estimated Cleaning Quote</h3>
-          </div>
+        <!-- STEP 5: QUOTE -->
+        <section id="mmStep5" class="mm-step" data-mm-step="5" hidden>
+          <h3 class="mm-q-title">Your Estimated Cleaning Quote</h3>
 
-          <div id="mmSummaryGrid" class="mm-summary-grid"></div>
+          <div class="mm-quote-split">
+            <!-- LEFT CARD: SERVICE SUMMARY -->
+            <div class="mm-summary-card">
+              <div class="mm-card-head">
+                <span class="mm-card-head-icon" aria-hidden="true"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="4" width="14" height="17" rx="2"></rect><path d="M9 2h6v4H9z"></path></svg></span>
+                <h4>Service Summary</h4>
+              </div>
+              <dl id="mmSummaryList" class="mm-summary-dl"></dl>
+            </div>
 
-          <div class="mm-cost-card">
-            <table id="mmCostTable" class="mm-cost-table" aria-label="Itemized cleaning cost breakdown">
-              <tbody>
-                <tr><th>Base Cleaning Service</th><td id="mmFeeBase">$0.00</td></tr>
-                <tr><th>Frequency Savings</th><td id="mmFeeDiscount">$0.00</td></tr>
-                <tr><th>Condition &amp; Add-Ons</th><td id="mmFeeAddons">$0.00</td></tr>
-                <tr><th>Travel / Area Fee</th><td id="mmFeeTravel">$0.00</td></tr>
-                <tr class="mm-cost-total-row"><th>Estimated Total</th><td id="mmFeeTotal">$0.00</td></tr>
-              </tbody>
-            </table>
-            <div id="mmReviewNote" class="mm-review-note" hidden></div>
-          </div>
-
-          <div class="mm-coord-box">
-            <span class="mm-coord-kicker">AI CLEANING COORDINATOR NOTES</span>
-            <ul id="mmCoordinatorNotes" class="mm-coord-list"></ul>
-          </div>
-
-          <p class="mm-disclaimer">This is a non-binding preliminary estimate, not a confirmed appointment or final invoice. Final pricing and crew availability will be verified by Many Men Services.</p>
-
-          <div class="mm-q-block">
-            <label for="mmStreetAddress" class="mm-field-label">Street / Unit Address <span class="mm-q-hint">(optional for faster scheduling)</span></label>
-            <input id="mmStreetAddress" class="mm-input" type="text" placeholder="e.g. 450 Peachtree St NE, Apt 12B" />
+            <!-- RIGHT CARD: ESTIMATED COST (SOFT PEACH #FFF7ED) -->
+            <div class="mm-cost-card">
+              <div class="mm-card-head">
+                <span class="mm-card-head-icon" aria-hidden="true"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20.6 13.4l-7.2 7.2a2 2 0 01-2.8 0L3 13V3h10l7.6 7.6a2 2 0 010 2.8z"></path><circle cx="7.5" cy="7.5" r="1.2" fill="currentColor"></circle></svg></span>
+                <h4>Estimated Cost</h4>
+              </div>
+              <table id="mmCostTable" class="mm-cost-table" aria-label="Itemized cleaning cost">
+                <tbody>
+                  <tr><th>Base Cleaning</th><td id="mmFeeBase">$0.00</td></tr>
+                  <tr><th>Space Size Adjustment</th><td id="mmFeeSize">$0.00</td></tr>
+                  <tr><th>Extra Baths &amp; Condition</th><td id="mmFeeExtras">$0.00</td></tr>
+                  <tr id="mmTravelRow"><th>Travel / Area Fee</th><td id="mmFeeTravel">$0.00</td></tr>
+                </tbody>
+              </table>
+              <div class="mm-total-row">
+                <span>Estimated Total</span>
+                <strong id="mmFeeTotal">$0.00</strong>
+              </div>
+              <div class="mm-info-box">
+                This is an estimated quote based on the information you provided. Final pricing may vary after confirming the full scope, access, and any special requests.
+              </div>
+              <div id="mmReviewNote" class="mm-review-note" hidden></div>
+              <div id="mmCoordWrap" class="mm-coord-wrap" hidden>
+                <span class="mm-coord-kicker">AI Coordinator Notes</span>
+                <ul id="mmCoordinatorNotes" class="mm-coord-list"></ul>
+              </div>
+            </div>
           </div>
 
           <div id="mmQuoteActionErr" class="mm-error" role="alert" hidden></div>
@@ -2105,26 +2197,34 @@
             </div>
           </div>
 
-          <div class="mm-quote-ctas">
-            <button id="mmRequestCleanBtn" type="button" class="mm-btn mm-btn-primary">Request This Cleaning</button>
-            <button id="mmSpeakTeamBtn" type="button" class="mm-btn mm-btn-navy">Speak With Our Team</button>
-            <button id="mmQuoteEditBtn" type="button" class="mm-btn mm-btn-ghost">&larr; Edit Answers</button>
+          <div class="mm-step5-footer">
+            <div class="mm-step5-btns">
+              <button id="mmQuoteBackBtn" type="button" class="mm-btn mm-btn-ghost">&larr; Back</button>
+              <button id="mmRequestCleanBtn" type="button" class="mm-btn mm-btn-primary">
+                <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="18" rx="2"></rect><path d="M16 2v4M8 2v4M3 10h18"></path></svg>
+                <span>Request This Cleaning</span>
+              </button>
+            </div>
+            <p class="mm-call-sublink">
+              <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 16.9v3a2 2 0 01-2.2 2A19.8 19.8 0 013.1 5.2 2 2 0 015.1 3h3a2 2 0 012 1.7c.1 1 .4 2 .7 2.8a2 2 0 01-.5 2.1L9 10.9a16 16 0 006.1 6.1l1.3-1.3a2 2 0 012.1-.5c.9.3 1.8.6 2.8.7a2 2 0 011.7 2z"></path></svg>
+              Or call us at <a href="tel:+14043994765">(404) 399-4765</a>
+            </p>
           </div>
         </section>
 
-        <!-- STEP 3: CONFIRMATION + WHAT HAPPENS NEXT IN LIVE PRODUCTION -->
+        <!-- POST-SUBMIT: CONFIRMATION + WHAT HAPPENS NEXT IN LIVE PRODUCTION -->
         <section id="mmStepSuccess" class="mm-step mm-success" hidden>
           <div class="mm-success-icon" aria-hidden="true">&#10003;</div>
-          <span class="mm-guided-badge">LIVE DEMO COMPLETE &bull; BEHIND THE SCENES</span>
+          <span class="mm-step-pill">LIVE DEMO COMPLETE &bull; BEHIND THE SCENES</span>
           <h3 id="mmSuccessTitle" class="mm-success-title">Preliminary Cleaning Request Received</h3>
-          <p id="mmSuccessMsg" class="mm-success-msg">Your preliminary cleaning request has been submitted for verification by Many Men Services. Our team will confirm final scope and crew availability shortly.</p>
+          <p id="mmSuccessMsg" class="mm-success-msg">Your preliminary cleaning request has been submitted for verification by Many Men Services. Final pricing and crew availability will be confirmed shortly.</p>
           <p id="mmSuccessLeadId" class="mm-lead-id"></p>
 
           <h4 class="mm-next-heading">What Happens Next in Live Production</h4>
           <ol class="mm-demo-steps">
             <li>
               <strong>1. Instant Google Sheet CRM Log</strong>
-              <span>All 6 guided answers, the itemized cleaning quote, recurring savings, and Column J AI guidance were just logged to the live Leads sheet.</span>
+              <span>All 5 guided steps, the itemized cleaning quote, and Column J AI guidance were just logged to the live Leads sheet.</span>
             </li>
             <li>
               <strong>2. Real-Time Email &amp; Telegram / SMS Dispatch</strong>
@@ -2132,7 +2232,7 @@
             </li>
             <li>
               <strong>3. Built Custom for Your Business</strong>
-              <span>Matched to your exact service menu, discount tiers, and brand colors &mdash; running on zero-monthly-fee edge infrastructure.</span>
+              <span>Matched to your exact service menu, pricing logic, and brand identity &mdash; running on zero-monthly-fee edge infrastructure.</span>
             </li>
           </ol>
 
@@ -2144,7 +2244,7 @@
 
         <div id="mmStepError" class="mm-error" role="alert" hidden></div>
 
-        <!-- WIZARD NAV FOOTER (STEPS 1-6) -->
+        <!-- WIZARD NAV FOOTER (STEPS 1-4) -->
         <div id="mmGuidedNav" class="mm-guided-nav">
           <button id="mmBackBtn" type="button" class="mm-btn mm-btn-ghost" hidden>&larr; Back</button>
           <button id="mmNextBtn" type="button" class="mm-btn mm-btn-primary">Continue &rarr;</button>
@@ -2195,6 +2295,6 @@
     <button type="button" class="mobile-pkg-cta" data-open-calendar>Book Call</button>
   </aside>
 
-  <script src="/clients/noelayala-dev/app.js?v=0.147.0"></script>
+  <script src="/clients/noelayala-dev/app.js?v=0.148.0"></script>
 </body>
 </html>
