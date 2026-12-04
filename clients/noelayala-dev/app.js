@@ -750,6 +750,9 @@
           else if (step === 2) stepBadge.textContent = 'STEP 2 OF 2 \u2022 YOUR ESTIMATE & BOOKING';
           else stepBadge.textContent = 'CONFIRMED \u2022 ESTIMATE LOCKED IN';
         }
+        var aiBody = aiQuoteModal.querySelector('.ai-quote-body');
+        if (aiBody) aiBody.scrollTop = 0;
+        aiQuoteModal.scrollTop = 0;
       }
 
       function setErr(el, msg) {
@@ -1017,7 +1020,7 @@
               }
               renderQuoteResult(res.data, true);
               showAiStep(2);
-              if (bookName) bookName.focus();
+              if (bookName) bookName.focus({ preventScroll: true });
             })
             .catch(function (err) {
               if (err && err.name === 'AbortError') {
@@ -1183,8 +1186,8 @@
               step1Form.reset();
               clearImage();
               showAiStep(3);
-              if (activeDemoId && demoConvertBtn) demoConvertBtn.focus();
-              else if (doneBtn) doneBtn.focus();
+              if (activeDemoId && demoConvertBtn) demoConvertBtn.focus({ preventScroll: true });
+              else if (doneBtn) doneBtn.focus({ preventScroll: true });
             })
             .catch(function () {
               setErr(step2Err, 'Connection issue while booking. Please try again or email support@noelayala.dev.');
@@ -1452,6 +1455,9 @@
           if (sjBackBtn) sjBackBtn.hidden = view === 1;
           if (sjNextBtn) sjNextBtn.textContent = view === 7 ? 'Get My Instant Estimate' : 'Continue \u2192';
         }
+        var sjBody = sjModal.querySelector('.sj-guided-body');
+        if (sjBody) sjBody.scrollTop = 0;
+        sjModal.scrollTop = 0;
       }
 
       function resetSjState() {
@@ -1791,7 +1797,7 @@
               sjSuccessLeadId.textContent = res.data.leadId ? 'Reference: ' + res.data.leadId : '';
             }
             renderSjView('success');
-            if (sjSuccessConvertBtn) sjSuccessConvertBtn.focus();
+            if (sjSuccessConvertBtn) sjSuccessConvertBtn.focus({ preventScroll: true });
           })
           .catch(function () {
             setSjErr(sjQuoteActionErr, 'Connection issue while sending request. Please try again.');
@@ -2068,6 +2074,9 @@
           if (mmBackBtn) mmBackBtn.hidden = view === 1;
           if (mmNextBtn) mmNextBtn.textContent = 'Continue \u2192';
         }
+        var mmBody = mmModal.querySelector('.mm-guided-body');
+        if (mmBody) mmBody.scrollTop = 0;
+        mmModal.scrollTop = 0;
       }
 
       function resetMmState() {
@@ -2341,7 +2350,7 @@
                 mmSuccessLeadId.textContent = res.data.leadId ? 'Reference: ' + res.data.leadId : '';
               }
               renderMmView('success');
-              if (mmSuccessConvertBtn) mmSuccessConvertBtn.focus();
+              if (mmSuccessConvertBtn) mmSuccessConvertBtn.focus({ preventScroll: true });
             })
             .catch(function () {
               setMmErr(mmQuoteActionErr, 'Connection issue while sending request. Please try again.');

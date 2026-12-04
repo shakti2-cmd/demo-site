@@ -7240,3 +7240,22 @@ a {
     line-height: 1.2;
   }
 }
+
+
+/* ==========================================================================
+   Icon-Prefixed Input Padding Override (#manyMenGuidedModal, v0.149.0)
+   ========================================================================== */
+#manyMenGuidedModal .mm-input-icon-wrap .mm-input.mm-input--icon,
+#manyMenGuidedModal .mm-input-icon-wrap .mm-input.mm-input--icon:focus,
+#manyMenGuidedModal .mm-input-icon-wrap .mm-input.mm-input--icon:-webkit-autofill,
+#manyMenGuidedModal .mm-input-icon-wrap .mm-input.mm-input--icon:-webkit-autofill:hover,
+#manyMenGuidedModal .mm-input-icon-wrap .mm-input.mm-input--icon:-webkit-autofill:focus {
+  padding-left: 2.65rem !important;
+}
+
+#manyMenGuidedModal .mm-input-lead-icon {
+  left: 0.85rem;
+  top: 50%;
+  transform: translateY(-50%);
+  pointer-events: none;
+}
