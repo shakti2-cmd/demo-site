@@ -498,10 +498,12 @@
       function syncFloatingModalState() {
         if (!floatingBtn) return;
         var sjModalEl = document.getElementById('sjNotaryGuidedModal');
+        var mmModalEl = document.getElementById('manyMenGuidedModal');
         var anyOpen = Boolean(
           aiQuoteModal.open ||
           (calendarModalEl && calendarModalEl.open) ||
-          (sjModalEl && sjModalEl.open)
+          (sjModalEl && sjModalEl.open) ||
+          (mmModalEl && mmModalEl.open)
         );
         floatingBtn.classList.toggle('is-modal-open', anyOpen);
         floatingBtn.setAttribute('aria-hidden', anyOpen ? 'true' : 'false');
@@ -853,6 +855,10 @@
           var cid = btn.getAttribute('data-demo-client') || '';
           if (cid === 'sj-notary' && typeof window.__openSjNotaryGuidedModal === 'function') {
             window.__openSjNotaryGuidedModal(btn);
+            return;
+          }
+          if (cid === 'many-men' && typeof window.__openManyMenGuidedModal === 'function') {
+            window.__openManyMenGuidedModal(btn);
             return;
           }
           openAiQuoteModal(btn, cid);
@@ -1832,6 +1838,589 @@
         else sjModal.setAttribute('open', '');
         if (typeof window.__syncFloatingModalState === 'function') window.__syncFloatingModalState();
         if (sjCloseBtn) sjCloseBtn.focus();
+      };
+    }
+
+    // -----------------------------------------------------------------------
+    // Dedicated 6-Step Guided Cleaning Assistant (#manyMenGuidedModal)
+    // Separated Deterministic Metro Atlanta Cleaning Pricing Engine
+    // -----------------------------------------------------------------------
+    var mmModal = document.getElementById('manyMenGuidedModal');
+    if (mmModal) {
+      var MM_API_BASE = 'https://api.noelayala.dev';
+
+      var MANY_MEN_PRICING_CONFIG = {
+        serviceBaseRates: {
+          'Standard Home Cleaning': 135,
+          'Apartment / Condo Cleaning': 120,
+          'Deep Cleaning (Top-to-Bottom)': 230,
+          'Move-In / Move-Out Cleaning': 260,
+          'Custom Cleaning / Organizing': 165
+        },
+        bedroomAdder: {
+          'Studio / 1 Bedroom': 0,
+          '2 Bedrooms': 30,
+          '3 Bedrooms': 65,
+          '4 Bedrooms': 105,
+          '5+ Bedrooms': 155
+        },
+        extraBathFee: 25,
+        bathroomCounts: {
+          '1 Bathroom': 1,
+          '2 Bathrooms': 2,
+          '3 Bathrooms': 3,
+          '4+ Bathrooms': 4
+        },
+        frequencyDiscounts: {
+          'One-Time Cleaning': 0,
+          'Weekly (Save 15%)': 0.15,
+          'Bi-Weekly (Save 10%)': 0.10,
+          'Monthly (Save 5%)': 0.05
+        },
+        conditionFees: {
+          'Light / Routine Upkeep': 0,
+          'Moderate Buildup (+$25)': 25,
+          'Heavy Buildup or Pet Hair (+$45)': 45
+        },
+        addonFees: {
+          'Inside Oven (+$25)': 25,
+          'Inside Refrigerator (+$40)': 40,
+          'Interior Windows & Blinds (+$35)': 35,
+          'Baseboards & Detail Scrub (+$30)': 30
+        },
+        metroAtlantaPrefixes: ['300', '301', '302', '303', '311']
+      };
+
+      function calculateManyMenQuote(state) {
+        var cfg = MANY_MEN_PRICING_CONFIG;
+        var baseService = cfg.serviceBaseRates[state.serviceType] || 145;
+        var bedAdd = cfg.bedroomAdder[state.bedrooms] || 0;
+        var bathCount = cfg.bathroomCounts[state.bathrooms] || 1;
+        var extraBaths = Math.max(0, bathCount - 2);
+        var baseTotal = baseService + bedAdd + extraBaths * cfg.extraBathFee;
+
+        var discountRate = cfg.frequencyDiscounts[state.frequency] || 0;
+        var discountAmt = Math.round(baseTotal * discountRate * 100) / 100;
+
+        var conditionFee = cfg.conditionFees[state.condition] || 0;
+        var addonsTotal = 0;
+        (state.addons || []).forEach(function (a) {
+          addonsTotal += cfg.addonFees[a] || 0;
+        });
+        var conditionAndAddons = conditionFee + addonsTotal;
+
+        var zipPrefix = String(state.zip || '').slice(0, 3);
+        var isOutOfArea = cfg.metroAtlantaPrefixes.indexOf(zipPrefix) === -1;
+        var travelFee = isOutOfArea ? null : 0;
+
+        var subtotal = Math.max(0, baseTotal - discountAmt + conditionAndAddons);
+        var formattedTotal = isOutOfArea
+          ? '$' + subtotal.toFixed(2) + ' + Travel Fee (TBD)'
+          : '$' + subtotal.toFixed(2);
+
+        var reviewReasons = [];
+        if (isOutOfArea) {
+          reviewReasons.push(
+            'ZIP ' + state.zip +
+            ' is outside our standard Metro Atlanta coverage area \u2014 travel fee requires a manual quote, and our team will confirm service availability.'
+          );
+        }
+        if (state.bedrooms === '5+ Bedrooms') {
+          reviewReasons.push('Large home (5+ bedrooms) \u2014 base estimate shown for 5 bedrooms; final crew size and scope will be confirmed before arrival.');
+        }
+        if (state.condition === 'Heavy Buildup or Pet Hair (+$45)') {
+          reviewReasons.push('Heavy buildup / pet hair selected \u2014 our team may recommend extra detail time on-site for best results.');
+        }
+
+        var fallbackTips = [
+          'Our crew arrives equipped with supplies; clearing loose items from countertops and floors helps us maximize deep-cleaning time.',
+          'Please let us know about any gate codes, parking instructions, or pets so our team can prepare smoothly.'
+        ];
+        if (state.serviceType === 'Move-In / Move-Out Cleaning') {
+          fallbackTips.push('Move-in/move-out cleanings work best once the space is empty with electricity and water active.');
+        }
+
+        return {
+          baseTotal: baseTotal,
+          discountAmt: discountAmt,
+          conditionAndAddons: conditionAndAddons,
+          travelFee: travelFee,
+          isOutOfArea: isOutOfArea,
+          subtotal: subtotal,
+          formattedTotal: formattedTotal,
+          reviewReasons: reviewReasons,
+          fallbackTips: fallbackTips
+        };
+      }
+
+      var MM_STEP_NAMES = {
+        1: 'Cleaning Service Type',
+        2: 'Space Size',
+        3: 'Service Area & ZIP',
+        4: 'Frequency & Schedule',
+        5: 'Condition & Add-Ons',
+        6: 'Notes & Contact Info'
+      };
+
+      var mmState = {
+        step: 1,
+        serviceType: '',
+        bedrooms: '',
+        bathrooms: '',
+        serviceArea: '',
+        zip: '',
+        frequency: '',
+        dateOption: '',
+        customDate: '',
+        timeOption: '',
+        condition: '',
+        addons: [],
+        notes: '',
+        name: '',
+        phone: '',
+        email: '',
+        quote: null,
+        aiNotes: []
+      };
+
+      var mmTriggerEl = null;
+      var mmCloseBtn = document.getElementById('closeMmGuidedBtn');
+      var mmProgressWrap = document.getElementById('mmGuidedProgressWrap');
+      var mmStepCounter = document.getElementById('mmGuidedStepCounter');
+      var mmStepName = document.getElementById('mmGuidedStepName');
+      var mmProgressFill = document.getElementById('mmGuidedProgressFill');
+      var mmNav = document.getElementById('mmGuidedNav');
+      var mmBackBtn = document.getElementById('mmBackBtn');
+      var mmNextBtn = document.getElementById('mmNextBtn');
+      var mmStepErr = document.getElementById('mmStepError');
+      var mmZipInput = document.getElementById('mmZipInput');
+      var mmSampleZipBtn = document.getElementById('mmSampleZipBtn');
+      var mmCustomDateWrap = document.getElementById('mmCustomDateWrap');
+      var mmCustomDate = document.getElementById('mmCustomDate');
+      var mmNotesInput = document.getElementById('mmNotesInput');
+      var mmContactName = document.getElementById('mmContactName');
+      var mmContactPhone = document.getElementById('mmContactPhone');
+      var mmContactEmail = document.getElementById('mmContactEmail');
+      var mmThinkingPanel = document.getElementById('mmGuidedThinkingPanel');
+      var mmStepQuote = document.getElementById('mmStepQuote');
+      var mmStepSuccess = document.getElementById('mmStepSuccess');
+      var mmSummaryGrid = document.getElementById('mmSummaryGrid');
+      var mmFeeBase = document.getElementById('mmFeeBase');
+      var mmFeeDiscount = document.getElementById('mmFeeDiscount');
+      var mmFeeAddons = document.getElementById('mmFeeAddons');
+      var mmFeeTravel = document.getElementById('mmFeeTravel');
+      var mmFeeTotal = document.getElementById('mmFeeTotal');
+      var mmReviewNote = document.getElementById('mmReviewNote');
+      var mmCoordinatorNotes = document.getElementById('mmCoordinatorNotes');
+      var mmStreetAddress = document.getElementById('mmStreetAddress');
+      var mmQuoteActionErr = document.getElementById('mmQuoteActionErr');
+      var mmBookThinking = document.getElementById('mmBookThinking');
+      var mmRequestCleanBtn = document.getElementById('mmRequestCleanBtn');
+      var mmSpeakTeamBtn = document.getElementById('mmSpeakTeamBtn');
+      var mmQuoteEditBtn = document.getElementById('mmQuoteEditBtn');
+      var mmSuccessTitle = document.getElementById('mmSuccessTitle');
+      var mmSuccessMsg = document.getElementById('mmSuccessMsg');
+      var mmSuccessLeadId = document.getElementById('mmSuccessLeadId');
+      var mmSuccessCloseBtn = document.getElementById('mmSuccessCloseBtn');
+      var mmSuccessConvertBtn = document.getElementById('mmSuccessConvertBtn');
+
+      if (mmCustomDate) {
+        mmCustomDate.min = new Date().toISOString().split('T')[0];
+      }
+      if (mmSampleZipBtn && mmZipInput) {
+        mmSampleZipBtn.addEventListener('click', function () {
+          mmZipInput.value = '30301';
+          mmState.zip = '30301';
+          setMmErr(mmStepErr, '');
+          mmZipInput.focus();
+        });
+      }
+
+      function setMmErr(el, msg) {
+        if (!el) return;
+        if (!msg) { el.textContent = ''; el.hidden = true; }
+        else { el.textContent = msg; el.hidden = false; }
+      }
+
+      function renderMmView(view) {
+        setMmErr(mmStepErr, '');
+        setMmErr(mmQuoteActionErr, '');
+        for (var i = 1; i <= 6; i++) {
+          var sec = document.getElementById('mmStep' + i);
+          if (sec) sec.hidden = view !== i;
+        }
+        if (mmStepQuote) mmStepQuote.hidden = view !== 'quote';
+        if (mmStepSuccess) mmStepSuccess.hidden = view !== 'success';
+
+        var isWizard = typeof view === 'number';
+        if (mmProgressWrap) mmProgressWrap.hidden = !isWizard;
+        if (mmNav) mmNav.hidden = !isWizard;
+
+        if (isWizard) {
+          mmState.step = view;
+          if (mmStepCounter) mmStepCounter.textContent = 'Step ' + view + ' of 6';
+          if (mmStepName) mmStepName.textContent = MM_STEP_NAMES[view] || '';
+          if (mmProgressFill) mmProgressFill.style.width = ((view / 6) * 100).toFixed(2) + '%';
+          if (mmBackBtn) mmBackBtn.hidden = view === 1;
+          if (mmNextBtn) mmNextBtn.textContent = view === 6 ? 'Get My Cleaning Quote' : 'Continue \u2192';
+        }
+      }
+
+      function resetMmState() {
+        mmState.step = 1;
+        mmState.serviceType = '';
+        mmState.bedrooms = '';
+        mmState.bathrooms = '';
+        mmState.serviceArea = '';
+        mmState.zip = '';
+        mmState.frequency = '';
+        mmState.dateOption = '';
+        mmState.customDate = '';
+        mmState.timeOption = '';
+        mmState.condition = '';
+        mmState.addons = [];
+        mmState.notes = '';
+        mmState.name = '';
+        mmState.phone = '';
+        mmState.email = '';
+        mmState.quote = null;
+        mmState.aiNotes = [];
+        mmModal.querySelectorAll('.mm-opt-card').forEach(function (c) {
+          c.classList.remove('is-selected');
+          c.setAttribute('aria-pressed', 'false');
+        });
+        if (mmZipInput) mmZipInput.value = '';
+        if (mmCustomDate) mmCustomDate.value = '';
+        if (mmCustomDateWrap) mmCustomDateWrap.hidden = true;
+        if (mmNotesInput) mmNotesInput.value = '';
+        if (mmContactName) mmContactName.value = '';
+        if (mmContactPhone) mmContactPhone.value = '';
+        if (mmContactEmail) mmContactEmail.value = '';
+        if (mmStreetAddress) mmStreetAddress.value = '';
+      }
+
+      mmModal.querySelectorAll('[data-mm-single]').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          var field = btn.getAttribute('data-mm-single');
+          var val = btn.getAttribute('data-value') || '';
+          mmState[field] = val;
+          mmModal.querySelectorAll('[data-mm-single="' + field + '"]').forEach(function (sib) {
+            var active = sib === btn;
+            sib.classList.toggle('is-selected', active);
+            sib.setAttribute('aria-pressed', active ? 'true' : 'false');
+          });
+          if (field === 'dateOption' && mmCustomDateWrap) {
+            mmCustomDateWrap.hidden = val !== 'Schedule for a Specific Date';
+          }
+          setMmErr(mmStepErr, '');
+        });
+      });
+
+      mmModal.querySelectorAll('[data-mm-multi]').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          var val = btn.getAttribute('data-value') || '';
+          var idx = mmState.addons.indexOf(val);
+          if (idx === -1) {
+            mmState.addons.push(val);
+            btn.classList.add('is-selected');
+            btn.setAttribute('aria-pressed', 'true');
+          } else {
+            mmState.addons.splice(idx, 1);
+            btn.classList.remove('is-selected');
+            btn.setAttribute('aria-pressed', 'false');
+          }
+          setMmErr(mmStepErr, '');
+        });
+      });
+
+      function validateMmStep(step) {
+        if (step === 1 && !mmState.serviceType) return 'Please choose a cleaning service type to continue.';
+        if (step === 2 && (!mmState.bedrooms || !mmState.bathrooms)) return 'Please select both bedrooms and bathrooms.';
+        if (step === 3) {
+          mmState.zip = mmZipInput ? mmZipInput.value.replace(/\D/g, '').slice(0, 5) : '';
+          if (mmZipInput) mmZipInput.value = mmState.zip;
+          if (!mmState.serviceArea) return 'Please select your service area.';
+          if (!/^\d{5}$/.test(mmState.zip)) return 'Please enter a valid 5-digit ZIP code.';
+        }
+        if (step === 4) {
+          if (!mmState.frequency) return 'Please choose how often you would like cleaning service.';
+          if (!mmState.dateOption) return 'Please choose when you would like us to clean.';
+          if (mmState.dateOption === 'Schedule for a Specific Date') {
+            mmState.customDate = mmCustomDate ? mmCustomDate.value.trim() : '';
+            if (!mmState.customDate) return 'Please select a specific cleaning date.';
+          }
+          if (!mmState.timeOption) return 'Please choose a preferred arrival window.';
+        }
+        if (step === 5 && !mmState.condition) return 'Please select the current condition of your space.';
+        if (step === 6) {
+          mmState.notes = mmNotesInput ? mmNotesInput.value.trim() : '';
+          mmState.name = mmContactName ? mmContactName.value.trim() : '';
+          mmState.phone = mmContactPhone ? mmContactPhone.value.trim() : '';
+          mmState.email = mmContactEmail ? mmContactEmail.value.trim() : '';
+          if (!mmState.name) return 'Please enter your full name.';
+          if (!mmState.phone) return 'Please enter your phone number so our team can reach you.';
+        }
+        return '';
+      }
+
+      function formatMmSchedule() {
+        var d = mmState.dateOption === 'Schedule for a Specific Date' && mmState.customDate
+          ? mmState.customDate
+          : mmState.dateOption;
+        return mmState.frequency + ' \u2022 ' + d + ' (' + mmState.timeOption + ')';
+      }
+
+      function buildMmStructuredPrompt(quote) {
+        return [
+          'Guided Cleaning Intake (Many Men Services — Metro Atlanta):',
+          '- Service Type: ' + mmState.serviceType,
+          '- Space Size: ' + mmState.bedrooms + ', ' + mmState.bathrooms,
+          '- Area & ZIP: ' + mmState.serviceArea + ' (ZIP ' + mmState.zip + ')',
+          '- Frequency & Schedule: ' + formatMmSchedule(),
+          '- Condition: ' + mmState.condition + (mmState.addons.length ? ' | Add-Ons: ' + mmState.addons.join(', ') : ''),
+          mmState.notes ? '- Special Notes: ' + mmState.notes : '',
+          '- Deterministic Cleaning Quote Result: Base $' + quote.baseTotal.toFixed(2) +
+            ', Savings -$' + quote.discountAmt.toFixed(2) +
+            ', Condition/Add-Ons $' + quote.conditionAndAddons.toFixed(2) +
+            ', Travel ' + (quote.isOutOfArea ? 'Manual Quote (Outside Metro Atlanta)' : '$0.00') +
+            ', Estimated Total ' + quote.formattedTotal,
+          '- Coordinator Instruction: Summarize practical cleaning prep tips only in summaryBullets; do NOT repeat or invent raw dollar numbers.'
+        ].filter(Boolean).join('\n');
+      }
+
+      function renderMmQuoteScreen(quote, aiBullets) {
+        if (mmSummaryGrid) {
+          var items = [
+            ['Service Type', mmState.serviceType],
+            ['Space Size', mmState.bedrooms + ' \u2022 ' + mmState.bathrooms],
+            ['Location & ZIP', mmState.serviceArea + ' (' + mmState.zip + ')'],
+            ['Frequency & Schedule', formatMmSchedule()]
+          ];
+          mmSummaryGrid.innerHTML = '';
+          items.forEach(function (pair) {
+            var div = document.createElement('div');
+            div.className = 'mm-summary-item';
+            var sp = document.createElement('span');
+            sp.textContent = pair[0];
+            var st = document.createElement('strong');
+            st.textContent = pair[1];
+            div.appendChild(sp);
+            div.appendChild(st);
+            mmSummaryGrid.appendChild(div);
+          });
+        }
+
+        if (mmFeeBase) mmFeeBase.textContent = '$' + quote.baseTotal.toFixed(2);
+        if (mmFeeDiscount) mmFeeDiscount.textContent = quote.discountAmt > 0 ? '-$' + quote.discountAmt.toFixed(2) : '$0.00';
+        if (mmFeeAddons) mmFeeAddons.textContent = '$' + quote.conditionAndAddons.toFixed(2);
+        if (mmFeeTravel) mmFeeTravel.textContent = quote.isOutOfArea ? 'Manual Quote (Outside Metro Atlanta)' : '$0.00 (Included)';
+        if (mmFeeTotal) mmFeeTotal.textContent = quote.formattedTotal;
+
+        if (mmReviewNote) {
+          if (quote.reviewReasons && quote.reviewReasons.length) {
+            mmReviewNote.innerHTML = '';
+            quote.reviewReasons.forEach(function (msg) {
+              var p = document.createElement('p');
+              p.textContent = msg;
+              mmReviewNote.appendChild(p);
+            });
+            mmReviewNote.hidden = false;
+          } else {
+            mmReviewNote.hidden = true;
+          }
+        }
+
+        if (mmCoordinatorNotes) {
+          mmCoordinatorNotes.innerHTML = '';
+          var bullets = aiBullets && aiBullets.length ? aiBullets : quote.fallbackTips;
+          bullets.forEach(function (b) {
+            var li = document.createElement('li');
+            li.textContent = b;
+            mmCoordinatorNotes.appendChild(li);
+          });
+        }
+        renderMmView('quote');
+      }
+
+      if (mmBackBtn) {
+        mmBackBtn.addEventListener('click', function () {
+          if (mmState.step > 1) renderMmView(mmState.step - 1);
+        });
+      }
+
+      if (mmNextBtn) {
+        mmNextBtn.addEventListener('click', function () {
+          var err = validateMmStep(mmState.step);
+          if (err) { setMmErr(mmStepErr, err); return; }
+          if (mmState.step < 6) { renderMmView(mmState.step + 1); return; }
+
+          var quote = calculateManyMenQuote(mmState);
+          mmState.quote = quote;
+
+          if (mmNextBtn) mmNextBtn.disabled = true;
+          if (mmBackBtn) mmBackBtn.disabled = true;
+          if (mmThinkingPanel) mmThinkingPanel.hidden = false;
+
+          var controller = typeof AbortController !== 'undefined' ? new AbortController() : null;
+          var timer = controller ? setTimeout(function () { controller.abort(); }, 20000) : null;
+
+          fetch(MM_API_BASE + '/quote', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
+            body: JSON.stringify({
+              clientId: 'many-men',
+              prompt: buildMmStructuredPrompt(quote),
+              zip: mmState.zip
+            }),
+            signal: controller ? controller.signal : undefined
+          })
+            .then(function (r) { return r.json().catch(function () { return {}; }); })
+            .then(function (data) {
+              mmState.aiNotes = data && data.ok && Array.isArray(data.summaryBullets) && data.summaryBullets.length
+                ? data.summaryBullets
+                : quote.fallbackTips;
+              renderMmQuoteScreen(quote, mmState.aiNotes);
+            })
+            .catch(function () {
+              mmState.aiNotes = quote.fallbackTips;
+              renderMmQuoteScreen(quote, mmState.aiNotes);
+            })
+            .finally(function () {
+              if (timer) clearTimeout(timer);
+              if (mmThinkingPanel) mmThinkingPanel.hidden = true;
+              if (mmNextBtn) mmNextBtn.disabled = false;
+              if (mmBackBtn) mmBackBtn.disabled = false;
+            });
+        });
+      }
+
+      if (mmQuoteEditBtn) {
+        mmQuoteEditBtn.addEventListener('click', function () { renderMmView(6); });
+      }
+
+      function submitMmBooking(mode) {
+        setMmErr(mmQuoteActionErr, '');
+        if (!mmState.name || !mmState.phone) {
+          setMmErr(mmQuoteActionErr, 'Missing contact name or phone. Tap Edit Answers to update.');
+          return;
+        }
+        if (mmRequestCleanBtn) mmRequestCleanBtn.disabled = true;
+        if (mmSpeakTeamBtn) mmSpeakTeamBtn.disabled = true;
+        if (mmQuoteEditBtn) mmQuoteEditBtn.disabled = true;
+        if (mmBookThinking) mmBookThinking.hidden = false;
+
+        var prefix = mode === 'callback'
+          ? '[DEMO: Many Men Services \u2014 Speak With Team] '
+          : '[DEMO: Many Men Services] ';
+        var street = mmStreetAddress ? mmStreetAddress.value.trim() : '';
+        var outFlag = mmState.quote && mmState.quote.isOutOfArea
+          ? ' [Outside Metro Atlanta \u2014 Verify Travel Fee]'
+          : '';
+        var summaryText = prefix +
+          mmState.serviceType + ' (' + mmState.bedrooms + ', ' + mmState.bathrooms + ') | ' +
+          mmState.serviceArea + (street ? ' - ' + street : '') + ' | ' +
+          'Condition: ' + mmState.condition +
+          (mmState.addons.length ? ' | Add-Ons: ' + mmState.addons.join(', ') : '') +
+          (mmState.notes ? ' | Notes: ' + mmState.notes : '') +
+          outFlag;
+
+        var tz = '';
+        try { tz = Intl.DateTimeFormat().resolvedOptions().timeZone || ''; } catch (e) {}
+        var zipWithTz = mmState.zip + (tz ? ' (' + tz + ')' : '');
+
+        var aiNotesParts = [];
+        var renderedBullets = (mmState.aiNotes && mmState.aiNotes.length)
+          ? mmState.aiNotes
+          : (mmState.quote && mmState.quote.fallbackTips ? mmState.quote.fallbackTips : []);
+        if (renderedBullets.length) aiNotesParts.push('Coordinator Notes: ' + renderedBullets.join(' | '));
+        if (mmState.quote && mmState.quote.reviewReasons && mmState.quote.reviewReasons.length) {
+          aiNotesParts.push('Review Notices: ' + mmState.quote.reviewReasons.join(' | '));
+        }
+        aiNotesParts.push('Disclaimer: This is a non-binding preliminary estimate, not a confirmed appointment or final invoice. Final pricing and crew availability will be verified by Many Men Services.');
+
+        fetch(MM_API_BASE + '/book', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
+          body: JSON.stringify({
+            name: mmState.name,
+            phone: mmState.phone,
+            email: mmState.email,
+            zip: zipWithTz,
+            summary: summaryText,
+            estimateRange: mmState.quote ? mmState.quote.formattedTotal : '',
+            preferredWindow: formatMmSchedule() + (tz ? ' (' + tz + ')' : ''),
+            aiNotes: aiNotesParts.join(' || ')
+          })
+        })
+          .then(function (r) {
+            return r.json().catch(function () { return {}; }).then(function (d) { return { ok: r.ok, data: d }; });
+          })
+          .then(function (res) {
+            if (!res.ok || !res.data || !res.data.ok) {
+              setMmErr(mmQuoteActionErr, (res.data && res.data.error) || 'Could not submit request right now. Please try again.');
+              return;
+            }
+            if (mmSuccessTitle) {
+              mmSuccessTitle.textContent = mode === 'callback'
+                ? 'Cleaning Callback Request Received'
+                : 'Preliminary Cleaning Request Received';
+            }
+            if (mmSuccessMsg) {
+              mmSuccessMsg.textContent = mode === 'callback'
+                ? 'A coordinator from Many Men Services will call you shortly to discuss your cleaning needs and confirm availability.'
+                : 'Your preliminary cleaning request has been submitted for verification by Many Men Services. Final pricing and crew availability will be confirmed shortly.';
+            }
+            if (mmSuccessLeadId) {
+              mmSuccessLeadId.textContent = res.data.leadId ? 'Reference: ' + res.data.leadId : '';
+            }
+            renderMmView('success');
+            if (mmSuccessConvertBtn) mmSuccessConvertBtn.focus();
+          })
+          .catch(function () {
+            setMmErr(mmQuoteActionErr, 'Connection issue while sending request. Please try again.');
+          })
+          .finally(function () {
+            if (mmBookThinking) mmBookThinking.hidden = true;
+            if (mmRequestCleanBtn) mmRequestCleanBtn.disabled = false;
+            if (mmSpeakTeamBtn) mmSpeakTeamBtn.disabled = false;
+            if (mmQuoteEditBtn) mmQuoteEditBtn.disabled = false;
+          });
+      }
+
+      if (mmRequestCleanBtn) mmRequestCleanBtn.addEventListener('click', function () { submitMmBooking('cleaning'); });
+      if (mmSpeakTeamBtn) mmSpeakTeamBtn.addEventListener('click', function () { submitMmBooking('callback'); });
+
+      function closeMmModal() {
+        if (typeof mmModal.close === 'function' && mmModal.open) mmModal.close();
+        else mmModal.removeAttribute('open');
+        if (typeof window.__syncFloatingModalState === 'function') window.__syncFloatingModalState();
+        if (mmTriggerEl && typeof mmTriggerEl.focus === 'function') mmTriggerEl.focus();
+      }
+
+      if (mmCloseBtn) mmCloseBtn.addEventListener('click', closeMmModal);
+      if (mmSuccessCloseBtn) mmSuccessCloseBtn.addEventListener('click', closeMmModal);
+      if (mmSuccessConvertBtn) {
+        mmSuccessConvertBtn.addEventListener('click', function () {
+          closeMmModal();
+          if (typeof window.__openAgencyQuotePrefilled === 'function') {
+            window.__openAgencyQuotePrefilled(
+              mmTriggerEl,
+              'I just tested the Many Men Services Guided Cleaning AI Quote Assistant and want a custom AI Quote Engine built for my own business website.'
+            );
+          }
+        });
+      }
+
+      mmModal.addEventListener('cancel', function (e) { e.preventDefault(); });
+
+      window.__openManyMenGuidedModal = function (trigger) {
+        mmTriggerEl = trigger || document.activeElement;
+        resetMmState();
+        renderMmView(1);
+        if (typeof mmModal.showModal === 'function') mmModal.showModal();
+        else mmModal.setAttribute('open', '');
+        if (typeof window.__syncFloatingModalState === 'function') window.__syncFloatingModalState();
+        if (mmCloseBtn) mmCloseBtn.focus();
       };
     }
   });
