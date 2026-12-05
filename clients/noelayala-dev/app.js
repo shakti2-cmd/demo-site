@@ -482,13 +482,36 @@
       detailsEl.open = typeof window !== 'undefined' ? window.innerWidth > 767 : true;
     }
 
-    // v0.157.0: Lazy Leaflet + OpenStreetMap Pin-Drop Map, GPS & km Distance Helpers
+    // v0.157.0 / v0.158.0: Lazy Leaflet + OpenStreetMap Pin-Drop Map, GPS, km Distance & Live Sheet Pricing
     var DEMO_BASES_CACHE = {
-      'sj-notary': { baseLocation: 'Downtown Houston, TX', baseCoords: '29.7604,-95.3698', lat: 29.7604, lng: -95.3698 },
-      'many-men': { baseLocation: 'Downtown Atlanta, GA', baseCoords: '33.7490,-84.3880', lat: 33.7490, lng: -84.3880 }
+      'sj-notary': { baseLocation: 'Downtown Houston, TX', baseCoords: '29.7604,-95.3698', lat: 29.7604, lng: -95.3698, items: [], synced: false },
+      'many-men': { baseLocation: 'Downtown Atlanta, GA', baseCoords: '33.7490,-84.3880', lat: 33.7490, lng: -84.3880, items: [], synced: false },
+      'amy-fitzpatrick': { baseLocation: 'Charleston, SC', baseCoords: '32.7765,-79.9311', lat: 32.7765, lng: -79.9311, items: [], synced: false }
     };
     var demoBasesPromise = null;
+    var demoBasesListeners = [];
     var leafletLoadPromise = null;
+
+    function findLiveItemPrice(clientId, pattern, fallback) {
+      var entry = DEMO_BASES_CACHE[clientId];
+      if (!entry || !Array.isArray(entry.items) || !entry.items.length) return fallback;
+      for (var i = 0; i < entry.items.length; i++) {
+        var it = entry.items[i];
+        var hay = String(it.item || '') + ' ' + String(it.category || '');
+        var matched = pattern instanceof RegExp
+          ? pattern.test(hay)
+          : hay.toLowerCase().indexOf(String(pattern).toLowerCase()) !== -1;
+        if (matched && typeof it.price === 'number' && isFinite(it.price)) {
+          return it.price;
+        }
+      }
+      return fallback;
+    }
+
+    function fmtShortK(n) {
+      if (!isFinite(n) || n <= 0) return '$0';
+      return n >= 1000 ? '$' + Math.round(n / 1000) + 'k' : '$' + Math.round(n);
+    }
     var COMMON_ZIP_COORDS = {
       // Greater Houston
       '77002': [29.7568, -95.3657], '77004': [29.7261, -95.3635], '77005': [29.7174, -95.4240],
@@ -536,24 +559,30 @@
       return Math.round(haversineKm(baseLat, baseLng, custLat, custLng) * 1.25 * 10) / 10;
     }
 
-    function fetchDemoBasesOnce() {
-      if (demoBasesPromise) return demoBasesPromise;
-      demoBasesPromise = fetch('https://api.noelayala.dev/demo-bases', { headers: { Accept: 'application/json' } })
+    function fetchDemoBasesOnce(forceFresh) {
+      if (demoBasesPromise && !forceFresh) return demoBasesPromise;
+      var url = 'https://api.noelayala.dev/demo-bases' + (forceFresh ? '?fresh=1' : '');
+      demoBasesPromise = fetch(url, { headers: { Accept: 'application/json' }, cache: forceFresh ? 'no-store' : 'default' })
         .then(function (r) { return r.json().catch(function () { return {}; }); })
         .then(function (data) {
           if (data && data.ok && data.bases) {
-            ['sj-notary', 'many-men'].forEach(function (id) {
+            ['sj-notary', 'many-men', 'amy-fitzpatrick'].forEach(function (id) {
               var b = data.bases[id];
-              if (b && b.baseCoords) {
-                var ll = parseLatLng(b.baseCoords, DEMO_BASES_CACHE[id].lat, DEMO_BASES_CACHE[id].lng);
-                DEMO_BASES_CACHE[id] = {
-                  baseLocation: b.baseLocation || DEMO_BASES_CACHE[id].baseLocation,
-                  baseCoords: ll.lat + ',' + ll.lng,
-                  lat: ll.lat,
-                  lng: ll.lng
-                };
-              }
+              if (!b) return;
+              var prev = DEMO_BASES_CACHE[id];
+              var ll = b.baseCoords ? parseLatLng(b.baseCoords, prev.lat, prev.lng) : { lat: prev.lat, lng: prev.lng };
+              var liveItems = Array.isArray(b.items) ? b.items : prev.items;
+              DEMO_BASES_CACHE[id] = {
+                businessName: b.businessName || prev.businessName || '',
+                baseLocation: b.baseLocation || prev.baseLocation,
+                baseCoords: ll.lat + ',' + ll.lng,
+                lat: ll.lat,
+                lng: ll.lng,
+                items: liveItems,
+                synced: liveItems.length > 0
+              };
             });
+            demoBasesListeners.forEach(function (fn) { try { fn(DEMO_BASES_CACHE); } catch (e) {} });
           }
           return DEMO_BASES_CACHE;
         })
@@ -1912,9 +1941,20 @@
         var signers = signerCountMap[state.signerCount] || 1;
         var isLoanSigning = state.docTypes.indexOf('Loan / Mortgage Documents') !== -1;
 
+        var liveFirstAct = findLiveItemPrice('sj-notary', /first notarial act/i, cfg.texasStatutoryFirstAct);
+        var liveAddAct = findLiveItemPrice('sj-notary', /additional notarial act/i, cfg.texasStatutoryAdditionalAct);
+        var liveLoanPkg = findLiveItemPrice('sj-notary', /loan signing package/i, cfg.loanSigningBasePackage);
+        var liveTravelStd = findLiveItemPrice('sj-notary', /standard houston metro travel/i, cfg.baseHoustonTravelFee);
+        var liveTravelExtSur = findLiveItemPrice('sj-notary', /extended metro travel/i, cfg.extendedTexasTravelSurcharge);
+        var liveTravelOuterSur = findLiveItemPrice('sj-notary', /outer-metro travel/i, 40.0);
+        var liveFacilityFee = findLiveItemPrice('sj-notary', /hospital|nursing home|detention/i, cfg.facilityCoordinationFee);
+        var liveAfterHoursFee = findLiveItemPrice('sj-notary', /after-hours|weekend|emergency/i, cfg.afterHoursEmergencyFee);
+        var liveWitnessFee = findLiveItemPrice('sj-notary', /witness coordination/i, cfg.witnessCoordinationFee);
+        var liveMultiDocFee = findLiveItemPrice('sj-notary', /multi-document handling/i, cfg.multiDocHandlingFee);
+
         var notarialFee = isLoanSigning
-          ? cfg.loanSigningBasePackage
-          : cfg.texasStatutoryFirstAct + Math.max(0, docs * signers - 1) * cfg.texasStatutoryAdditionalAct;
+          ? liveLoanPkg
+          : liveFirstAct + Math.max(0, docs * signers - 1) * liveAddAct;
 
         var sjBase = DEMO_BASES_CACHE['sj-notary'];
         var distanceKm = typeof state.distanceKm === 'number' && isFinite(state.distanceKm)
@@ -1929,19 +1969,19 @@
         var baseDistanceTravel = isOutOfArea
           ? null
           : distanceKm !== null
-          ? (distanceKm <= 32 ? 65 : distanceKm <= 50 ? 85 : 105)
-          : cfg.baseHoustonTravelFee;
+          ? (distanceKm <= 32 ? liveTravelStd : distanceKm <= 50 ? liveTravelStd + liveTravelExtSur : liveTravelStd + liveTravelOuterSur)
+          : liveTravelStd;
         var travelTierLabel = isOutOfArea
           ? (distanceKm !== null ? distanceKm.toFixed(1) + ' km (>70 km manual quote)' : 'Outside Greater Houston')
           : distanceKm !== null
           ? (distanceKm <= 32 ? distanceKm.toFixed(1) + ' km (0\u201332 km standard)' : distanceKm <= 50 ? distanceKm.toFixed(1) + ' km (32.1\u201350 km extended)' : distanceKm.toFixed(1) + ' km (50.1\u201370 km outer-metro)')
           : 'Greater Houston standard';
-        var travelFee = isOutOfArea ? null : baseDistanceTravel + (isFacility ? cfg.facilityCoordinationFee : 0);
+        var travelFee = isOutOfArea ? null : baseDistanceTravel + (isFacility ? liveFacilityFee : 0);
 
         var additionalFee = 0;
         var addNotes = [];
         if (isOutOfArea && isFacility) {
-          additionalFee += cfg.facilityCoordinationFee;
+          additionalFee += liveFacilityFee;
           addNotes.push('Hospital / facility coordination');
         }
         var urgentDate = String(state.dateOption || '').indexOf('ASAP') !== -1 ||
@@ -1949,15 +1989,15 @@
         var afterHoursTime = String(state.timeOption || '').indexOf('Evening') !== -1 ||
           String(state.timeOption || '').indexOf('Late Night') !== -1;
         if (urgentDate || afterHoursTime) {
-          additionalFee += cfg.afterHoursEmergencyFee;
+          additionalFee += liveAfterHoursFee;
           addNotes.push('After-hours / urgent dispatch');
         }
         if (state.witnesses === 'Yes, I Need Witnesses') {
-          additionalFee += cfg.witnessCoordinationFee;
+          additionalFee += liveWitnessFee;
           addNotes.push('Witness coordination');
         }
         if (!isLoanSigning && (docs === 5 || docs === 8)) {
-          additionalFee += cfg.multiDocHandlingFee;
+          additionalFee += liveMultiDocFee;
           addNotes.push('Multi-document handling');
         }
 
@@ -2110,9 +2150,12 @@
         emptyHint: 'Tap map, drag pin, or enter ZIP for km distance',
         defaultPill: '0\u201332 km: $65.00',
         describeTier: function (km) {
-          if (km <= 32) return { label: '$65.00 (0\u201332 km)', isManual: false };
-          if (km <= 50) return { label: '$85.00 (32.1\u201350 km)', isManual: false };
-          if (km <= 70) return { label: '$105.00 (50.1\u201370 km)', isManual: false };
+          var std = findLiveItemPrice('sj-notary', /standard houston metro travel/i, 65);
+          var ext = findLiveItemPrice('sj-notary', /extended metro travel/i, 20);
+          var out = findLiveItemPrice('sj-notary', /outer-metro travel/i, 40);
+          if (km <= 32) return { label: '$' + std.toFixed(2) + ' (0\u201332 km)', isManual: false };
+          if (km <= 50) return { label: '$' + (std + ext).toFixed(2) + ' (32.1\u201350 km)', isManual: false };
+          if (km <= 70) return { label: '$' + (std + out).toFixed(2) + ' (50.1\u201370 km)', isManual: false };
           return { label: '>70 km: Manual Quote', isManual: true };
         },
         getPin: function () {
@@ -2495,6 +2538,8 @@
           }
         }
 
+        var sjSyncPill = document.getElementById('sjSheetSyncPill');
+        if (sjSyncPill) sjSyncPill.hidden = !Boolean(DEMO_BASES_CACHE['sj-notary'] && DEMO_BASES_CACHE['sj-notary'].synced);
         renderSjInsightCards(quote, liveData || null);
         renderSjView('quote');
       }
@@ -2671,6 +2716,7 @@
 
       window.__openSjNotaryGuidedModal = function (trigger) {
         sjTriggerEl = trigger || document.activeElement;
+        fetchDemoBasesOnce(true);
         resetSjState();
         renderSjView(1);
         if (typeof sjModal.showModal === 'function') sjModal.showModal();
@@ -2726,15 +2772,37 @@
 
       function calculateManyMenQuote(state) {
         var cfg = MANY_MEN_PRICING_CONFIG;
-        var baseCleaning = cfg.serviceBaseRates[state.serviceType] || 140;
+        var liveBaseRates = {
+          'Home Cleaning': findLiveItemPrice('many-men', /home cleaning/i, cfg.serviceBaseRates['Home Cleaning']),
+          'Apartment Cleaning': findLiveItemPrice('many-men', /apartment\s*\/?\s*condo/i, cfg.serviceBaseRates['Apartment Cleaning']),
+          'Deep Cleaning': findLiveItemPrice('many-men', /deep cleaning/i, 220),
+          'Move-In / Move-Out Cleaning': findLiveItemPrice('many-men', /move-in\s*\/?\s*move-out/i, cfg.serviceBaseRates['Move-In / Move-Out Cleaning']),
+          'Custom Cleaning': findLiveItemPrice('many-men', /custom\s*\/?\s*commercial/i, cfg.serviceBaseRates['Custom Cleaning'])
+        };
+        var liveExtraBed = findLiveItemPrice('many-men', /extra bedroom/i, 25);
+        var liveExtraBath = findLiveItemPrice('many-men', /extra bathroom/i, cfg.extraBathFee);
+        var liveHeavier = findLiveItemPrice('many-men', /heavier cleaning|pet hair/i, cfg.conditionAdders['Heavier Cleaning']);
+        var liveTravelLocal = findLiveItemPrice('many-men', /metro atlanta local travel/i, 0);
+        var liveTravelExt = findLiveItemPrice('many-men', /extended metro travel/i, 25);
+        var liveTravelOuter = findLiveItemPrice('many-men', /outer-metro travel/i, 45);
+
+        var baseCleaning = liveBaseRates[state.serviceType] != null ? liveBaseRates[state.serviceType] : liveBaseRates['Home Cleaning'];
+        var bedAdder = DEMO_BASES_CACHE['many-men'] && DEMO_BASES_CACHE['many-men'].synced
+          ? (state.bedrooms === '3' ? liveExtraBed : state.bedrooms === '4+' ? liveExtraBed * 2 : 0)
+          : (cfg.bedroomAdders[state.bedrooms] || 0);
         var sizeAdj = (cfg.spaceSizeAdders[state.spaceSize] || 0) +
-          (cfg.bedroomAdders[state.bedrooms] || 0) +
+          bedAdder +
           (state.spaceType === 'Commercial' ? cfg.commercialAdder : 0);
         var bathCount = cfg.bathroomCounts[state.bathrooms] || 1;
-        var extraBaths = Math.max(0, bathCount - 2) * cfg.extraBathFee;
+        var extraBaths = Math.max(0, bathCount - 2) * liveExtraBath;
+        var liveConditionAdders = {
+          'Regular': 0,
+          'Heavier Cleaning': liveHeavier,
+          'Move-In / Move-Out': cfg.conditionAdders['Move-In / Move-Out']
+        };
         var conditionAdder = state.serviceType === 'Move-In / Move-Out Cleaning' && state.condition === 'Move-In / Move-Out'
           ? 0
-          : (cfg.conditionAdders[state.condition] || 0);
+          : (liveConditionAdders[state.condition] || 0);
         var extrasTotal = extraBaths + conditionAdder;
 
         var mmBase = DEMO_BASES_CACHE['many-men'];
@@ -2750,12 +2818,12 @@
         var travelFee = isOutOfArea
           ? null
           : distanceKm !== null
-          ? (distanceKm <= 25 ? 0 : distanceKm <= 45 ? 25 : 45)
-          : 0;
+          ? (distanceKm <= 25 ? liveTravelLocal : distanceKm <= 45 ? liveTravelExt : liveTravelOuter)
+          : liveTravelLocal;
         var travelTierLabel = isOutOfArea
           ? (distanceKm !== null ? distanceKm.toFixed(1) + ' km (>65 km manual quote)' : 'Outside Metro Atlanta')
           : distanceKm !== null
-          ? (distanceKm <= 25 ? distanceKm.toFixed(1) + ' km (0\u201325 km included)' : distanceKm <= 45 ? distanceKm.toFixed(1) + ' km (25.1\u201345 km +$25)' : distanceKm.toFixed(1) + ' km (45.1\u201365 km +$45)')
+          ? (distanceKm <= 25 ? distanceKm.toFixed(1) + ' km (0\u201325 km $' + liveTravelLocal + ')' : distanceKm <= 45 ? distanceKm.toFixed(1) + ' km (25.1\u201345 km +$' + liveTravelExt + ')' : distanceKm.toFixed(1) + ' km (45.1\u201365 km +$' + liveTravelOuter + ')')
           : 'Metro Atlanta included';
 
         var subtotal = baseCleaning + sizeAdj + extrasTotal;
@@ -2874,9 +2942,12 @@
         emptyHint: 'Tap map, drag pin, or enter address/ZIP for km distance',
         defaultPill: '0\u201325 km: $0.00',
         describeTier: function (km) {
-          if (km <= 25) return { label: '$0.00 Included (0\u201325 km)', isManual: false };
-          if (km <= 45) return { label: '+$25.00 (25.1\u201345 km)', isManual: false };
-          if (km <= 65) return { label: '+$45.00 (45.1\u201365 km)', isManual: false };
+          var loc = findLiveItemPrice('many-men', /metro atlanta local travel/i, 0);
+          var ext = findLiveItemPrice('many-men', /extended metro travel/i, 25);
+          var out = findLiveItemPrice('many-men', /outer-metro travel/i, 45);
+          if (km <= 25) return { label: '$' + loc.toFixed(2) + ' Included (0\u201325 km)', isManual: false };
+          if (km <= 45) return { label: '+$' + ext.toFixed(2) + ' (25.1\u201345 km)', isManual: false };
+          if (km <= 65) return { label: '+$' + out.toFixed(2) + ' (45.1\u201365 km)', isManual: false };
           return { label: '>65 km: Manual Quote', isManual: true };
         },
         getPin: function () {
@@ -3243,6 +3314,8 @@
           }
         }
 
+        var mmSyncPill = document.getElementById('mmSheetSyncPill');
+        if (mmSyncPill) mmSyncPill.hidden = !Boolean(DEMO_BASES_CACHE['many-men'] && DEMO_BASES_CACHE['many-men'].synced);
         renderMmInsightCards(quote, liveData || null);
         renderMmView(5);
       }
@@ -3392,6 +3465,7 @@
 
       window.__openManyMenGuidedModal = function (trigger) {
         mmTriggerEl = trigger || document.activeElement;
+        fetchDemoBasesOnce(true);
         resetMmState();
         renderMmView(1);
         if (typeof mmModal.showModal === 'function') mmModal.showModal();
@@ -3526,8 +3600,10 @@
         var areas = state.areas || [];
         var lowBudget = state.budget === 'Under $350,000' || state.budget === '$350,000 - $500,000';
         var premiumArea = areas.indexOf('Mount Pleasant') !== -1 || areas.indexOf('Charleston') !== -1;
+        var mpBench = fmtShortK(findLiveItemPrice('amy-fitzpatrick', /mount pleasant|downtown/i, 850000));
+        var waBench = fmtShortK(findLiveItemPrice('amy-fitzpatrick', /west ashley|johns island/i, 385000));
         if (lowBudget && premiumArea) {
-          alerts.push('**Price Alignment:** ' + state.budget + ' is tight in Mount Pleasant/Downtown; compare West Ashley/Johns Island.');
+          alerts.push('**Price Alignment:** Mount Pleasant/Downtown avg ' + mpBench + '; West Ashley/Johns Island avg ' + waBench + '.');
         }
         if (state.readiness === 'Ready now' || state.timeline === 'Within 3 months') {
           alerts.push(
@@ -3547,11 +3623,12 @@
 
       function buildAmyReasoningTrace(state, cfg) {
         var areasStr = state.areas.length ? state.areas.join(', ') : 'Charleston Area';
+        var metroBench = fmtShortK(findLiveItemPrice('amy-fitzpatrick', /charleston metro median/i, 600000));
         return [
           '**Client Goal:** ' + (state.goal || 'Buy a home') + ' (' + (state.readiness || 'Flexible') + ') sets consultation focus.',
           '**Property & Areas:** ' + (state.propertyType || 'Flexible') + ' across ' + areasStr + '.',
-          '**Budget Tier:** ' + (state.budget || 'Flexible') + ' guides MLS comps and neighborhood filtering.',
-          '**Consultation Benchmark:** ' + cfg.estimateLabel + ' with tailored SC Lowcountry strategy.'
+          '**Market Benchmark:** ' + (state.budget || 'Flexible') + ' vs. ' + metroBench + ' Charleston metro median.',
+          '**Consultation Fee:** ' + cfg.estimateLabel + ' with tailored SC Lowcountry strategy.'
         ];
       }
 
@@ -3643,6 +3720,8 @@
           });
         }
         if (amyBenchmarkNote) amyBenchmarkNote.textContent = cfg.benchmark;
+        var amySyncPill = document.getElementById('amySheetSyncPill');
+        if (amySyncPill) amySyncPill.hidden = !Boolean(DEMO_BASES_CACHE['amy-fitzpatrick'] && DEMO_BASES_CACHE['amy-fitzpatrick'].synced);
         syncInsightDetails(amyReasoningDetails);
         requestAmyAiReview(cfg);
       }
@@ -3887,6 +3966,7 @@
 
       window.__openAmyGuidedModal = function (trigger) {
         amyTriggerEl = trigger || document.activeElement;
+        fetchDemoBasesOnce(true);
         resetAmyState();
         renderAmyView(1);
         if (typeof amyModal.showModal === 'function') amyModal.showModal();

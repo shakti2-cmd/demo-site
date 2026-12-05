@@ -6760,6 +6760,38 @@ a {
   font-weight: 600;
 }
 
+/* v0.158.0: Subtle "Synced with Google Sheets" live pricing badge */
+.demo-sheet-sync-row {
+  display: flex;
+  justify-content: flex-end;
+  margin-bottom: 0.45rem;
+}
+
+.demo-sheet-sync-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.38rem;
+  padding: 0.2rem 0.62rem;
+  border-radius: 999px;
+  font-size: 0.72rem;
+  font-weight: 700;
+  color: #065F46;
+  background: #ECFDF5;
+  border: 1px solid #A7F3D0;
+}
+
+.demo-sheet-sync-pill[hidden] {
+  display: none;
+}
+
+.demo-sync-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #10B981;
+  box-shadow: 0 0 0 2px rgba(16, 185, 129, 0.25);
+}
+
 @media (max-width: 767px) {
   .demo-map-actions {
     flex-direction: column;
