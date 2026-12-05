@@ -6214,6 +6214,386 @@ a {
   }
 }
 
+/* v0.156.0: Native <details> mobile toggle, Copy Summary CTA, & 3 Demo Modal AI Insight Cards */
+.ai-insight-details {
+  display: flex;
+  flex-direction: column;
+  gap: 0.55rem;
+}
+
+.ai-insight-summary {
+  display: none;
+  list-style: none;
+  cursor: pointer;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 44px;
+  padding: 0.5rem 0.8rem;
+  border-radius: 9px;
+  font-size: 0.83rem;
+  font-weight: 700;
+  border: 1px solid currentColor;
+  background: rgba(255, 255, 255, 0.06);
+  user-select: none;
+}
+
+.ai-insight-summary::-webkit-details-marker {
+  display: none;
+}
+
+#aiQuoteModal .ai-quote-footer-left {
+  display: flex;
+  align-items: center;
+  gap: 0.55rem;
+  flex-wrap: wrap;
+}
+
+#aiQuoteModal .ai-copy-summary-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.4rem;
+  min-height: 44px;
+  padding: 0.55rem 0.9rem;
+  border-radius: 10px;
+  font-size: 0.84rem;
+  font-weight: 600;
+  cursor: pointer;
+  color: var(--text-primary);
+  background: transparent;
+  border: 1px solid var(--border-subtle);
+  transition: border-color 0.16s ease, background 0.16s ease;
+}
+
+#aiQuoteModal .ai-copy-summary-btn:hover {
+  border-color: var(--accent);
+  background: rgba(139, 92, 246, 0.1);
+}
+
+#aiQuoteModal .ai-copy-summary-btn.is-copied {
+  border-color: #10B981;
+  color: #34D399;
+}
+
+[data-theme="light"] #aiQuoteModal .ai-copy-summary-btn.is-copied {
+  color: #047857;
+}
+
+.demo-insight-stack {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  gap: 0.85rem;
+  margin: 0.9rem 0;
+}
+
+.demo-insight-card {
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+  padding: 0.95rem 1rem;
+  border-radius: 12px;
+  border: 1px solid #CBD5E1;
+  background: #FFFFFF;
+  color: #1E293B;
+}
+
+.demo-insight-card[hidden] {
+  display: none;
+}
+
+.demo-insight-head {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.45rem;
+}
+
+.demo-insight-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  border-radius: 8px;
+  flex-shrink: 0;
+}
+
+.demo-insight-title {
+  margin: 0;
+  font-size: 0.92rem;
+  font-weight: 700;
+  line-height: 1.3;
+  flex: 1 1 auto;
+}
+
+.demo-insight-pill {
+  font-size: 0.67rem;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  padding: 0.18rem 0.58rem;
+  border-radius: 999px;
+  border: 1px solid transparent;
+}
+
+.demo-insight-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: grid;
+  gap: 0.45rem;
+  font-size: 0.83rem;
+  line-height: 1.48;
+}
+
+.demo-insight-list li {
+  position: relative;
+  padding-left: 1.05rem;
+}
+
+.demo-insight-list li::before {
+  content: "";
+  position: absolute;
+  left: 0.1rem;
+  top: 0.55em;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: currentColor;
+  opacity: 0.72;
+}
+
+.demo-insight-status {
+  margin: 0;
+  font-size: 0.73rem;
+  opacity: 0.74;
+}
+
+.demo-insight-status:empty {
+  display: none;
+}
+
+.demo-insight-fix-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.45rem;
+  align-self: flex-start;
+  min-height: 44px;
+  padding: 0.55rem 0.95rem;
+  border-radius: 9px;
+  font-size: 0.84rem;
+  font-weight: 700;
+  cursor: pointer;
+  border: 1px solid transparent;
+}
+
+.demo-insight-fix-btn[hidden] {
+  display: none;
+}
+
+/* SJ Notary Brand Palette: White + Deep Crimson (#9B111E) + Navy (#082642) */
+.sj-insight-card--scope {
+  background: #FEF2F2;
+  border-color: rgba(155, 17, 30, 0.38);
+  color: #1E293B;
+}
+
+.sj-insight-card--scope .demo-insight-icon {
+  background: rgba(155, 17, 30, 0.14);
+  color: #9B111E;
+}
+
+.sj-insight-card--scope .demo-insight-title {
+  color: #7F1D1D;
+}
+
+.sj-insight-card--scope .demo-insight-pill {
+  background: rgba(155, 17, 30, 0.12);
+  color: #9B111E;
+  border-color: rgba(155, 17, 30, 0.35);
+}
+
+.sj-insight-card--scope .demo-insight-list li::before {
+  background: #9B111E;
+  opacity: 1;
+}
+
+.sj-insight-fix-btn {
+  background: #9B111E;
+  color: #FFFFFF;
+  border-color: #7F1D1D;
+}
+
+.sj-insight-fix-btn:hover {
+  background: #7F1D1D;
+}
+
+.sj-insight-card--trace {
+  background: #F8FAFC;
+  border-color: rgba(8, 38, 66, 0.28);
+  color: #0F172A;
+}
+
+.sj-insight-card--trace .demo-insight-icon {
+  background: rgba(8, 38, 66, 0.12);
+  color: #082642;
+}
+
+.sj-insight-card--trace .demo-insight-title {
+  color: #082642;
+}
+
+.sj-insight-card--trace .demo-insight-pill {
+  background: rgba(8, 38, 66, 0.1);
+  color: #082642;
+  border-color: rgba(8, 38, 66, 0.25);
+}
+
+.sj-insight-card--trace .demo-insight-list li::before {
+  background: #082642;
+  opacity: 0.85;
+}
+
+/* Many Men Brand Palette: Crisp White + Safety Orange (#F28C28) + Soft Peach (#FFF7ED) */
+.mm-insight-card--scope {
+  background: #FFF7ED;
+  border-color: rgba(242, 140, 40, 0.55);
+  color: #1F2937;
+}
+
+.mm-insight-card--scope .demo-insight-icon {
+  background: rgba(242, 140, 40, 0.2);
+  color: #C2410C;
+}
+
+.mm-insight-card--scope .demo-insight-title {
+  color: #9A3412;
+}
+
+.mm-insight-card--scope .demo-insight-pill {
+  background: rgba(242, 140, 40, 0.18);
+  color: #9A3412;
+  border-color: rgba(242, 140, 40, 0.45);
+}
+
+.mm-insight-card--scope .demo-insight-list li::before {
+  background: #F28C28;
+  opacity: 1;
+}
+
+.mm-insight-fix-btn {
+  background: #F28C28;
+  color: #111827;
+  border-color: #D97706;
+}
+
+.mm-insight-fix-btn:hover {
+  background: #EA580C;
+  color: #FFFFFF;
+}
+
+.mm-insight-card--trace {
+  background: #FFFFFF;
+  border-color: #E2E8F0;
+  color: #1F2937;
+}
+
+.mm-insight-card--trace .demo-insight-icon {
+  background: #FFF7ED;
+  color: #EA580C;
+}
+
+.mm-insight-card--trace .demo-insight-title {
+  color: #111827;
+}
+
+.mm-insight-card--trace .demo-insight-pill {
+  background: #F3F4F6;
+  color: #374151;
+  border-color: #D1D5DB;
+}
+
+.mm-insight-card--trace .demo-insight-list li::before {
+  background: #1F2937;
+  opacity: 0.75;
+}
+
+/* Amy FitzPatrick Brand Palette: Warm Linen (#FAF7F2) + Charleston Pine (#173A35) + Olive-Gold (#7A7234) */
+.amy-insight-card--scope {
+  background: #FAF7F2;
+  border-color: rgba(122, 114, 52, 0.48);
+  color: #173A35;
+}
+
+.amy-insight-card--scope .demo-insight-icon {
+  background: rgba(122, 114, 52, 0.16);
+  color: #7A7234;
+}
+
+.amy-insight-card--scope .demo-insight-title {
+  color: #173A35;
+}
+
+.amy-insight-card--scope .demo-insight-pill {
+  background: rgba(122, 114, 52, 0.16);
+  color: #5C5523;
+  border-color: rgba(122, 114, 52, 0.42);
+}
+
+.amy-insight-card--scope .demo-insight-list li::before {
+  background: #7A7234;
+  opacity: 1;
+}
+
+.amy-insight-card--trace {
+  background: #FFFFFF;
+  border-color: rgba(23, 58, 53, 0.25);
+  color: #173A35;
+}
+
+.amy-insight-card--trace .demo-insight-icon {
+  background: rgba(23, 58, 53, 0.12);
+  color: #173A35;
+}
+
+.amy-insight-card--trace .demo-insight-title {
+  color: #173A35;
+}
+
+.amy-insight-card--trace .demo-insight-pill {
+  background: rgba(23, 58, 53, 0.1);
+  color: #173A35;
+  border-color: rgba(23, 58, 53, 0.25);
+}
+
+.amy-insight-card--trace .demo-insight-list li::before {
+  background: #173A35;
+  opacity: 0.85;
+}
+
+@media (max-width: 767px) {
+  .ai-insight-summary {
+    display: flex;
+  }
+
+  .demo-insight-stack {
+    grid-template-columns: 1fr;
+  }
+
+  .demo-insight-fix-btn,
+  #aiQuoteModal .ai-copy-summary-btn {
+    align-self: stretch;
+    width: 100%;
+  }
+
+  #aiQuoteModal .ai-quote-footer-left {
+    width: 100%;
+    flex-direction: column;
+    align-items: stretch;
+  }
+}
+
 /* Icon-Prefixed Inputs (Guaranteed >= 2.65rem Left Padding Across States) */
 #aiQuoteModal .ai-input-icon-wrap {
   position: relative;

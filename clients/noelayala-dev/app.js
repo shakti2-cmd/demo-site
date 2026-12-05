@@ -444,6 +444,44 @@
       });
     }
 
+    // v0.156.0: Shared scannable **Bold Tag:** bullet renderer + responsive <details> sync
+    function fillScannableInsightList(listEl, items) {
+      if (!listEl) return;
+      listEl.innerHTML = '';
+      (items || []).forEach(function (raw) {
+        var txt = String(raw || '').trim();
+        if (!txt) return;
+        var li = document.createElement('li');
+        var m = txt.match(/^\*\*([^*]+)\*\*\s*(.*)$/);
+        if (m) {
+          var st = document.createElement('strong');
+          st.textContent = m[1].trim() + (m[2] ? ' ' : '');
+          li.appendChild(st);
+          if (m[2]) li.appendChild(document.createTextNode(m[2].replace(/\*\*/g, '').trim()));
+        } else {
+          var colonIdx = txt.indexOf(':');
+          if (colonIdx > 1 && colonIdx <= 28) {
+            var st2 = document.createElement('strong');
+            st2.textContent = txt.slice(0, colonIdx + 1) + ' ';
+            li.appendChild(st2);
+            li.appendChild(document.createTextNode(txt.slice(colonIdx + 1).replace(/\*\*/g, '').trim()));
+          } else {
+            li.textContent = txt.replace(/\*\*/g, '');
+          }
+        }
+        listEl.appendChild(li);
+      });
+    }
+
+    function stripMdBold(items) {
+      return (items || []).map(function (s) { return String(s || '').replace(/\*\*/g, '').trim(); }).filter(Boolean);
+    }
+
+    function syncInsightDetails(detailsEl) {
+      if (!detailsEl) return;
+      detailsEl.open = typeof window !== 'undefined' ? window.innerWidth > 767 : true;
+    }
+
     // -----------------------------------------------------------------------
     // 2-Step AI Quote & Booking Modal (https://api.noelayala.dev)
     // -----------------------------------------------------------------------
@@ -853,13 +891,16 @@
         };
       }
 
-      // v0.155.0: AI Scope & Compliance Catcher + "How the AI Scoped This" (deterministic fallback builders)
+      // v0.155.0 / v0.156.0: AI Scope & Compliance Catcher + "How the AI Scoped This"
       var MULTI_PAGE_STRUCTURE_VALUE = 'Multi-page (5 Core Pages + Contact Form + 3 Legal Pages)';
       var scopeCatcherCardEl = document.getElementById('aiScopeCatcherCard');
       var scopeCatcherListEl = document.getElementById('aiScopeCatcherList');
       var scopeFixMultiPageBtn = document.getElementById('aiScopeFixMultiPageBtn');
+      var reasoningDetailsEl = document.getElementById('aiReasoningDetails');
       var reasoningTraceListEl = document.getElementById('aiReasoningTraceList');
       var aiInsightStatusEl = document.getElementById('aiInsightStatus');
+      var copySummaryBtn = document.getElementById('aiCopySummaryBtn');
+      var copySummaryLabel = document.getElementById('aiCopySummaryLabel');
       var aiInsightPending = false;
       var aiQuoteRequestSeq = 0;
       var lastAiInsight = { alerts: [], trace: [], source: 'Instant Scope Check' };
@@ -895,28 +936,28 @@
 
         if (!isAddon && onePage && (hasBlog || hasPortal || manyPages)) {
           var reasons = [];
-          if (hasBlog) reasons.push('a Blog / News Section');
-          if (hasPortal) reasons.push('a Customer Portal / Member Login');
+          if (hasBlog) reasons.push('Blog');
+          if (hasPortal) reasons.push('Customer Portal');
           if (manyPages) reasons.push(pagesLabel(sel.extraPages));
-          alerts.push('One-page (Scrolling) structure conflicts with ' + reasons.join(' and ') + ' \u2014 these need separate URLs/pages, so a Multi-page structure is recommended.');
+          alerts.push('**Structure Conflict:** One-page clashes with ' + reasons.join(' & ') + '; switch to Multi-page.');
           needsMultiPage = true;
         }
         if (sel.addons.rush) {
           var rushIssues = [];
-          if (sel.addons.migration) rushIssues.push('bulk content migration');
-          if (sel.readiness.indexOf('Yes, I have') !== 0) rushIssues.push('copy/branding that is not ready yet');
+          if (sel.addons.migration) rushIssues.push('bulk migration');
+          if (sel.readiness.indexOf('Yes, I have') !== 0) rushIssues.push('unready copy/branding');
           if (rushIssues.length) {
-            alerts.push('Rush 48-hour delivery is paired with ' + rushIssues.join(' and ') + ' \u2014 the 48h clock realistically starts once final content and brand assets are delivered.');
+            alerts.push('**Rush Clock:** 48h delivery starts after ' + rushIssues.join(' and ') + ' are finalized.');
           }
         }
         if (isAddon && (manyPages || hasBlog || hasPortal || sel.addons.branding || sel.addons.content || sel.addons.migration)) {
-          alerts.push('Standalone AI Add-On was selected alongside full-site build options (pages, branding, content, or migration) \u2014 the add-on plugs into your existing site, so a full build would be quoted as Option A, B, or C instead.');
+          alerts.push('**Plan Mismatch:** Standalone AI Add-On fits existing sites; full builds need Option A/B/C.');
         }
         if (hasPay || hasPortal) {
           var acct = [];
-          if (hasPay) acct.push('a verified Stripe or PayPal business account');
-          if (hasPortal) acct.push('a login/auth provider and member data policy');
-          alerts.push('Hidden requirement: ' + (hasPay && hasPortal ? 'Payment Integration and Customer Portal require ' : hasPay ? 'Payment Integration requires ' : 'Customer Portal requires ') + acct.join(' plus ') + ' set up in your name before launch.');
+          if (hasPay) acct.push('Stripe/PayPal');
+          if (hasPortal) acct.push('auth/member login');
+          alerts.push('**Account Setup:** Client must verify ' + acct.join(' & ') + ' accounts before launch.');
         }
         return { alerts: alerts.slice(0, 3), needsMultiPage: needsMultiPage };
       }
@@ -924,47 +965,33 @@
       function buildAgencyReasoningTrace(sel, rec) {
         var trace = [];
         var base = rec.lines[0];
-        var goals = sel.goals.length ? sel.goals.join(', ').toLowerCase() : 'a general online presence';
-        trace.push('You chose ' + rec.pkgName + ' for a ' + sel.businessType + ' business focused on ' + goals + ', which sets the base at ' + (base ? base.amount : rec.pkgPriceHero) + '.');
+        var shortPkg = rec.pkgName.replace(/^Existing Website:\s*/, '');
+        trace.push('**Base Plan:** ' + shortPkg + ' (' + (base ? base.amount : rec.pkgPriceHero) + ') for ' + sel.businessType + '.');
 
-        var structureName = sel.structure.indexOf('One-page') !== -1 ? 'One-page (Scrolling)' : 'Multi-page';
+        var structureName = sel.structure.indexOf('One-page') !== -1 ? 'One-page' : 'Multi-page';
         var pagesLine = findLine(rec, 'Additional Pages');
         if (rec.pkgName === 'Custom Enterprise Scope') {
-          trace.push('Your ' + structureName + ' structure at ' + pagesLabel(sel.extraPages) + (sel.addons.migration ? ' with bulk content migration' : '') + ' routes to Custom Enterprise Scope, so pricing starts at $2,500+ instead of stacking per-page fees.');
+          trace.push('**Enterprise Tier:** ' + pagesLabel(sel.extraPages) + (sel.addons.migration ? ' + migration' : '') + ' routed to $2,500+ custom scope.');
         } else if (sel.plan === 'ai-addon') {
-          trace.push('As a Standalone AI Add-On, your existing site keeps its current pages \u2014 no page-count fees apply.');
+          trace.push('**Existing Site:** Drops into your current pages with $0 extra page fees.');
         } else if (pagesLine) {
-          trace.push('Your ' + structureName + ' structure at ' + pagesLabel(sel.extraPages) + ' adds ' + pagesLine.amount + ' at $150 per page beyond the 5 included.');
+          trace.push('**Page Tier:** ' + structureName + ' (' + pagesLabel(sel.extraPages) + ') adds ' + pagesLine.amount + ' at $150/page.');
         } else {
-          trace.push('Your ' + structureName + ' structure at ' + pagesLabel(sel.extraPages) + ' stays within the included pages, so no extra page fees were added.');
+          trace.push('**Page Tier:** ' + structureName + ' (' + pagesLabel(sel.extraPages) + ') stays inside included pages.');
         }
 
         var paidAddons = rec.lines.slice(1).filter(function (ln) {
           return ln !== pagesLine && ln.low > 0 && ln.label.indexOf('Custom Enterprise') !== 0;
         });
         if (paidAddons.length) {
-          trace.push('Selected add-ons: ' + paidAddons.map(function (ln) { return ln.label + ' (' + ln.amount + ')'; }).join(', ') + '.');
+          trace.push('**Add-Ons:** ' + paidAddons.map(function (ln) { return ln.label.replace('AI Instant Quote Generator', 'AI Quote Gen') + ' (' + ln.amount + ')'; }).join(', ') + '.');
         } else {
-          trace.push('No paid AI or design add-ons were selected, so nothing was added beyond the base build' + (sel.aiFeats['quote-gen'] && sel.plan === 'ai-addon' ? ' (AI Quote Generator is included in the add-on)' : '') + '.');
+          trace.push('**Add-Ons:** None added beyond base build' + (sel.aiFeats['quote-gen'] && sel.plan === 'ai-addon' ? ' (AI Quote included)' : '') + '.');
         }
 
-        var scoped = rec.lines.filter(function (ln) { return ln.low === 0 && ln.high === 0 && ln !== base && ln.amount !== 'Included'; });
-        if (scoped.length) {
-          trace.push(scoped.map(function (ln) { return ln.label; }).join(' and ') + ' ' + (scoped.length > 1 ? 'are' : 'is') + ' marked as scoped/custom and confirmed on the discovery call, so ' + (scoped.length > 1 ? 'they are' : 'it is') + ' not yet in the total. Design choice: ' + sel.design + '.');
-        }
-
-        trace.push('These line items total ' + rec.totalStr + ' \u2014 ' + rec.paymentRows.map(function (pr) { return pr.label + ' ' + pr.value; }).join('; ') + '; ongoing care: ' + rec.careLabel + '.');
+        var firstPay = rec.paymentRows[0] ? rec.paymentRows[0].label + ' ' + rec.paymentRows[0].value : rec.totalStr;
+        trace.push('**Total & Split:** ' + rec.totalStr + ' total (' + firstPay + '; care ' + rec.careLabel + ').');
         return trace.slice(0, 5);
-      }
-
-      function fillInsightList(listEl, items) {
-        if (!listEl) return;
-        listEl.innerHTML = '';
-        items.forEach(function (txt) {
-          var li = document.createElement('li');
-          li.textContent = txt;
-          listEl.appendChild(li);
-        });
       }
 
       function renderAiInsightCards(sel, rec) {
@@ -973,12 +1000,12 @@
         var live = aiEnrichment && aiEnrichment.sig === selectionSignature(sel) ? aiEnrichment : null;
         var liveAlerts = live && Array.isArray(live.scopeAlerts) ? live.scopeAlerts.slice(0, 3) : [];
         var liveTrace = live && Array.isArray(live.reasoningTrace) ? live.reasoningTrace.slice(0, 5) : [];
-        var alerts = live && liveAlerts.length >= det.alerts.length ? liveAlerts : det.alerts;
+        var alerts = det.alerts.length === 0 ? [] : (live && liveAlerts.length > 0 ? liveAlerts : det.alerts);
         var trace = liveTrace.length >= 3 ? liveTrace : detTrace;
         var source = live && (alerts === liveAlerts || trace === liveTrace) ? 'Live AI Consultant' : 'Instant Scope Check';
 
-        fillInsightList(scopeCatcherListEl, alerts);
-        fillInsightList(reasoningTraceListEl, trace);
+        fillScannableInsightList(scopeCatcherListEl, alerts);
+        fillScannableInsightList(reasoningTraceListEl, trace);
         if (scopeCatcherCardEl) scopeCatcherCardEl.hidden = alerts.length === 0;
         if (scopeFixMultiPageBtn) scopeFixMultiPageBtn.hidden = !det.needsMultiPage;
         if (aiInsightStatusEl) {
@@ -988,7 +1015,7 @@
             ? 'Reviewed live by the AI consultant.'
             : 'Instant rule-based scope check based on your exact selections.';
         }
-        lastAiInsight = { alerts: alerts, trace: trace, source: source };
+        lastAiInsight = { alerts: stripMdBold(alerts), trace: stripMdBold(trace), source: source };
       }
 
       function renderReceiptView() {
@@ -1028,10 +1055,7 @@
             left.className = 'ai-receipt-line-copy';
             var st = document.createElement('strong');
             st.textContent = ln.label;
-            var sp = document.createElement('span');
-            sp.textContent = ln.desc;
             left.appendChild(st);
-            left.appendChild(sp);
             var amt = document.createElement('span');
             amt.className = 'ai-receipt-line-amt';
             amt.textContent = ln.amount;
@@ -1363,8 +1387,44 @@
 
       if (step3NextBtn) {
         step3NextBtn.addEventListener('click', function () {
+          syncInsightDetails(reasoningDetailsEl);
           showAiStep(4);
           requestAiScopeReview();
+        });
+      }
+
+      if (copySummaryBtn) {
+        copySummaryBtn.addEventListener('click', function () {
+          var sel = collectSelections();
+          var rec = calculateReceipt(sel);
+          var addOnList = rec.lines.slice(1).map(function (ln) { return ln.label + ' (' + ln.amount + ')'; }).join(', ') || 'None';
+          var summary5 = [
+            'Noel Ayala Web Services — Preliminary Estimate',
+            'Plan: ' + rec.pkgName + ' (' + sel.businessType + ', ' + pagesLabel(sel.extraPages) + ')',
+            'Add-Ons: ' + addOnList,
+            'Total: ' + rec.totalStr + ' | Care: ' + rec.careLabel,
+            'Link: https://noelayala.dev/'
+          ].join('\n');
+          var markCopied = function () {
+            copySummaryBtn.classList.add('is-copied');
+            if (copySummaryLabel) copySummaryLabel.textContent = 'Copied!';
+            setTimeout(function () {
+              copySummaryBtn.classList.remove('is-copied');
+              if (copySummaryLabel) copySummaryLabel.textContent = 'Copy Summary';
+            }, 2200);
+          };
+          if (navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
+            navigator.clipboard.writeText(summary5).then(markCopied).catch(function () {});
+          } else {
+            var ta = document.createElement('textarea');
+            ta.value = summary5;
+            ta.style.position = 'fixed';
+            ta.style.opacity = '0';
+            document.body.appendChild(ta);
+            ta.select();
+            try { document.execCommand('copy'); markCopied(); } catch (e) {}
+            document.body.removeChild(ta);
+          }
         });
       }
 
@@ -1891,7 +1951,122 @@
         ].filter(Boolean).join('\n');
       }
 
-      function renderSjQuoteScreen(quote, aiBullets) {
+      var sjScopeCatcherCard = document.getElementById('sjScopeCatcherCard');
+      var sjScopeCatcherList = document.getElementById('sjScopeCatcherList');
+      var sjScopeFixWitnessBtn = document.getElementById('sjScopeFixWitnessBtn');
+      var sjReasoningDetails = document.getElementById('sjReasoningDetails');
+      var sjReasoningTraceList = document.getElementById('sjReasoningTraceList');
+      var sjInsightStatus = document.getElementById('sjInsightStatus');
+      var sjRequestSeq = 0;
+      var sjInsightPending = false;
+      var sjLastInsight = { alerts: [], trace: [], source: 'Instant Compliance Check' };
+
+      function buildSjScopeCatcherAlerts(state, quote) {
+        var alerts = [];
+        var needsWitnessFix = state.witnesses === "I'm Not Sure";
+        if (state.hasValidId === 'No' || state.hasValidId === 'Not Sure') {
+          alerts.push('**Texas ID Rule:** Signers need unexpired government photo ID or credible witness.');
+        }
+        if (state.allAvailable === 'No' || state.allAvailable === 'Some Unavailable') {
+          alerts.push('**In-Person Rule:** All signers must appear physically; split appointments need coordination.');
+        }
+        if (state.locationType === 'Hospital / Medical Facility' || state.locationType === 'Nursing Home / Assisted Living') {
+          alerts.push('**Facility Access:** Confirm visitor badge, room number, and bedside signer alertness.');
+        }
+        if (needsWitnessFix) {
+          alerts.push('**Witness Check:** Unsure on witnesses; add witness coordination (+$35) if document requires them.');
+        }
+        if (state.docCount === 'More than 10') {
+          alerts.push('**High Volume:** 10+ documents estimated at 11 acts; bulk rate confirmed on call.');
+        }
+        if (quote.isOutOfArea) {
+          alerts.push('**Travel Area:** ZIP ' + state.zip + ' is outside Greater Houston; distance quoted manually.');
+        }
+        return { alerts: alerts.slice(0, 3), needsWitnessFix: needsWitnessFix };
+      }
+
+      function buildSjReasoningTrace(state, quote) {
+        var isLoan = state.docTypes.indexOf('Loan / Mortgage Documents') !== -1;
+        var trace = [
+          isLoan
+            ? '**Loan Package:** $' + quote.notarialFee.toFixed(2) + ' mobile loan signing base (Tex. Gov. Code 406.024).'
+            : '**Statutory Acts:** $' + quote.notarialFee.toFixed(2) + ' (' + state.docCount + ', ' + state.signerCount + '; $10 first + $1/act).',
+          quote.isOutOfArea
+            ? '**Mobile Travel:** ZIP ' + state.zip + ' outside Greater Houston; manual travel quote required.'
+            : '**Mobile Travel:** $' + quote.travelFee.toFixed(2) + ' dispatch to ' + state.locationType + ' (' + state.zip + ').',
+          quote.additionalFee > 0
+            ? '**Surcharges:** +$' + quote.additionalFee.toFixed(2) + ' for ' + (quote.additionalNotes.join(', ') || 'additional services') + '.'
+            : '**Surcharges:** $0.00 — standard daytime window with no extra witness or rush fees.',
+          '**Estimated Total:** ' + quote.formattedTotal + ' preliminary mobile notary quote.'
+        ];
+        return trace.slice(0, 5);
+      }
+
+      function renderSjInsightCards(quote, liveData) {
+        var det = buildSjScopeCatcherAlerts(sjState, quote);
+        var detTrace = buildSjReasoningTrace(sjState, quote);
+        var liveAlerts = liveData && Array.isArray(liveData.scopeAlerts) ? liveData.scopeAlerts.slice(0, 3) : [];
+        var liveTrace = liveData && Array.isArray(liveData.reasoningTrace) ? liveData.reasoningTrace.slice(0, 5) : [];
+        var alerts = det.alerts.length === 0 ? [] : (liveAlerts.length > 0 ? liveAlerts : det.alerts);
+        var trace = liveTrace.length >= 3 ? liveTrace : detTrace;
+        var source = liveData && (alerts === liveAlerts || trace === liveTrace) ? 'Live AI Coordinator' : 'Instant Compliance Check';
+
+        fillScannableInsightList(sjScopeCatcherList, alerts);
+        fillScannableInsightList(sjReasoningTraceList, trace);
+        if (sjScopeCatcherCard) sjScopeCatcherCard.hidden = alerts.length === 0;
+        if (sjScopeFixWitnessBtn) sjScopeFixWitnessBtn.hidden = !det.needsWitnessFix;
+        if (sjInsightStatus) {
+          sjInsightStatus.textContent = sjInsightPending
+            ? 'AI coordinator is verifying Texas compliance\u2026'
+            : source === 'Live AI Coordinator'
+            ? 'Reviewed live by the AI notary coordinator.'
+            : 'Instant Texas compliance & fee trace based on your selections.';
+        }
+        sjLastInsight = { alerts: stripMdBold(alerts), trace: stripMdBold(trace), source: source };
+      }
+
+      function requestSjAiReview(quote) {
+        var seq = ++sjRequestSeq;
+        sjInsightPending = true;
+        renderSjInsightCards(quote, null);
+
+        var controller = typeof AbortController !== 'undefined' ? new AbortController() : null;
+        var timer = controller ? setTimeout(function () { controller.abort(); }, 18000) : null;
+
+        fetch(SJ_API_BASE + '/quote', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
+          body: JSON.stringify({
+            clientId: 'sj-notary',
+            prompt: buildSjStructuredPrompt(quote),
+            zip: sjState.zip
+          }),
+          signal: controller ? controller.signal : undefined
+        })
+          .then(function (r) { return r.json().catch(function () { return {}; }); })
+          .then(function (data) {
+            if (seq !== sjRequestSeq) return;
+            sjInsightPending = false;
+            if (data && data.ok) {
+              sjState.aiNotes = Array.isArray(data.summaryBullets) && data.summaryBullets.length ? data.summaryBullets : quote.fallbackTips;
+              renderSjInsightCards(quote, data);
+            } else {
+              sjState.aiNotes = quote.fallbackTips;
+              renderSjInsightCards(quote, null);
+            }
+          })
+          .catch(function () {
+            if (seq !== sjRequestSeq) return;
+            sjInsightPending = false;
+            sjState.aiNotes = quote.fallbackTips;
+            renderSjInsightCards(quote, null);
+          })
+          .finally(function () {
+            if (timer) clearTimeout(timer);
+          });
+      }
+
+      function renderSjQuoteScreen(quote, liveData) {
         if (sjSummaryGrid) {
           var items = [
             ['Document Type(s)', sjState.docTypes.join(', ')],
@@ -1944,16 +2119,23 @@
           }
         }
 
-        if (sjCoordinatorNotes) {
-          sjCoordinatorNotes.innerHTML = '';
-          var bullets = aiBullets && aiBullets.length ? aiBullets : quote.fallbackTips;
-          bullets.forEach(function (b) {
-            var li = document.createElement('li');
-            li.textContent = b;
-            sjCoordinatorNotes.appendChild(li);
-          });
-        }
+        renderSjInsightCards(quote, liveData || null);
         renderSjView('quote');
+      }
+
+      if (sjScopeFixWitnessBtn) {
+        sjScopeFixWitnessBtn.addEventListener('click', function () {
+          sjState.witnesses = 'Yes, I Need Witnesses';
+          sjModal.querySelectorAll('[data-sj-single="witnesses"]').forEach(function (btn) {
+            var match = btn.getAttribute('data-value') === 'Yes, I Need Witnesses';
+            btn.classList.toggle('is-selected', match);
+            btn.setAttribute('aria-pressed', match ? 'true' : 'false');
+          });
+          var quote = calculateSjNotaryQuote(sjState);
+          sjState.quote = quote;
+          renderSjQuoteScreen(quote, null);
+          requestSjAiReview(quote);
+        });
       }
 
       if (sjBackBtn) {
@@ -1974,44 +2156,13 @@
             return;
           }
 
-          // Step 6 -> Run deterministic pricing engine + AI coordinator summary
+          // Step 6 -> Instant deterministic quote + non-blocking live AI compliance check
           var quote = calculateSjNotaryQuote(sjState);
           sjState.quote = quote;
-
-          if (sjNextBtn) sjNextBtn.disabled = true;
-          if (sjBackBtn) sjBackBtn.disabled = true;
-          if (sjThinkingPanel) sjThinkingPanel.hidden = false;
-
-          var controller = typeof AbortController !== 'undefined' ? new AbortController() : null;
-          var timer = controller ? setTimeout(function () { controller.abort(); }, 20000) : null;
-
-          fetch(SJ_API_BASE + '/quote', {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
-            body: JSON.stringify({
-              clientId: 'sj-notary',
-              prompt: buildSjStructuredPrompt(quote),
-              zip: sjState.zip
-            }),
-            signal: controller ? controller.signal : undefined
-          })
-            .then(function (r) { return r.json().catch(function () { return {}; }); })
-            .then(function (data) {
-              sjState.aiNotes = data && data.ok && Array.isArray(data.summaryBullets) && data.summaryBullets.length
-                ? data.summaryBullets
-                : quote.fallbackTips;
-              renderSjQuoteScreen(quote, sjState.aiNotes);
-            })
-            .catch(function () {
-              sjState.aiNotes = quote.fallbackTips;
-              renderSjQuoteScreen(quote, sjState.aiNotes);
-            })
-            .finally(function () {
-              if (timer) clearTimeout(timer);
-              if (sjThinkingPanel) sjThinkingPanel.hidden = true;
-              if (sjNextBtn) sjNextBtn.disabled = false;
-              if (sjBackBtn) sjBackBtn.disabled = false;
-            });
+          sjState.aiNotes = quote.fallbackTips;
+          syncInsightDetails(sjReasoningDetails);
+          renderSjQuoteScreen(quote, null);
+          requestSjAiReview(quote);
         });
       }
 
@@ -2061,6 +2212,8 @@
         if (sjState.quote && Array.isArray(sjState.quote.reviewReasons) && sjState.quote.reviewReasons.length) {
           sjAiNotesParts.push('Review Notices: ' + sjState.quote.reviewReasons.join(' | '));
         }
+        sjAiNotesParts.push('AI Scope & Compliance Catcher (' + sjLastInsight.source + '): ' + (sjLastInsight.alerts.length ? sjLastInsight.alerts.join(' | ') : 'No compliance issues flagged'));
+        sjAiNotesParts.push('How the AI Scoped This: ' + sjLastInsight.trace.join(' | '));
         sjAiNotesParts.push("Disclaimer: This is a preliminary estimate, not a confirmed appointment or final invoice. Final pricing and availability will be verified by SJ's Mobile Notary Services.");
 
         fetch(SJ_API_BASE + '/book', {
@@ -2475,7 +2628,115 @@
         ].filter(Boolean).join('\n');
       }
 
-      function renderMmQuoteScreen(quote, aiBullets) {
+      var mmScopeCatcherCard = document.getElementById('mmScopeCatcherCard');
+      var mmScopeCatcherList = document.getElementById('mmScopeCatcherList');
+      var mmScopeFixHeavyBtn = document.getElementById('mmScopeFixHeavyBtn');
+      var mmReasoningDetails = document.getElementById('mmReasoningDetails');
+      var mmReasoningTraceList = document.getElementById('mmReasoningTraceList');
+      var mmInsightStatus = document.getElementById('mmInsightStatus');
+      var mmRequestSeq = 0;
+      var mmInsightPending = false;
+      var mmLastInsight = { alerts: [], trace: [], source: 'Instant Prep Check' };
+
+      function buildMmScopeCatcherAlerts(state, quote) {
+        var alerts = [];
+        var deepKw = /\b(oven|fridge|refrigerator|baseboard|cabinet|grout|pet hair|window|deep|heavy|buildup|grease|blinds|post.?construction|hoarder)\b/i;
+        var needsHeavyFix = state.condition === 'Regular' && deepKw.test(state.notes || '');
+        if (needsHeavyFix) {
+          alerts.push('**Deep-Clean Request:** Notes mention detail work; upgrade condition to Heavier Cleaning.');
+        }
+        if (state.condition === 'Heavier Cleaning') {
+          alerts.push('**Heavy Detail Prep:** Extra crew time allotted; clear floors and note pet-hair zones.');
+        }
+        if (state.condition === 'Move-In / Move-Out' || state.serviceType === 'Move-In / Move-Out Cleaning') {
+          alerts.push('**Move-Out Ready:** Ensure space is empty with power, water, and appliance access.');
+        }
+        if (state.spaceSize === 'Over 3,000 sq ft' || state.bedrooms === '4+') {
+          alerts.push('**Large Property:** 3,000+ sq ft or 4+ bedrooms; crew count confirmed before arrival.');
+        }
+        if (quote.isOutOfArea) {
+          alerts.push('**Travel Zone:** ZIP ' + quote.zip5 + ' is outside Metro Atlanta; travel fee quoted manually.');
+        }
+        return { alerts: alerts.slice(0, 3), needsHeavyFix: needsHeavyFix };
+      }
+
+      function buildMmReasoningTrace(state, quote) {
+        var trace = [
+          '**Base Service:** ' + state.serviceType + ' starts at $' + quote.baseCleaning.toFixed(2) + '.',
+          '**Space & Size:** ' + state.spaceType + ' (' + state.spaceSize + ', ' + state.bedrooms + ' bed) adds $' + quote.sizeAdj.toFixed(2) + '.',
+          '**Baths & Condition:** ' + state.bathrooms + ' bath + ' + state.condition + ' condition adds $' + quote.extrasTotal.toFixed(2) + '.',
+          quote.isOutOfArea
+            ? '**Coverage:** Outside Metro Atlanta (' + quote.zip5 + '); total ' + quote.formattedTotal + '.'
+            : '**Metro Atlanta:** $0.00 travel included; estimated total ' + quote.formattedTotal + '.'
+        ];
+        return trace.slice(0, 5);
+      }
+
+      function renderMmInsightCards(quote, liveData) {
+        var det = buildMmScopeCatcherAlerts(mmState, quote);
+        var detTrace = buildMmReasoningTrace(mmState, quote);
+        var liveAlerts = liveData && Array.isArray(liveData.scopeAlerts) ? liveData.scopeAlerts.slice(0, 3) : [];
+        var liveTrace = liveData && Array.isArray(liveData.reasoningTrace) ? liveData.reasoningTrace.slice(0, 5) : [];
+        var alerts = det.alerts.length === 0 ? [] : (liveAlerts.length > 0 ? liveAlerts : det.alerts);
+        var trace = liveTrace.length >= 3 ? liveTrace : detTrace;
+        var source = liveData && (alerts === liveAlerts || trace === liveTrace) ? 'Live AI Coordinator' : 'Instant Prep Check';
+
+        fillScannableInsightList(mmScopeCatcherList, alerts);
+        fillScannableInsightList(mmReasoningTraceList, trace);
+        if (mmScopeCatcherCard) mmScopeCatcherCard.hidden = alerts.length === 0;
+        if (mmScopeFixHeavyBtn) mmScopeFixHeavyBtn.hidden = !det.needsHeavyFix;
+        if (mmInsightStatus) {
+          mmInsightStatus.textContent = mmInsightPending
+            ? 'AI coordinator is verifying scope & prep\u2026'
+            : source === 'Live AI Coordinator'
+            ? 'Reviewed live by the AI cleaning coordinator.'
+            : 'Instant Metro Atlanta scope check based on your selections.';
+        }
+        mmLastInsight = { alerts: stripMdBold(alerts), trace: stripMdBold(trace), source: source };
+      }
+
+      function requestMmAiReview(quote) {
+        var seq = ++mmRequestSeq;
+        mmInsightPending = true;
+        renderMmInsightCards(quote, null);
+
+        var controller = typeof AbortController !== 'undefined' ? new AbortController() : null;
+        var timer = controller ? setTimeout(function () { controller.abort(); }, 18000) : null;
+
+        fetch(MM_API_BASE + '/quote', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
+          body: JSON.stringify({
+            clientId: 'many-men',
+            prompt: buildMmStructuredPrompt(quote),
+            zip: quote.zip5 || mmState.location
+          }),
+          signal: controller ? controller.signal : undefined
+        })
+          .then(function (r) { return r.json().catch(function () { return {}; }); })
+          .then(function (data) {
+            if (seq !== mmRequestSeq) return;
+            mmInsightPending = false;
+            if (data && data.ok) {
+              mmState.aiNotes = Array.isArray(data.summaryBullets) && data.summaryBullets.length ? data.summaryBullets : quote.fallbackTips;
+              renderMmInsightCards(quote, data);
+            } else {
+              mmState.aiNotes = quote.fallbackTips;
+              renderMmInsightCards(quote, null);
+            }
+          })
+          .catch(function () {
+            if (seq !== mmRequestSeq) return;
+            mmInsightPending = false;
+            mmState.aiNotes = quote.fallbackTips;
+            renderMmInsightCards(quote, null);
+          })
+          .finally(function () {
+            if (timer) clearTimeout(timer);
+          });
+      }
+
+      function renderMmQuoteScreen(quote, liveData) {
         if (mmSummaryList) {
           var rows = [
             ['Service', mmState.serviceType],
@@ -2522,17 +2783,23 @@
           }
         }
 
-        if (mmCoordinatorNotes && mmCoordWrap) {
-          var bullets = aiBullets && aiBullets.length ? aiBullets : quote.fallbackTips;
-          mmCoordinatorNotes.innerHTML = '';
-          bullets.forEach(function (b) {
-            var li = document.createElement('li');
-            li.textContent = b;
-            mmCoordinatorNotes.appendChild(li);
-          });
-          mmCoordWrap.hidden = bullets.length === 0;
-        }
+        renderMmInsightCards(quote, liveData || null);
         renderMmView(5);
+      }
+
+      if (mmScopeFixHeavyBtn) {
+        mmScopeFixHeavyBtn.addEventListener('click', function () {
+          mmState.condition = 'Heavier Cleaning';
+          mmModal.querySelectorAll('[data-mm-single="condition"]').forEach(function (btn) {
+            var match = btn.getAttribute('data-value') === 'Heavier Cleaning';
+            btn.classList.toggle('is-selected', match);
+            btn.setAttribute('aria-pressed', match ? 'true' : 'false');
+          });
+          var quote = calculateManyMenQuote(mmState);
+          mmState.quote = quote;
+          renderMmQuoteScreen(quote, null);
+          requestMmAiReview(quote);
+        });
       }
 
       if (mmBackBtn) {
@@ -2550,44 +2817,13 @@
           if (err) { setMmErr(mmStepErr, err); return; }
           if (mmState.step < 4) { renderMmView(mmState.step + 1); return; }
 
-          // Step 4 -> Calculate quote + optional AI coordinator tips -> Step 5
+          // Step 4 -> Instant deterministic quote + non-blocking live AI check -> Step 5
           var quote = calculateManyMenQuote(mmState);
           mmState.quote = quote;
-
-          if (mmNextBtn) mmNextBtn.disabled = true;
-          if (mmBackBtn) mmBackBtn.disabled = true;
-          if (mmThinkingPanel) mmThinkingPanel.hidden = false;
-
-          var controller = typeof AbortController !== 'undefined' ? new AbortController() : null;
-          var timer = controller ? setTimeout(function () { controller.abort(); }, 20000) : null;
-
-          fetch(MM_API_BASE + '/quote', {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
-            body: JSON.stringify({
-              clientId: 'many-men',
-              prompt: buildMmStructuredPrompt(quote),
-              zip: quote.zip5 || mmState.location
-            }),
-            signal: controller ? controller.signal : undefined
-          })
-            .then(function (r) { return r.json().catch(function () { return {}; }); })
-            .then(function (data) {
-              mmState.aiNotes = data && data.ok && Array.isArray(data.summaryBullets) && data.summaryBullets.length
-                ? data.summaryBullets
-                : quote.fallbackTips;
-              renderMmQuoteScreen(quote, mmState.aiNotes);
-            })
-            .catch(function () {
-              mmState.aiNotes = quote.fallbackTips;
-              renderMmQuoteScreen(quote, mmState.aiNotes);
-            })
-            .finally(function () {
-              if (timer) clearTimeout(timer);
-              if (mmThinkingPanel) mmThinkingPanel.hidden = true;
-              if (mmNextBtn) mmNextBtn.disabled = false;
-              if (mmBackBtn) mmBackBtn.disabled = false;
-            });
+          mmState.aiNotes = quote.fallbackTips;
+          syncInsightDetails(mmReasoningDetails);
+          renderMmQuoteScreen(quote, null);
+          requestMmAiReview(quote);
         });
       }
 
@@ -2623,6 +2859,8 @@
           if (mmState.quote && mmState.quote.reviewReasons && mmState.quote.reviewReasons.length) {
             aiNotesParts.push('Review Notices: ' + mmState.quote.reviewReasons.join(' | '));
           }
+          aiNotesParts.push('AI Scope & Prep Check (' + mmLastInsight.source + '): ' + (mmLastInsight.alerts.length ? mmLastInsight.alerts.join(' | ') : 'No prep flags'));
+          aiNotesParts.push('How the AI Scoped This: ' + mmLastInsight.trace.join(' | '));
           aiNotesParts.push('Disclaimer: This is an estimated quote based on the information you provided. Final pricing may vary after confirming the full scope, access, and any special requests.');
 
           var phtWindow = formatNiceDate(mmState.dateVal) + ' \u2022 ' + mmState.timeOption + (tz ? ' (' + tz + ')' : '');
@@ -2812,6 +3050,113 @@
         if (amyTimelineHeading) amyTimelineHeading.textContent = cfg.timeQ;
       }
 
+      var amyScopeCatcherCard = document.getElementById('amyScopeCatcherCard');
+      var amyScopeCatcherList = document.getElementById('amyScopeCatcherList');
+      var amyReasoningDetails = document.getElementById('amyReasoningDetails');
+      var amyReasoningTraceList = document.getElementById('amyReasoningTraceList');
+      var amyInsightStatus = document.getElementById('amyInsightStatus');
+      var amyRequestSeq = 0;
+      var amyInsightPending = false;
+      var amyLastInsight = { alerts: [], trace: [], source: 'Instant Market Check' };
+
+      function buildAmyScopeCatcherAlerts(state) {
+        var alerts = [];
+        var areas = state.areas || [];
+        var lowBudget = state.budget === 'Under $350,000' || state.budget === '$350,000 - $500,000';
+        var premiumArea = areas.indexOf('Mount Pleasant') !== -1 || areas.indexOf('Charleston') !== -1;
+        if (lowBudget && premiumArea) {
+          alerts.push('**Price Alignment:** ' + state.budget + ' is tight in Mount Pleasant/Downtown; compare West Ashley/Johns Island.');
+        }
+        if (state.readiness === 'Ready now' || state.timeline === 'Within 3 months') {
+          alerts.push(
+            state.goal && state.goal.indexOf('Sell') !== -1
+              ? '**Fast Timeline:** Ready now — Amy will prep a live CMA & net-proceeds sheet.'
+              : '**Fast Timeline:** Ready now — have lender pre-approval ready for fast Lowcountry offers.'
+          );
+        }
+        if (areas.length >= 3) {
+          alerts.push('**Multi-Area Search:** Comparing ' + areas.length + ' neighborhoods; prioritize commute, flood zones, and HOA rules.');
+        }
+        if (state.goal && state.goal.indexOf('Invest') !== -1) {
+          alerts.push('**STR Compliance:** Verify Charleston municipal short-term rental permits and HOA caps early.');
+        }
+        return alerts.slice(0, 3);
+      }
+
+      function buildAmyReasoningTrace(state, cfg) {
+        var areasStr = state.areas.length ? state.areas.join(', ') : 'Charleston Area';
+        return [
+          '**Client Goal:** ' + (state.goal || 'Buy a home') + ' (' + (state.readiness || 'Flexible') + ') sets consultation focus.',
+          '**Property & Areas:** ' + (state.propertyType || 'Flexible') + ' across ' + areasStr + '.',
+          '**Budget Tier:** ' + (state.budget || 'Flexible') + ' guides MLS comps and neighborhood filtering.',
+          '**Consultation Benchmark:** ' + cfg.estimateLabel + ' with tailored SC Lowcountry strategy.'
+        ];
+      }
+
+      function renderAmyInsightCards(cfg, liveData) {
+        var detAlerts = buildAmyScopeCatcherAlerts(amyState);
+        var detTrace = buildAmyReasoningTrace(amyState, cfg);
+        var liveAlerts = liveData && Array.isArray(liveData.scopeAlerts) ? liveData.scopeAlerts.slice(0, 3) : [];
+        var liveTrace = liveData && Array.isArray(liveData.reasoningTrace) ? liveData.reasoningTrace.slice(0, 5) : [];
+        var alerts = detAlerts.length === 0 ? [] : (liveAlerts.length > 0 ? liveAlerts : detAlerts);
+        var trace = liveTrace.length >= 3 ? liveTrace : detTrace;
+        var source = liveData && (alerts === liveAlerts || trace === liveTrace) ? 'Live AI Advisor' : 'Instant Market Check';
+
+        fillScannableInsightList(amyScopeCatcherList, alerts);
+        fillScannableInsightList(amyReasoningTraceList, trace);
+        if (amyScopeCatcherCard) amyScopeCatcherCard.hidden = alerts.length === 0;
+        if (amyInsightStatus) {
+          amyInsightStatus.textContent = amyInsightPending
+            ? 'AI advisor is reviewing Lowcountry market fit\u2026'
+            : source === 'Live AI Advisor'
+            ? 'Reviewed live by the AI Lowcountry real estate advisor.'
+            : 'Instant Charleston market check based on your selections.';
+        }
+        amyLastInsight = { alerts: stripMdBold(alerts), trace: stripMdBold(trace), source: source };
+      }
+
+      function requestAmyAiReview(cfg) {
+        var seq = ++amyRequestSeq;
+        amyInsightPending = true;
+        renderAmyInsightCards(cfg, null);
+
+        var promptLines = [
+          'Guided Charleston Real Estate Consultation (Amy FitzPatrick):',
+          '- Goal: ' + amyState.goal + ' | Readiness: ' + amyState.readiness,
+          '- Property Type: ' + amyState.propertyType + ' | Budget/Value: ' + amyState.budget,
+          '- Timeline: ' + amyState.timeline + ' | Target Areas: ' + (amyState.areas.join(', ') || 'Charleston Area'),
+          '- Benchmark: ' + cfg.benchmark
+        ];
+
+        var controller = typeof AbortController !== 'undefined' ? new AbortController() : null;
+        var timer = controller ? setTimeout(function () { controller.abort(); }, 18000) : null;
+
+        fetch(AMY_API_BASE + '/quote', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
+          body: JSON.stringify({
+            clientId: 'amy-fitzpatrick',
+            prompt: promptLines.join('\n'),
+            zip: '29401'
+          }),
+          signal: controller ? controller.signal : undefined
+        })
+          .then(function (r) { return r.json().catch(function () { return {}; }); })
+          .then(function (data) {
+            if (seq !== amyRequestSeq) return;
+            amyInsightPending = false;
+            renderAmyInsightCards(cfg, data && data.ok ? data : null);
+          })
+          .catch(function () {
+            if (seq !== amyRequestSeq) return;
+            amyInsightPending = false;
+            renderAmyInsightCards(cfg, null);
+          })
+          .finally(function () {
+            if (timer) clearTimeout(timer);
+          });
+      }
+
       function renderAmySummaryCard() {
         var cfg = AMY_GOAL_COPY[amyState.goal] || AMY_GOAL_COPY['Buy a home'];
         if (amySummaryDl) {
@@ -2836,6 +3181,8 @@
           });
         }
         if (amyBenchmarkNote) amyBenchmarkNote.textContent = cfg.benchmark;
+        syncInsightDetails(amyReasoningDetails);
+        requestAmyAiReview(cfg);
       }
 
       function renderAmyView(view) {
@@ -3008,6 +3355,8 @@
             'Benchmark: ' + cfg.benchmark,
             'Preferred Contact: ' + amyState.contactMethod,
             'Timeline: ' + amyState.timeline,
+            'AI Market & Goal Check (' + amyLastInsight.source + '): ' + (amyLastInsight.alerts.length ? amyLastInsight.alerts.join(' | ') : 'No market conflicts flagged'),
+            'How the AI Scoped This: ' + amyLastInsight.trace.join(' | '),
             'Disclaimer: Personalized Charleston real estate guidance provided by Amy FitzPatrick; consultation does not constitute legal, tax, or mortgage advice.'
           ].join(' || ');
 

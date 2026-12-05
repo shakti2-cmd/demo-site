@@ -12,12 +12,12 @@
   <meta property="og:description" content="Professional, mobile-friendly websites built for small and medium-sized businesses - without expensive agency fees." />
   <meta property="og:url" content="https://noelayala.dev/" />
   <meta name="twitter:card" content="summary" />
-  <link rel="icon" type="image/png" sizes="32x32" href="/clients/noelayala-dev/favicon.png?v=0.155.0" />
-  <link rel="apple-touch-icon" sizes="180x180" href="/clients/noelayala-dev/apple-touch-icon.png?v=0.155.0" />
+  <link rel="icon" type="image/png" sizes="32x32" href="/clients/noelayala-dev/favicon.png?v=0.156.0" />
+  <link rel="apple-touch-icon" sizes="180x180" href="/clients/noelayala-dev/apple-touch-icon.png?v=0.156.0" />
   <link rel="preload" as="image" href="/clients/noelayala-dev/assets/logo-dark.png" type="image/png" />
   <link rel="preload" as="image" href="/clients/noelayala-dev/assets/logo-light.png" type="image/png" />
   <link id="hero-bg-preload" rel="preload" as="image" href="/clients/noelayala-dev/assets/1st_section_BG.webp" type="image/webp" />
-  <link rel="stylesheet" href="/clients/noelayala-dev/styles.css?v=0.155.0" />
+  <link rel="stylesheet" href="/clients/noelayala-dev/styles.css?v=0.156.0" />
 </head>
 <body>
 
@@ -30,7 +30,7 @@
           <img class="brand-logo brand-logo-light" src="/clients/noelayala-dev/assets/logo-light.png" alt="" width="76" height="30" decoding="async" />
         </span>
         <span>
-          <span class="brand-name-row">Noel Ayala <span class="brand-version" aria-label="Version 0.155.0">v0.155.0</span></span>
+          <span class="brand-name-row">Noel Ayala <span class="brand-version" aria-label="Version 0.156.0">v0.156.0</span></span>
           <span class="brand-sub">Small &amp; Medium Business Websites</span>
         </span>
       </a>
@@ -1893,7 +1893,7 @@
             </div>
           </div>
 
-          <!-- v0.155.0: AI Scope & Compliance Catcher + How the AI Scoped This -->
+          <!-- v0.156.0: AI Scope & Compliance Catcher + How the AI Scoped This -->
           <div class="ai-insight-stack">
             <section id="aiScopeCatcherCard" class="ai-insight-card ai-insight-card--scope" aria-labelledby="aiScopeCatcherTitle" hidden>
               <div class="ai-insight-head">
@@ -1918,8 +1918,11 @@
                 <h4 id="aiReasoningTraceTitle" class="ai-insight-title">How the AI Scoped This</h4>
                 <span class="ai-insight-pill">Transparent Price Trace</span>
               </div>
-              <ul id="aiReasoningTraceList" class="ai-insight-list"></ul>
-              <p id="aiInsightStatus" class="ai-insight-status" aria-live="polite"></p>
+              <details id="aiReasoningDetails" class="ai-insight-details" open>
+                <summary class="ai-insight-summary">View AI Price Breakdown &#9662;</summary>
+                <ul id="aiReasoningTraceList" class="ai-insight-list"></ul>
+                <p id="aiInsightStatus" class="ai-insight-status" aria-live="polite"></p>
+              </details>
             </section>
           </div>
 
@@ -1933,7 +1936,13 @@
           </div>
 
           <div class="ai-quote-footer ai-quote-footer--split">
-            <button id="aiStep4BackBtn" type="button" class="btn btn-secondary ai-cta-btn">&larr; Back</button>
+            <div class="ai-quote-footer-left">
+              <button id="aiStep4BackBtn" type="button" class="btn btn-secondary ai-cta-btn">&larr; Back</button>
+              <button id="aiCopySummaryBtn" type="button" class="btn ai-copy-summary-btn" aria-live="polite">
+                <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2"></rect><path d="M5 15H4a2 2 0 01-2-2V4a2 2 0 012-2h9a2 2 0 012 2v1"></path></svg>
+                <span id="aiCopySummaryLabel">Copy Summary</span>
+              </button>
+            </div>
             <button id="aiOpenProposalBtn" type="button" class="btn btn-primary ai-cta-btn">
               <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"></path><polyline points="22,6 12,13 2,6"></polyline></svg>
               <span>Request Formal Proposal</span>
@@ -2415,9 +2424,37 @@
             <div id="sjOutOfAreaNote" class="sj-out-of-area-note" hidden></div>
           </div>
 
-          <div class="sj-coord-box">
-            <span class="sj-coord-kicker">AI BOOKING COORDINATOR NOTES</span>
-            <ul id="sjCoordinatorNotes" class="sj-coord-list"></ul>
+          <!-- v0.156.0: SJ Notary Compliance Catcher + How the AI Scoped This Quote -->
+          <div class="demo-insight-stack sj-insight-stack">
+            <section id="sjScopeCatcherCard" class="demo-insight-card sj-insight-card sj-insight-card--scope" aria-labelledby="sjScopeCatcherTitle" hidden>
+              <div class="demo-insight-head">
+                <span class="demo-insight-icon" aria-hidden="true">
+                  <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path><line x1="12" y1="8" x2="12" y2="12"></line><line x1="12" y1="16" x2="12.01" y2="16"></line></svg>
+                </span>
+                <h4 id="sjScopeCatcherTitle" class="demo-insight-title">Texas Notary Compliance &amp; Scope Check</h4>
+                <span class="demo-insight-pill">Compliance Check</span>
+              </div>
+              <ul id="sjScopeCatcherList" class="demo-insight-list"></ul>
+              <button id="sjScopeFixWitnessBtn" type="button" class="demo-insight-fix-btn sj-insight-fix-btn" hidden>
+                <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2"></path><circle cx="8.5" cy="7" r="4"></circle><line x1="20" y1="8" x2="20" y2="14"></line><line x1="23" y1="11" x2="17" y2="11"></line></svg>
+                <span>Include Witness Coordination (+$35)</span>
+              </button>
+            </section>
+
+            <section id="sjReasoningTraceCard" class="demo-insight-card sj-insight-card sj-insight-card--trace" aria-labelledby="sjReasoningTraceTitle">
+              <div class="demo-insight-head">
+                <span class="demo-insight-icon" aria-hidden="true">
+                  <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="4" y1="21" x2="4" y2="14"></line><line x1="4" y1="10" x2="4" y2="3"></line><line x1="12" y1="21" x2="12" y2="12"></line><line x1="12" y1="8" x2="12" y2="3"></line><line x1="20" y1="21" x2="20" y2="16"></line><line x1="20" y1="12" x2="20" y2="3"></line><line x1="1" y1="14" x2="7" y2="14"></line><line x1="9" y1="8" x2="15" y2="8"></line><line x1="17" y1="16" x2="23" y2="16"></line></svg>
+                </span>
+                <h4 id="sjReasoningTraceTitle" class="demo-insight-title">How the AI Scoped This Quote</h4>
+                <span class="demo-insight-pill">Transparent Trace</span>
+              </div>
+              <details id="sjReasoningDetails" class="ai-insight-details" open>
+                <summary class="ai-insight-summary">View AI Price Breakdown &#9662;</summary>
+                <ul id="sjReasoningTraceList" class="demo-insight-list"></ul>
+                <p id="sjInsightStatus" class="demo-insight-status" aria-live="polite"></p>
+              </details>
+            </section>
           </div>
 
           <p class="sj-disclaimer">This is a preliminary estimate, not a confirmed appointment or final invoice. Final pricing and availability will be verified by SJ&rsquo;s Mobile Notary Services.</p>
@@ -2779,11 +2816,40 @@
                 This is an estimated quote based on the information you provided. Final pricing may vary after confirming the full scope, access, and any special requests.
               </div>
               <div id="mmReviewNote" class="mm-review-note" hidden></div>
-              <div id="mmCoordWrap" class="mm-coord-wrap" hidden>
-                <span class="mm-coord-kicker">AI Coordinator Notes</span>
-                <ul id="mmCoordinatorNotes" class="mm-coord-list"></ul>
-              </div>
             </div>
+          </div>
+
+          <!-- v0.156.0: Many Men Cleaning Scope Catcher + How the AI Scoped This Quote -->
+          <div class="demo-insight-stack mm-insight-stack">
+            <section id="mmScopeCatcherCard" class="demo-insight-card mm-insight-card mm-insight-card--scope" aria-labelledby="mmScopeCatcherTitle" hidden>
+              <div class="demo-insight-head">
+                <span class="demo-insight-icon" aria-hidden="true">
+                  <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path><line x1="12" y1="8" x2="12" y2="12"></line><line x1="12" y1="16" x2="12.01" y2="16"></line></svg>
+                </span>
+                <h4 id="mmScopeCatcherTitle" class="demo-insight-title">Cleaning Scope &amp; Prep Check</h4>
+                <span class="demo-insight-pill">Prep Check</span>
+              </div>
+              <ul id="mmScopeCatcherList" class="demo-insight-list"></ul>
+              <button id="mmScopeFixHeavyBtn" type="button" class="demo-insight-fix-btn mm-insight-fix-btn" hidden>
+                <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l1.9 5.8L20 11l-6.1 2.2L12 19l-1.9-5.8L4 11l6.1-2.2L12 3z"></path></svg>
+                <span>Upgrade to Heavier Cleaning</span>
+              </button>
+            </section>
+
+            <section id="mmReasoningTraceCard" class="demo-insight-card mm-insight-card mm-insight-card--trace" aria-labelledby="mmReasoningTraceTitle">
+              <div class="demo-insight-head">
+                <span class="demo-insight-icon" aria-hidden="true">
+                  <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="4" y1="21" x2="4" y2="14"></line><line x1="4" y1="10" x2="4" y2="3"></line><line x1="12" y1="21" x2="12" y2="12"></line><line x1="12" y1="8" x2="12" y2="3"></line><line x1="20" y1="21" x2="20" y2="16"></line><line x1="20" y1="12" x2="20" y2="3"></line><line x1="1" y1="14" x2="7" y2="14"></line><line x1="9" y1="8" x2="15" y2="8"></line><line x1="17" y1="16" x2="23" y2="16"></line></svg>
+                </span>
+                <h4 id="mmReasoningTraceTitle" class="demo-insight-title">How the AI Scoped This Quote</h4>
+                <span class="demo-insight-pill">Transparent Trace</span>
+              </div>
+              <details id="mmReasoningDetails" class="ai-insight-details" open>
+                <summary class="ai-insight-summary">View AI Price Breakdown &#9662;</summary>
+                <ul id="mmReasoningTraceList" class="demo-insight-list"></ul>
+                <p id="mmInsightStatus" class="demo-insight-status" aria-live="polite"></p>
+              </details>
+            </section>
           </div>
 
           <div id="mmQuoteActionErr" class="mm-error" role="alert" hidden></div>
@@ -3056,6 +3122,35 @@
             </aside>
           </div>
 
+          <!-- v0.156.0: Amy FitzPatrick Lowcountry Market Check + How the AI Scoped This Guidance -->
+          <div class="demo-insight-stack amy-insight-stack">
+            <section id="amyScopeCatcherCard" class="demo-insight-card amy-insight-card amy-insight-card--scope" aria-labelledby="amyScopeCatcherTitle" hidden>
+              <div class="demo-insight-head">
+                <span class="demo-insight-icon" aria-hidden="true">
+                  <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path><line x1="12" y1="8" x2="12" y2="12"></line><line x1="12" y1="16" x2="12.01" y2="16"></line></svg>
+                </span>
+                <h4 id="amyScopeCatcherTitle" class="demo-insight-title">Lowcountry Market &amp; Goal Check</h4>
+                <span class="demo-insight-pill">Market Check</span>
+              </div>
+              <ul id="amyScopeCatcherList" class="demo-insight-list"></ul>
+            </section>
+
+            <section id="amyReasoningTraceCard" class="demo-insight-card amy-insight-card amy-insight-card--trace" aria-labelledby="amyReasoningTraceTitle">
+              <div class="demo-insight-head">
+                <span class="demo-insight-icon" aria-hidden="true">
+                  <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="4" y1="21" x2="4" y2="14"></line><line x1="4" y1="10" x2="4" y2="3"></line><line x1="12" y1="21" x2="12" y2="12"></line><line x1="12" y1="8" x2="12" y2="3"></line><line x1="20" y1="21" x2="20" y2="16"></line><line x1="20" y1="12" x2="20" y2="3"></line><line x1="1" y1="14" x2="7" y2="14"></line><line x1="9" y1="8" x2="15" y2="8"></line><line x1="17" y1="16" x2="23" y2="16"></line></svg>
+                </span>
+                <h4 id="amyReasoningTraceTitle" class="demo-insight-title">How the AI Scoped This Guidance</h4>
+                <span class="demo-insight-pill">Transparent Trace</span>
+              </div>
+              <details id="amyReasoningDetails" class="ai-insight-details" open>
+                <summary class="ai-insight-summary">View AI Guidance Breakdown &#9662;</summary>
+                <ul id="amyReasoningTraceList" class="demo-insight-list"></ul>
+                <p id="amyInsightStatus" class="demo-insight-status" aria-live="polite"></p>
+              </details>
+            </section>
+          </div>
+
           <div class="amy-next-banner">
             <span class="amy-next-banner-icon" aria-hidden="true"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2"></rect><path d="M16 2v4M8 2v4M3 10h18"></path></svg></span>
             <div>
@@ -3164,6 +3259,6 @@
     <button type="button" class="mobile-pkg-cta" data-open-calendar>Book Call</button>
   </aside>
 
-  <script src="/clients/noelayala-dev/app.js?v=0.155.0"></script>
+  <script src="/clients/noelayala-dev/app.js?v=0.156.0"></script>
 </body>
 </html>
