@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 52" width="240" height="52">
+  <rect x="2" y="4" width="44" height="44" rx="11" fill="#166534"/>
+  <path d="M10 31h19V18H10z" fill="#FFFFFF"/>
+  <path d="M29 22h7l4 5v4H29z" fill="#D97706"/>
+  <circle cx="17" cy="34" r="3.5" fill="#0F172A" stroke="#FFFFFF" stroke-width="1.5"/>
+  <circle cx="34" cy="34" r="3.5" fill="#0F172A" stroke="#FFFFFF" stroke-width="1.5"/>
+  <text x="58" y="25" font-family="system-ui,-apple-system,Segoe UI,sans-serif" font-size="19" font-weight="800" fill="#0F172A">APEX HAUL</text>
+  <text x="58" y="41" font-family="system-ui,-apple-system,Segoe UI,sans-serif" font-size="11" font-weight="700" letter-spacing="1.4" fill="#166534">JUNK REMOVAL • PHOENIX</text>
+</svg>

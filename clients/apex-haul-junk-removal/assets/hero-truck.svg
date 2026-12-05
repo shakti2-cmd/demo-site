@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 380" width="640" height="380">
+  <defs>
+    <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#0F172A"/>
+      <stop offset="100%" stop-color="#1E293B"/>
+    </linearGradient>
+    <linearGradient id="box" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#166534"/>
+      <stop offset="100%" stop-color="#14532D"/>
+    </linearGradient>
+  </defs>
+  <rect width="640" height="380" rx="20" fill="url(#sky)"/>
+  <circle cx="540" cy="86" r="46" fill="#D97706" opacity=".22"/>
+  <circle cx="540" cy="86" r="28" fill="#F59E0B" opacity=".5"/>
+  <path d="M0 300h640v80H0z" fill="#0B1220"/>
+  <path d="M24 334h64M130 334h64M236 334h64M342 334h64M448 334h64M554 334h64" stroke="#D97706" stroke-width="4" stroke-linecap="round" opacity=".55"/>
+  <rect x="82" y="126" width="318" height="154" rx="14" fill="url(#box)" stroke="#22C55E" stroke-width="2" stroke-opacity=".35"/>
+  <text x="116" y="192" font-family="system-ui,sans-serif" font-size="34" font-weight="800" fill="#FFFFFF">APEX HAUL</text>
+  <text x="116" y="224" font-family="system-ui,sans-serif" font-size="16" font-weight="700" letter-spacing="2" fill="#FCD34D">16-FT BOX TRUCK • PHOENIX, AZ</text>
+  <rect x="116" y="242" width="144" height="22" rx="11" fill="#D97706"/>
+  <text x="132" y="257" font-family="system-ui,sans-serif" font-size="11" font-weight="800" fill="#0F172A">SAME-DAY DISPATCH</text>
+  <path d="M400 176h104l48 52v52H400z" fill="#F8FAFC"/>
+  <path d="M420 192h74l32 34h-106z" fill="#0F172A" opacity=".82"/>
+  <rect x="400" y="256" width="152" height="14" fill="#D97706"/>
+  <circle cx="176" cy="288" r="32" fill="#0F172A" stroke="#E2E8F0" stroke-width="6"/>
+  <circle cx="176" cy="288" r="11" fill="#D97706"/>
+  <circle cx="468" cy="288" r="32" fill="#0F172A" stroke="#E2E8F0" stroke-width="6"/>
+  <circle cx="468" cy="288" r="11" fill="#D97706"/>
+</svg>

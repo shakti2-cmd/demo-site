@@ -306,7 +306,14 @@ function doPost(e) {
     const zip = String(payload.zip || "").trim();
     const pinnedCoords = String(payload.pinnedCoords || "").trim();
     const mapsQuery = String(payload.mapsQuery || "").trim();
-    const summary = String(payload.summary || "").trim();
+    const imageBase64 = String(payload.imageBase64 || "").trim();
+    const imageMimeType = String(payload.imageMimeType || "image/jpeg").trim();
+    const imageFilename = String(payload.imageFilename || "lead-photo.jpg").trim();
+    const driveFolderPath = String(
+      payload.driveFolderPath ||
+        "04_website_factory/_websites/00_demo-sites/clients/apex-haul-junk-removal/lead-photos"
+    ).trim();
+    let summary = String(payload.summary || "").trim();
     const estimateRange = String(payload.estimateRange || "").trim();
     const grandTotal = String(payload.grandTotal || payload.estimateRange || "").trim();
     const preferredWindow = String(payload.preferredWindow || "").trim();
@@ -327,6 +334,69 @@ function doPost(e) {
 
     const tz = Session.getScriptTimeZone() || "UTC";
     const timestamp = Utilities.formatDate(new Date(), tz, "yyyy-MM-dd HH:mm:ss");
+    const dateStamp = Utilities.formatDate(new Date(), tz, "yyyy-MM-dd");
+
+    // v0.162.0: File uploaded lead photo + Lead-Summary.txt into Google Drive per-lead subfolder
+    let photoBlob = null;
+    let driveFolderUrl = "";
+    if (imageBase64) {
+      try {
+        const cleanB64 = imageBase64.replace(/^data:[^;]+;base64,/, "");
+        const bytes = Utilities.base64Decode(cleanB64);
+        const safeFileName = imageFilename.replace(/[^a-zA-Z0-9._-]/g, "_") || "lead-photo.jpg";
+        photoBlob = Utilities.newBlob(bytes, imageMimeType || "image/jpeg", safeFileName);
+
+        const segments = driveFolderPath
+          .split("/")
+          .map(function (s) { return s.trim(); })
+          .filter(Boolean);
+        const rootPhotosFolder = getOrCreateNestedFolder_(
+          segments.length
+            ? segments
+            : ["04_website_factory", "_websites", "00_demo-sites", "clients", "apex-haul-junk-removal", "lead-photos"]
+        );
+        const sanitizeFolderPart = function (v) {
+          return String(v || "").replace(/[\\/:*?"<>|]+/g, "-").replace(/\s+/g, " ").trim().slice(0, 60);
+        };
+        const subName =
+          dateStamp +
+          " — " +
+          (sanitizeFolderPart(name) || "Client Lead") +
+          (grandTotal ? " (" + sanitizeFolderPart(grandTotal) + ")" : "");
+        const leadFolder = rootPhotosFolder.createFolder(subName);
+        leadFolder.createFile(photoBlob);
+
+        const txtContent = [
+          "Lead Summary — " + timestamp,
+          "========================================",
+          "Name: " + (name || "N/A"),
+          "Phone: " + (phone || "N/A"),
+          "Email: " + (email || "N/A"),
+          "Location / Timezone: " + (zip || "N/A"),
+          pinnedCoords ? "Pinned Coords: " + pinnedCoords : "",
+          "Preferred Window: " + (preferredWindow || "N/A"),
+          "Estimate: " + (estimateRange || "N/A"),
+          "Grand Total: " + (grandTotal || "N/A"),
+          "",
+          "Summary:",
+          summary || "N/A",
+          "",
+          "AI Notes / Guidance:",
+          aiNotes || "N/A",
+        ].filter(function (line, idx) { return line !== "" || idx >= 10; }).join("\n");
+        leadFolder.createFile("Lead-Summary.txt", txtContent, MimeType.PLAIN_TEXT);
+
+        try {
+          leadFolder.setSharing(DriveApp.Access.ANYONE_WITH_LINK, DriveApp.Permission.VIEW);
+        } catch (shareErr) {
+          Logger.log("Drive folder public link skipped: " + shareErr);
+        }
+        driveFolderUrl = leadFolder.getUrl();
+        summary = (summary ? summary + "\n" : "") + "Drive Photo Folder: " + driveFolderUrl;
+      } catch (driveErr) {
+        Logger.log("Drive photo filing skipped/failed: " + driveErr);
+      }
+    }
 
     const rowValues = [
       timestamp,
@@ -472,33 +542,70 @@ function doPost(e) {
           tgLines.push("");
           tgLines.push("⚠️ <b>Scope Flag:</b> " + escapeHtml_(scopeFlag));
         }
+        if (driveFolderUrl) {
+          tgLines.push('📁 <a href="' + escapeHtml_(driveFolderUrl) + '">Lead Photo Folder in Drive</a>');
+        }
         tgLines.push("");
         tgLines.push("<i>Sheet Row #" + appendedRow + " • Full AI trace in Col J</i>");
 
-        const tgBody = {
-          chat_id: chatId,
-          text: tgLines.join("\n"),
-          parse_mode: "HTML",
-          disable_web_page_preview: true,
-        };
+        const fullHtmlText = tgLines.join("\n");
+        const inlineRows = [];
         const mapDest = pinnedCoords || mapsQuery || zip;
         if (mapDest && mapDest !== "N/A") {
-          tgBody.reply_markup = {
-            inline_keyboard: [[{
-              text: "📍 Open Client Location in Google Maps",
-              url: "https://www.google.com/maps/search/?api=1&query=" + encodeURIComponent(mapDest),
-            }]],
-          };
+          inlineRows.push([{
+            text: "📍 Open Client Location in Google Maps",
+            url: "https://www.google.com/maps/search/?api=1&query=" + encodeURIComponent(mapDest),
+          }]);
+        }
+        if (driveFolderUrl) {
+          inlineRows.push([{
+            text: "📁 Open Lead Folder in Drive",
+            url: driveFolderUrl,
+          }]);
         }
 
-        const tgUrl = "https://api.telegram.org/bot" + encodeURIComponent(botToken) + "/sendMessage";
-        const tgResp = UrlFetchApp.fetch(tgUrl, {
-          method: "post",
-          contentType: "application/json",
-          payload: JSON.stringify(tgBody),
-          muteHttpExceptions: true,
-        });
-        telegramSent = tgResp.getResponseCode() >= 200 && tgResp.getResponseCode() < 300;
+        if (photoBlob) {
+          let caption = fullHtmlText;
+          if (caption.length > 1000) {
+            caption = caption.slice(0, 960).replace(/<[^>]*$/, "") + "\n…<i>(full details in Drive/Sheet)</i>";
+          }
+          const photoPayload = {
+            chat_id: chatId,
+            photo: photoBlob,
+            caption: caption,
+            parse_mode: "HTML",
+          };
+          if (inlineRows.length) {
+            photoPayload.reply_markup = JSON.stringify({ inline_keyboard: inlineRows });
+          }
+          const tgPhotoUrl = "https://api.telegram.org/bot" + encodeURIComponent(botToken) + "/sendPhoto";
+          const tgPhotoResp = UrlFetchApp.fetch(tgPhotoUrl, {
+            method: "post",
+            payload: photoPayload,
+            muteHttpExceptions: true,
+          });
+          telegramSent = tgPhotoResp.getResponseCode() >= 200 && tgPhotoResp.getResponseCode() < 300;
+        }
+
+        if (!telegramSent) {
+          const tgBody = {
+            chat_id: chatId,
+            text: fullHtmlText,
+            parse_mode: "HTML",
+            disable_web_page_preview: true,
+          };
+          if (inlineRows.length) {
+            tgBody.reply_markup = { inline_keyboard: inlineRows };
+          }
+          const tgUrl = "https://api.telegram.org/bot" + encodeURIComponent(botToken) + "/sendMessage";
+          const tgResp = UrlFetchApp.fetch(tgUrl, {
+            method: "post",
+            contentType: "application/json",
+            payload: JSON.stringify(tgBody),
+            muteHttpExceptions: true,
+          });
+          telegramSent = tgResp.getResponseCode() >= 200 && tgResp.getResponseCode() < 300;
+        }
       }
     } catch (tgErr) {
       Logger.log("Telegram ping skipped/failed: " + tgErr);
@@ -507,12 +614,24 @@ function doPost(e) {
     return jsonResponse({
       ok: true,
       row: appendedRow,
+      driveFolderUrl: driveFolderUrl,
       emailSent: emailSent,
       telegramSent: telegramSent,
     });
   } catch (err) {
     return jsonResponse({ ok: false, error: String(err && err.message ? err.message : err) });
   }
+}
+
+function getOrCreateNestedFolder_(pathSegments) {
+  let current = DriveApp.getRootFolder();
+  for (let i = 0; i < pathSegments.length; i++) {
+    const seg = String(pathSegments[i] || "").trim();
+    if (!seg) continue;
+    const it = current.getFoldersByName(seg);
+    current = it.hasNext() ? it.next() : current.createFolder(seg);
+  }
+  return current;
 }
 
 function escapeFormula_(value) {
