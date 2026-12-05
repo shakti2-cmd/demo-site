@@ -12,12 +12,12 @@
   <meta property="og:description" content="Professional, mobile-friendly websites built for small and medium-sized businesses - without expensive agency fees." />
   <meta property="og:url" content="https://noelayala.dev/" />
   <meta name="twitter:card" content="summary" />
-  <link rel="icon" type="image/png" sizes="32x32" href="/clients/noelayala-dev/favicon.png?v=0.156.0" />
-  <link rel="apple-touch-icon" sizes="180x180" href="/clients/noelayala-dev/apple-touch-icon.png?v=0.156.0" />
+  <link rel="icon" type="image/png" sizes="32x32" href="/clients/noelayala-dev/favicon.png?v=0.157.0" />
+  <link rel="apple-touch-icon" sizes="180x180" href="/clients/noelayala-dev/apple-touch-icon.png?v=0.157.0" />
   <link rel="preload" as="image" href="/clients/noelayala-dev/assets/logo-dark.png" type="image/png" />
   <link rel="preload" as="image" href="/clients/noelayala-dev/assets/logo-light.png" type="image/png" />
   <link id="hero-bg-preload" rel="preload" as="image" href="/clients/noelayala-dev/assets/1st_section_BG.webp" type="image/webp" />
-  <link rel="stylesheet" href="/clients/noelayala-dev/styles.css?v=0.156.0" />
+  <link rel="stylesheet" href="/clients/noelayala-dev/styles.css?v=0.157.0" />
 </head>
 <body>
 
@@ -30,7 +30,7 @@
           <img class="brand-logo brand-logo-light" src="/clients/noelayala-dev/assets/logo-light.png" alt="" width="76" height="30" decoding="async" />
         </span>
         <span>
-          <span class="brand-name-row">Noel Ayala <span class="brand-version" aria-label="Version 0.156.0">v0.156.0</span></span>
+          <span class="brand-name-row">Noel Ayala <span class="brand-version" aria-label="Version 0.157.0">v0.157.0</span></span>
           <span class="brand-sub">Small &amp; Medium Business Websites</span>
         </span>
       </a>
@@ -1893,7 +1893,7 @@
             </div>
           </div>
 
-          <!-- v0.156.0: AI Scope & Compliance Catcher + How the AI Scoped This -->
+          <!-- v0.157.0: AI Scope & Compliance Catcher + How the AI Scoped This -->
           <div class="ai-insight-stack">
             <section id="aiScopeCatcherCard" class="ai-insight-card ai-insight-card--scope" aria-labelledby="aiScopeCatcherTitle" hidden>
               <div class="ai-insight-head">
@@ -2219,8 +2219,31 @@
               <input id="sjZipInput" class="sj-input sj-input--icon" type="text" inputmode="numeric" pattern="[0-9]{5}" maxlength="5" placeholder="Enter ZIP code (e.g., 77002)" autocomplete="postal-code" />
             </div>
             <div class="sj-zip-helper-row">
-              <span class="sj-field-hint">We only need your ZIP code for an initial travel estimate.</span>
-              <button type="button" id="sjSampleZipBtn" class="sj-sample-zip-btn">Use Sample Houston ZIP (77002)</button>
+              <span class="sj-field-hint">Enter a 5-digit ZIP, tap the map, or use GPS to calculate exact km travel distance.</span>
+            </div>
+
+            <!-- v0.157.0: Interactive Pin-Drop Map & km Distance Calculator -->
+            <div class="demo-map-card sj-map-card">
+              <div class="demo-map-actions">
+                <button type="button" id="sjUseGpsBtn" class="demo-map-btn demo-map-btn--primary">
+                  <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"></circle><path d="M12 2v3M12 19v3M2 12h3M19 12h3"></path><circle cx="12" cy="12" r="7"></circle></svg>
+                  <span>Use My Current Location</span>
+                </button>
+                <button type="button" id="sjFindOnMapBtn" class="demo-map-btn">
+                  <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s7-5.7 7-11a7 7 0 10-14 0c0 5.3 7 11 7 11z"></path><circle cx="12" cy="10" r="2.5"></circle></svg>
+                  <span>Pin Address / ZIP</span>
+                </button>
+                <button type="button" id="sjSampleZipBtn" class="demo-map-btn demo-map-btn--ghost">Sample Houston 77002</button>
+              </div>
+              <div id="sjLocationMap" class="demo-map-canvas" role="region" aria-label="Interactive Houston signing location map"></div>
+              <div id="sjDistanceBar" class="demo-distance-bar">
+                <div class="demo-distance-copy">
+                  <span class="demo-distance-base">Base: <strong id="sjDistanceBaseName">Downtown Houston, TX</strong></span>
+                  <span id="sjDistanceKm" class="demo-distance-km">Tap map, drag pin, or enter ZIP for km distance</span>
+                </div>
+                <span id="sjDistanceTierPill" class="demo-distance-pill">0&ndash;32 km: $65.00</span>
+              </div>
+              <p id="sjMapStatus" class="demo-map-status" aria-live="polite"></p>
             </div>
           </div>
         </section>
@@ -2424,7 +2447,7 @@
             <div id="sjOutOfAreaNote" class="sj-out-of-area-note" hidden></div>
           </div>
 
-          <!-- v0.156.0: SJ Notary Compliance Catcher + How the AI Scoped This Quote -->
+          <!-- v0.157.0: SJ Notary Compliance Catcher + How the AI Scoped This Quote -->
           <div class="demo-insight-stack sj-insight-stack">
             <section id="sjScopeCatcherCard" class="demo-insight-card sj-insight-card sj-insight-card--scope" aria-labelledby="sjScopeCatcherTitle" hidden>
               <div class="demo-insight-head">
@@ -2714,7 +2737,6 @@
                 <span class="mm-input-lead-icon" aria-hidden="true"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 21s7-5.7 7-11a7 7 0 10-14 0c0 5.3 7 11 7 11z"></path><circle cx="12" cy="10" r="2.5"></circle></svg></span>
                 <input id="mmLocationInput" class="mm-input mm-input--icon" type="text" placeholder="Enter your address or ZIP code" autocomplete="postal-code" />
               </div>
-              <button type="button" id="mmSampleZipBtn" class="mm-sample-zip-btn">Use Sample Atlanta ZIP (30301)</button>
             </div>
 
             <div class="mm-q-block">
@@ -2724,6 +2746,30 @@
               </label>
               <input id="mmDateInput" class="mm-input" type="date" />
             </div>
+          </div>
+
+          <!-- v0.157.0: Interactive Pin-Drop Map & km Distance Calculator -->
+          <div class="demo-map-card mm-map-card">
+            <div class="demo-map-actions">
+              <button type="button" id="mmUseGpsBtn" class="demo-map-btn demo-map-btn--primary">
+                <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"></circle><path d="M12 2v3M12 19v3M2 12h3M19 12h3"></path><circle cx="12" cy="12" r="7"></circle></svg>
+                <span>Use My Current Location</span>
+              </button>
+              <button type="button" id="mmFindOnMapBtn" class="demo-map-btn">
+                <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s7-5.7 7-11a7 7 0 10-14 0c0 5.3 7 11 7 11z"></path><circle cx="12" cy="10" r="2.5"></circle></svg>
+                <span>Pin Address / ZIP</span>
+              </button>
+              <button type="button" id="mmSampleZipBtn" class="demo-map-btn demo-map-btn--ghost">Sample Atlanta 30301</button>
+            </div>
+            <div id="mmLocationMap" class="demo-map-canvas" role="region" aria-label="Interactive Metro Atlanta cleaning location map"></div>
+            <div id="mmDistanceBar" class="demo-distance-bar">
+              <div class="demo-distance-copy">
+                <span class="demo-distance-base">Base: <strong id="mmDistanceBaseName">Downtown Atlanta, GA</strong></span>
+                <span id="mmDistanceKm" class="demo-distance-km">Tap map, drag pin, or enter address/ZIP for km distance</span>
+              </div>
+              <span id="mmDistanceTierPill" class="demo-distance-pill">0&ndash;25 km: $0.00</span>
+            </div>
+            <p id="mmMapStatus" class="demo-map-status" aria-live="polite"></p>
           </div>
 
           <div class="mm-q-block">
@@ -2819,7 +2865,7 @@
             </div>
           </div>
 
-          <!-- v0.156.0: Many Men Cleaning Scope Catcher + How the AI Scoped This Quote -->
+          <!-- v0.157.0: Many Men Cleaning Scope Catcher + How the AI Scoped This Quote -->
           <div class="demo-insight-stack mm-insight-stack">
             <section id="mmScopeCatcherCard" class="demo-insight-card mm-insight-card mm-insight-card--scope" aria-labelledby="mmScopeCatcherTitle" hidden>
               <div class="demo-insight-head">
@@ -3122,7 +3168,7 @@
             </aside>
           </div>
 
-          <!-- v0.156.0: Amy FitzPatrick Lowcountry Market Check + How the AI Scoped This Guidance -->
+          <!-- v0.157.0: Amy FitzPatrick Lowcountry Market Check + How the AI Scoped This Guidance -->
           <div class="demo-insight-stack amy-insight-stack">
             <section id="amyScopeCatcherCard" class="demo-insight-card amy-insight-card amy-insight-card--scope" aria-labelledby="amyScopeCatcherTitle" hidden>
               <div class="demo-insight-head">
@@ -3259,6 +3305,6 @@
     <button type="button" class="mobile-pkg-cta" data-open-calendar>Book Call</button>
   </aside>
 
-  <script src="/clients/noelayala-dev/app.js?v=0.156.0"></script>
+  <script src="/clients/noelayala-dev/app.js?v=0.157.0"></script>
 </body>
 </html>

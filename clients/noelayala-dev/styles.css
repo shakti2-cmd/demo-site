@@ -6594,6 +6594,187 @@ a {
   }
 }
 
+/* v0.157.0: Interactive Pin-Drop Map, GPS Locator & km Distance Readout (SJ Notary & Many Men) */
+.demo-map-card {
+  margin-top: 0.75rem;
+  padding: 0.85rem;
+  border-radius: 12px;
+  border: 1px solid #CBD5E1;
+  background: #F8FAFC;
+  display: flex;
+  flex-direction: column;
+  gap: 0.65rem;
+}
+
+.sj-map-card {
+  border-color: rgba(8, 38, 66, 0.24);
+  background: #F8FAFC;
+}
+
+.mm-map-card {
+  margin-top: 0;
+  border-color: rgba(242, 140, 40, 0.38);
+  background: #FFFBF5;
+}
+
+.demo-map-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.demo-map-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.4rem;
+  min-height: 44px;
+  padding: 0.48rem 0.85rem;
+  border-radius: 9px;
+  font-size: 0.82rem;
+  font-weight: 700;
+  cursor: pointer;
+  border: 1px solid #CBD5E1;
+  background: #FFFFFF;
+  color: #0F172A;
+  transition: background 0.16s ease, border-color 0.16s ease;
+}
+
+.demo-map-btn:hover {
+  background: #F1F5F9;
+}
+
+.demo-map-btn:disabled {
+  opacity: 0.65;
+  cursor: wait;
+}
+
+.sj-map-card .demo-map-btn--primary {
+  background: #082642;
+  color: #FFFFFF;
+  border-color: #082642;
+}
+
+.sj-map-card .demo-map-btn--primary:hover {
+  background: #0D3A64;
+}
+
+.mm-map-card .demo-map-btn--primary {
+  background: #F28C28;
+  color: #111827;
+  border-color: #D97706;
+}
+
+.mm-map-card .demo-map-btn--primary:hover {
+  background: #EA580C;
+  color: #FFFFFF;
+}
+
+.demo-map-btn--ghost {
+  background: transparent;
+  color: #475569;
+  font-weight: 600;
+}
+
+.demo-map-canvas {
+  width: 100%;
+  height: 220px;
+  border-radius: 10px;
+  border: 1px solid #CBD5E1;
+  background: #E2E8F0;
+  overflow: hidden;
+  z-index: 1;
+}
+
+.demo-distance-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 0.55rem;
+  padding: 0.6rem 0.78rem;
+  border-radius: 9px;
+  background: #FFFFFF;
+  border: 1px solid #E2E8F0;
+}
+
+.demo-distance-copy {
+  display: flex;
+  flex-direction: column;
+  gap: 0.14rem;
+  font-size: 0.8rem;
+  color: #334155;
+}
+
+.demo-distance-base {
+  font-size: 0.74rem;
+  color: #64748B;
+}
+
+.demo-distance-km {
+  font-weight: 700;
+  color: #0F172A;
+}
+
+.demo-distance-pill {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.28rem 0.7rem;
+  border-radius: 999px;
+  font-size: 0.75rem;
+  font-weight: 800;
+  white-space: nowrap;
+}
+
+.sj-map-card .demo-distance-pill {
+  background: rgba(8, 38, 66, 0.1);
+  color: #082642;
+  border: 1px solid rgba(8, 38, 66, 0.25);
+}
+
+.mm-map-card .demo-distance-pill {
+  background: #FFF7ED;
+  color: #9A3412;
+  border: 1px solid rgba(242, 140, 40, 0.45);
+}
+
+.demo-distance-pill.is-manual {
+  background: #FEF2F2;
+  color: #9B111E;
+  border-color: rgba(155, 17, 30, 0.35);
+}
+
+.demo-map-status {
+  margin: 0;
+  font-size: 0.75rem;
+  color: #475569;
+  line-height: 1.4;
+}
+
+.demo-map-status:empty {
+  display: none;
+}
+
+.demo-map-status.is-error {
+  color: #B91C1C;
+  font-weight: 600;
+}
+
+@media (max-width: 767px) {
+  .demo-map-actions {
+    flex-direction: column;
+  }
+
+  .demo-map-btn {
+    width: 100%;
+  }
+
+  .demo-distance-bar {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+}
+
 /* Icon-Prefixed Inputs (Guaranteed >= 2.65rem Left Padding Across States) */
 #aiQuoteModal .ai-input-icon-wrap {
   position: relative;

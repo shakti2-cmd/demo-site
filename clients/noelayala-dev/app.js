@@ -482,6 +482,307 @@
       detailsEl.open = typeof window !== 'undefined' ? window.innerWidth > 767 : true;
     }
 
+    // v0.157.0: Lazy Leaflet + OpenStreetMap Pin-Drop Map, GPS & km Distance Helpers
+    var DEMO_BASES_CACHE = {
+      'sj-notary': { baseLocation: 'Downtown Houston, TX', baseCoords: '29.7604,-95.3698', lat: 29.7604, lng: -95.3698 },
+      'many-men': { baseLocation: 'Downtown Atlanta, GA', baseCoords: '33.7490,-84.3880', lat: 33.7490, lng: -84.3880 }
+    };
+    var demoBasesPromise = null;
+    var leafletLoadPromise = null;
+    var COMMON_ZIP_COORDS = {
+      // Greater Houston
+      '77002': [29.7568, -95.3657], '77004': [29.7261, -95.3635], '77005': [29.7174, -95.4240],
+      '77006': [29.7408, -95.3913], '77007': [29.7722, -95.4090], '77008': [29.7995, -95.4083],
+      '77019': [29.7524, -95.4088], '77024': [29.7720, -95.5150], '77030': [29.7079, -95.4018],
+      '77056': [29.7478, -95.4694], '77057': [29.7440, -95.4890], '77077': [29.7470, -95.6160],
+      '77079': [29.7730, -95.6020], '77339': [30.0447, -95.1977], '77379': [30.0258, -95.5305],
+      '77380': [30.1558, -95.4694], '77401': [29.7058, -95.4588], '77429': [29.9746, -95.6579],
+      '77449': [29.8355, -95.7361], '77459': [29.5635, -95.5608], '77478': [29.6225, -95.6144],
+      '77479': [29.5750, -95.6410], '77494': [29.7438, -95.8058], '77546': [29.5294, -95.2010],
+      '77573': [29.5074, -95.0949], '77584': [29.5553, -95.3522],
+      // Metro Atlanta
+      '30301': [33.7490, -84.3880], '30303': [33.7550, -84.3900], '30305': [33.8315, -84.3860],
+      '30306': [33.7826, -84.3536], '30307': [33.7654, -84.3360], '30308': [33.7717, -84.3812],
+      '30309': [33.7980, -84.3880], '30312': [33.7457, -84.3712], '30318': [33.7891, -84.4426],
+      '30319': [33.8732, -84.3316], '30324': [33.8211, -84.3611], '30326': [33.8505, -84.3627],
+      '30327': [33.8648, -84.4269], '30328': [33.9242, -84.3802], '30338': [33.9462, -84.3346],
+      '30339': [33.8780, -84.4620], '30342': [33.8886, -84.3792], '30004': [34.1290, -84.2940],
+      '30005': [34.0790, -84.2220], '30009': [34.0754, -84.2941], '30022': [34.0170, -84.2190],
+      '30030': [33.7748, -84.2963], '30033': [33.8165, -84.2874], '30060': [33.9526, -84.5499],
+      '30062': [34.0068, -84.4844], '30067': [33.9302, -84.4765], '30075': [34.0345, -84.3616],
+      '30080': [33.8839, -84.5144], '30092': [33.9631, -84.2215], '30096': [34.0029, -84.1446],
+      '30269': [33.3968, -84.5958]
+    };
+
+    function parseLatLng(str, fallbackLat, fallbackLng) {
+      var parts = String(str || '').split(',');
+      var lat = Number(parts[0]);
+      var lng = Number(parts[1]);
+      if (isFinite(lat) && isFinite(lng) && parts.length === 2) return { lat: lat, lng: lng };
+      return { lat: fallbackLat, lng: fallbackLng };
+    }
+
+    function haversineKm(lat1, lng1, lat2, lng2) {
+      var toRad = Math.PI / 180;
+      var dLat = (lat2 - lat1) * toRad;
+      var dLng = (lng2 - lng1) * toRad;
+      var a = Math.sin(dLat / 2) * Math.sin(dLat / 2) +
+        Math.cos(lat1 * toRad) * Math.cos(lat2 * toRad) *
+        Math.sin(dLng / 2) * Math.sin(dLng / 2);
+      return 6371 * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+    }
+
+    function estimateDrivingKm(baseLat, baseLng, custLat, custLng) {
+      return Math.round(haversineKm(baseLat, baseLng, custLat, custLng) * 1.25 * 10) / 10;
+    }
+
+    function fetchDemoBasesOnce() {
+      if (demoBasesPromise) return demoBasesPromise;
+      demoBasesPromise = fetch('https://api.noelayala.dev/demo-bases', { headers: { Accept: 'application/json' } })
+        .then(function (r) { return r.json().catch(function () { return {}; }); })
+        .then(function (data) {
+          if (data && data.ok && data.bases) {
+            ['sj-notary', 'many-men'].forEach(function (id) {
+              var b = data.bases[id];
+              if (b && b.baseCoords) {
+                var ll = parseLatLng(b.baseCoords, DEMO_BASES_CACHE[id].lat, DEMO_BASES_CACHE[id].lng);
+                DEMO_BASES_CACHE[id] = {
+                  baseLocation: b.baseLocation || DEMO_BASES_CACHE[id].baseLocation,
+                  baseCoords: ll.lat + ',' + ll.lng,
+                  lat: ll.lat,
+                  lng: ll.lng
+                };
+              }
+            });
+          }
+          return DEMO_BASES_CACHE;
+        })
+        .catch(function () { return DEMO_BASES_CACHE; });
+      return demoBasesPromise;
+    }
+
+    function loadLeafletOnce() {
+      if (window.L && typeof window.L.map === 'function') return Promise.resolve(window.L);
+      if (leafletLoadPromise) return leafletLoadPromise;
+      leafletLoadPromise = new Promise(function (resolve, reject) {
+        if (!document.querySelector('link[data-leaflet-css]')) {
+          var link = document.createElement('link');
+          link.rel = 'stylesheet';
+          link.href = 'https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css';
+          link.setAttribute('data-leaflet-css', '1');
+          document.head.appendChild(link);
+        }
+        var loadScript = function (src, onFail) {
+          var s = document.createElement('script');
+          s.src = src;
+          s.async = true;
+          s.onload = function () {
+            if (window.L && typeof window.L.map === 'function') resolve(window.L);
+            else if (onFail) onFail();
+            else reject(new Error('Leaflet unavailable'));
+          };
+          s.onerror = function () {
+            if (onFail) onFail();
+            else reject(new Error('Leaflet load failed'));
+          };
+          document.head.appendChild(s);
+        };
+        loadScript('https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js', function () {
+          loadScript('https://unpkg.com/leaflet@1.9.4/dist/leaflet.js', null);
+        });
+      });
+      return leafletLoadPromise;
+    }
+
+    function geocodeQueryToCoords(rawQuery) {
+      var q = String(rawQuery || '').trim();
+      var zipM = q.match(/\b(\d{5})\b/);
+      if (zipM && COMMON_ZIP_COORDS[zipM[1]] && q.replace(/\D/g, '') === zipM[1]) {
+        var c = COMMON_ZIP_COORDS[zipM[1]];
+        return Promise.resolve({ lat: c[0], lng: c[1], zip: zipM[1], label: zipM[1] });
+      }
+      var url = 'https://nominatim.openstreetmap.org/search?format=json&limit=1&countrycodes=us&addressdetails=1&q=' + encodeURIComponent(q);
+      return fetch(url, { headers: { Accept: 'application/json' } })
+        .then(function (r) { return r.json().catch(function () { return []; }); })
+        .then(function (arr) {
+          if (Array.isArray(arr) && arr.length) {
+            var hit = arr[0];
+            var lat = Number(hit.lat);
+            var lng = Number(hit.lon);
+            var post = hit.address && hit.address.postcode ? String(hit.address.postcode).slice(0, 5) : (zipM ? zipM[1] : '');
+            if (isFinite(lat) && isFinite(lng)) {
+              return { lat: lat, lng: lng, zip: post, label: hit.display_name || q };
+            }
+          }
+          if (zipM && COMMON_ZIP_COORDS[zipM[1]]) {
+            var fc = COMMON_ZIP_COORDS[zipM[1]];
+            return { lat: fc[0], lng: fc[1], zip: zipM[1], label: zipM[1] };
+          }
+          return null;
+        })
+        .catch(function () {
+          if (zipM && COMMON_ZIP_COORDS[zipM[1]]) {
+            var fc = COMMON_ZIP_COORDS[zipM[1]];
+            return { lat: fc[0], lng: fc[1], zip: zipM[1], label: zipM[1] };
+          }
+          return null;
+        });
+    }
+
+    function createDemoMapController(opts) {
+      var map = null;
+      var baseMarker = null;
+      var custMarker = null;
+      var routeLine = null;
+      var baseInfo = DEMO_BASES_CACHE[opts.clientId];
+
+      function setStatus(msg, isErr) {
+        if (!opts.statusEl) return;
+        opts.statusEl.textContent = msg || '';
+        opts.statusEl.classList.toggle('is-error', Boolean(isErr));
+      }
+
+      function updateReadout(km) {
+        if (opts.baseNameEl) opts.baseNameEl.textContent = baseInfo.baseLocation;
+        if (km == null || !isFinite(km)) {
+          if (opts.kmEl) opts.kmEl.textContent = opts.emptyHint;
+          if (opts.pillEl) {
+            opts.pillEl.textContent = opts.defaultPill;
+            opts.pillEl.classList.remove('is-manual');
+          }
+          return;
+        }
+        if (opts.kmEl) opts.kmEl.textContent = km.toFixed(1) + ' km from ' + baseInfo.baseLocation;
+        var tier = opts.describeTier(km);
+        if (opts.pillEl) {
+          opts.pillEl.textContent = tier.label;
+          opts.pillEl.classList.toggle('is-manual', Boolean(tier.isManual));
+        }
+      }
+
+      function placeCustomerPin(lat, lng, statusMsg) {
+        var km = estimateDrivingKm(baseInfo.lat, baseInfo.lng, lat, lng);
+        if (opts.onPinChange) opts.onPinChange(lat, lng, km, baseInfo);
+        updateReadout(km);
+        if (statusMsg) setStatus(statusMsg, false);
+        if (map && window.L) {
+          if (!custMarker) {
+            custMarker = window.L.marker([lat, lng], { draggable: true }).addTo(map);
+            custMarker.on('dragend', function () {
+              var pos = custMarker.getLatLng();
+              placeCustomerPin(pos.lat, pos.lng, 'Pin moved — distance updated.');
+            });
+          } else {
+            custMarker.setLatLng([lat, lng]);
+          }
+          if (routeLine) routeLine.setLatLngs([[baseInfo.lat, baseInfo.lng], [lat, lng]]);
+          else {
+            routeLine = window.L.polyline([[baseInfo.lat, baseInfo.lng], [lat, lng]], {
+              color: opts.accentColor,
+              weight: 3,
+              dashArray: '6, 6'
+            }).addTo(map);
+          }
+          map.fitBounds(window.L.latLngBounds([[baseInfo.lat, baseInfo.lng], [lat, lng]]).pad(0.28), { maxZoom: 13 });
+        }
+      }
+
+      function ensureInit() {
+        fetchDemoBasesOnce().then(function (bases) {
+          if (bases && bases[opts.clientId]) {
+            baseInfo = bases[opts.clientId];
+            if (opts.baseNameEl) opts.baseNameEl.textContent = baseInfo.baseLocation;
+            if (baseMarker) baseMarker.setLatLng([baseInfo.lat, baseInfo.lng]);
+            var cur = opts.getPin ? opts.getPin() : null;
+            if (cur) placeCustomerPin(cur.lat, cur.lng, '');
+            else updateReadout(null);
+          }
+        });
+        if (!opts.containerEl) return;
+        loadLeafletOnce().then(function (L) {
+          if (!map) {
+            map = L.map(opts.containerEl, { zoomControl: true, scrollWheelZoom: false }).setView([baseInfo.lat, baseInfo.lng], 11);
+            L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+              attribution: '&copy; OpenStreetMap',
+              maxZoom: 18
+            }).addTo(map);
+            baseMarker = L.circleMarker([baseInfo.lat, baseInfo.lng], {
+              radius: 8,
+              color: '#FFFFFF',
+              weight: 2,
+              fillColor: opts.accentColor,
+              fillOpacity: 1
+            }).addTo(map).bindTooltip('Base: ' + baseInfo.baseLocation, { direction: 'top' });
+            map.on('click', function (ev) {
+              placeCustomerPin(ev.latlng.lat, ev.latlng.lng, 'Location pinned — drag marker to adjust.');
+            });
+          }
+          setTimeout(function () { if (map) map.invalidateSize(); }, 80);
+          var cur = opts.getPin ? opts.getPin() : null;
+          if (cur) placeCustomerPin(cur.lat, cur.lng, '');
+        }).catch(function () {
+          setStatus('Map tiles unavailable right now — enter ZIP/address above for km calculation.', true);
+        });
+      }
+
+      function reset() {
+        if (map && custMarker) { map.removeLayer(custMarker); custMarker = null; }
+        if (map && routeLine) { map.removeLayer(routeLine); routeLine = null; }
+        if (map) map.setView([baseInfo.lat, baseInfo.lng], 11);
+        updateReadout(null);
+        setStatus('', false);
+      }
+
+      function useGps() {
+        if (!navigator.geolocation) {
+          setStatus('GPS is not supported in this browser. Tap the map or enter a ZIP code.', true);
+          return;
+        }
+        if (opts.gpsBtn) opts.gpsBtn.disabled = true;
+        setStatus('Getting your GPS location\u2026', false);
+        navigator.geolocation.getCurrentPosition(
+          function (pos) {
+            if (opts.gpsBtn) opts.gpsBtn.disabled = false;
+            placeCustomerPin(pos.coords.latitude, pos.coords.longitude, 'GPS location pinned — distance calculated.');
+            if (opts.onGpsPinned) opts.onGpsPinned(pos.coords.latitude, pos.coords.longitude);
+          },
+          function () {
+            if (opts.gpsBtn) opts.gpsBtn.disabled = false;
+            setStatus('Location access was denied or timed out. Tap the map or enter a ZIP code instead.', true);
+          },
+          { enableHighAccuracy: false, timeout: 10000, maximumAge: 60000 }
+        );
+      }
+
+      function locateQuery(queryText) {
+        var q = String(queryText || '').trim();
+        if (!q) {
+          setStatus('Enter an address or 5-digit ZIP code first, then click Pin Address / ZIP.', true);
+          return Promise.resolve(null);
+        }
+        if (opts.findBtn) opts.findBtn.disabled = true;
+        setStatus('Finding "' + q + '" on the map\u2026', false);
+        return geocodeQueryToCoords(q).then(function (hit) {
+          if (opts.findBtn) opts.findBtn.disabled = false;
+          if (!hit) {
+            setStatus('Could not locate "' + q + '". Tap the map directly to drop your pin.', true);
+            return null;
+          }
+          placeCustomerPin(hit.lat, hit.lng, 'Pinned "' + q + '" — drag pin to fine-tune.');
+          return hit;
+        });
+      }
+
+      return {
+        ensureInit: ensureInit,
+        placeCustomerPin: placeCustomerPin,
+        locateQuery: locateQuery,
+        useGps: useGps,
+        reset: reset,
+        getBase: function () { return baseInfo; }
+      };
+    }
+
     // -----------------------------------------------------------------------
     // 2-Step AI Quote & Booking Modal (https://api.noelayala.dev)
     // -----------------------------------------------------------------------
@@ -1615,11 +1916,27 @@
           ? cfg.loanSigningBasePackage
           : cfg.texasStatutoryFirstAct + Math.max(0, docs * signers - 1) * cfg.texasStatutoryAdditionalAct;
 
+        var sjBase = DEMO_BASES_CACHE['sj-notary'];
+        var distanceKm = typeof state.distanceKm === 'number' && isFinite(state.distanceKm)
+          ? state.distanceKm
+          : (COMMON_ZIP_COORDS[String(state.zip || '').trim()]
+            ? estimateDrivingKm(sjBase.lat, sjBase.lng, COMMON_ZIP_COORDS[String(state.zip || '').trim()][0], COMMON_ZIP_COORDS[String(state.zip || '').trim()][1])
+            : null);
         var zipPrefix = String(state.zip || '').slice(0, 3);
         var isHoustonCore = cfg.houstonZipPrefixes.indexOf(zipPrefix) !== -1;
-        var isOutOfArea = !isHoustonCore;
+        var isOutOfArea = distanceKm !== null ? distanceKm > 70 : !isHoustonCore;
         var isFacility = state.locationType === 'Hospital / Medical Facility' || state.locationType === 'Nursing Home / Assisted Living';
-        var travelFee = isOutOfArea ? null : cfg.baseHoustonTravelFee + (isFacility ? cfg.facilityCoordinationFee : 0);
+        var baseDistanceTravel = isOutOfArea
+          ? null
+          : distanceKm !== null
+          ? (distanceKm <= 32 ? 65 : distanceKm <= 50 ? 85 : 105)
+          : cfg.baseHoustonTravelFee;
+        var travelTierLabel = isOutOfArea
+          ? (distanceKm !== null ? distanceKm.toFixed(1) + ' km (>70 km manual quote)' : 'Outside Greater Houston')
+          : distanceKm !== null
+          ? (distanceKm <= 32 ? distanceKm.toFixed(1) + ' km (0\u201332 km standard)' : distanceKm <= 50 ? distanceKm.toFixed(1) + ' km (32.1\u201350 km extended)' : distanceKm.toFixed(1) + ' km (50.1\u201370 km outer-metro)')
+          : 'Greater Houston standard';
+        var travelFee = isOutOfArea ? null : baseDistanceTravel + (isFacility ? cfg.facilityCoordinationFee : 0);
 
         var additionalFee = 0;
         var addNotes = [];
@@ -1648,8 +1965,8 @@
         var reviewReasons = [];
         if (isOutOfArea) {
           reviewReasons.push(
-            'ZIP ' + state.zip +
-            " is outside our standard Greater Houston service area \u2014 distance fee requires a manual quote, and our team will confirm whether SJ's Mobile Notary Services covers this location."
+            (distanceKm !== null ? distanceKm.toFixed(1) + ' km from ' + sjBase.baseLocation + ' (>70 km radius)' : 'ZIP ' + state.zip) +
+            " is outside our standard Greater Houston service radius \u2014 travel fee requires a manual quote."
           );
         }
         if (idIssue) {
@@ -1689,12 +2006,15 @@
         }
 
         var formattedTotal = isOutOfArea
-          ? '$' + serviceSubtotal.toFixed(2) + ' + Distance Fee (TBD)'
+          ? '$' + serviceSubtotal.toFixed(2) + ' + Travel Fee (TBD)'
           : '$' + total.toFixed(2);
 
         return {
           requiresManualQuote: requiresManualQuote,
           isOutOfArea: isOutOfArea,
+          distanceKm: distanceKm,
+          baseLocation: sjBase.baseLocation,
+          travelTierLabel: travelTierLabel,
           reviewReasons: reviewReasons,
           notarialFee: notarialFee,
           travelFee: travelFee,
@@ -1775,12 +2095,55 @@
         var todayIso = new Date().toISOString().split('T')[0];
         sjCustomDate.min = todayIso;
       }
+      var sjUseGpsBtn = document.getElementById('sjUseGpsBtn');
+      var sjFindOnMapBtn = document.getElementById('sjFindOnMapBtn');
+      var sjMapCtrl = createDemoMapController({
+        clientId: 'sj-notary',
+        accentColor: '#9B111E',
+        containerEl: document.getElementById('sjLocationMap'),
+        baseNameEl: document.getElementById('sjDistanceBaseName'),
+        kmEl: document.getElementById('sjDistanceKm'),
+        pillEl: document.getElementById('sjDistanceTierPill'),
+        statusEl: document.getElementById('sjMapStatus'),
+        gpsBtn: sjUseGpsBtn,
+        findBtn: sjFindOnMapBtn,
+        emptyHint: 'Tap map, drag pin, or enter ZIP for km distance',
+        defaultPill: '0\u201332 km: $65.00',
+        describeTier: function (km) {
+          if (km <= 32) return { label: '$65.00 (0\u201332 km)', isManual: false };
+          if (km <= 50) return { label: '$85.00 (32.1\u201350 km)', isManual: false };
+          if (km <= 70) return { label: '$105.00 (50.1\u201370 km)', isManual: false };
+          return { label: '>70 km: Manual Quote', isManual: true };
+        },
+        getPin: function () {
+          return sjState.pinLat != null ? { lat: sjState.pinLat, lng: sjState.pinLng } : null;
+        },
+        onPinChange: function (lat, lng, km) {
+          sjState.pinLat = lat;
+          sjState.pinLng = lng;
+          sjState.distanceKm = km;
+          setSjErr(sjStepErr, '');
+        },
+        onGpsPinned: function () {
+          if (sjZipInput && !sjZipInput.value.trim()) {
+            sjZipInput.value = '77002';
+            sjState.zip = '77002';
+          }
+        }
+      });
+
+      if (sjUseGpsBtn) sjUseGpsBtn.addEventListener('click', function () { sjMapCtrl.useGps(); });
+      if (sjFindOnMapBtn) {
+        sjFindOnMapBtn.addEventListener('click', function () {
+          sjMapCtrl.locateQuery(sjZipInput ? sjZipInput.value : '');
+        });
+      }
       if (sjSampleZipBtn && sjZipInput) {
         sjSampleZipBtn.addEventListener('click', function () {
           sjZipInput.value = '77002';
           sjState.zip = '77002';
           setSjErr(sjStepErr, '');
-          sjZipInput.focus();
+          sjMapCtrl.locateQuery('77002');
         });
       }
 
@@ -1818,6 +2181,7 @@
             sjBackBtn.textContent = view === 1 ? 'Back' : '\u2190 Back';
           }
           if (sjNextBtn) sjNextBtn.textContent = view === 6 ? 'Get My Estimated Quote \u2192' : 'Continue \u2192';
+          if (view === 3) sjMapCtrl.ensureInit();
         }
         var sjBody = sjModal.querySelector('.sj-guided-body');
         if (sjBody) sjBody.scrollTop = 0;
@@ -1831,6 +2195,10 @@
         sjState.signerCount = '';
         sjState.locationType = '';
         sjState.zip = '';
+        sjState.pinLat = null;
+        sjState.pinLng = null;
+        sjState.distanceKm = null;
+        if (sjMapCtrl) sjMapCtrl.reset();
         sjState.dateOption = '';
         sjState.customDate = '';
         sjState.timeOption = '';
@@ -1902,7 +2270,10 @@
           sjState.zip = sjZipInput ? sjZipInput.value.replace(/\D/g, '').slice(0, 5) : '';
           if (sjZipInput) sjZipInput.value = sjState.zip;
           if (!sjState.locationType) return 'Please choose where you would like the notary to meet you.';
-          if (!/^\d{5}$/.test(sjState.zip)) return 'Please enter a valid 5-digit ZIP code.';
+          if (!/^\d{5}$/.test(sjState.zip) && sjState.pinLat == null) {
+            return 'Please enter a valid 5-digit ZIP code or drop a pin on the map.';
+          }
+          if (!sjState.zip && sjState.pinLat != null) sjState.zip = 'Pinned';
         }
         if (step === 4) {
           if (!sjState.dateOption) return 'Please select when you need the notary.';
@@ -1938,7 +2309,8 @@
           'Guided Mobile Notary Intake (SJ\'s Mobile Notary Services):',
           '- Document Types: ' + sjState.docTypes.join(', '),
           '- Documents: ' + sjState.docCount + ' | Signers: ' + sjState.signerCount,
-          '- Location: ' + sjState.locationType + ' (ZIP ' + sjState.zip + ')',
+          '- Location: ' + sjState.locationType + ' (ZIP ' + sjState.zip + (quote.distanceKm !== null ? ', ' + quote.distanceKm.toFixed(1) + ' km from ' + quote.baseLocation : '') + ')',
+          '- Travel Tier: ' + quote.travelTierLabel,
           '- Schedule: ' + formatSjDateSummary(),
           '- Valid Photo ID: ' + sjState.hasValidId + ' | Physically Available: ' + sjState.allAvailable + ' | Witnesses: ' + sjState.witnesses,
           sjState.notes ? '- Additional Notes: ' + sjState.notes : '',
@@ -1980,7 +2352,11 @@
           alerts.push('**High Volume:** 10+ documents estimated at 11 acts; bulk rate confirmed on call.');
         }
         if (quote.isOutOfArea) {
-          alerts.push('**Travel Area:** ZIP ' + state.zip + ' is outside Greater Houston; distance quoted manually.');
+          alerts.push(
+            quote.distanceKm !== null
+              ? '**Travel Radius:** ' + quote.distanceKm.toFixed(1) + ' km from ' + quote.baseLocation + ' (>70 km); travel quoted manually.'
+              : '**Travel Area:** ZIP ' + state.zip + ' is outside Greater Houston; travel quoted manually.'
+          );
         }
         return { alerts: alerts.slice(0, 3), needsWitnessFix: needsWitnessFix };
       }
@@ -1992,8 +2368,8 @@
             ? '**Loan Package:** $' + quote.notarialFee.toFixed(2) + ' mobile loan signing base (Tex. Gov. Code 406.024).'
             : '**Statutory Acts:** $' + quote.notarialFee.toFixed(2) + ' (' + state.docCount + ', ' + state.signerCount + '; $10 first + $1/act).',
           quote.isOutOfArea
-            ? '**Mobile Travel:** ZIP ' + state.zip + ' outside Greater Houston; manual travel quote required.'
-            : '**Mobile Travel:** $' + quote.travelFee.toFixed(2) + ' dispatch to ' + state.locationType + ' (' + state.zip + ').',
+            ? '**Mobile Travel:** ' + (quote.distanceKm !== null ? quote.distanceKm.toFixed(1) + ' km (>70 km)' : 'ZIP ' + state.zip) + ' from ' + quote.baseLocation + '; manual travel quote.'
+            : '**Mobile Travel:** $' + quote.travelFee.toFixed(2) + ' (' + quote.travelTierLabel + ' from ' + quote.baseLocation + ').',
           quote.additionalFee > 0
             ? '**Surcharges:** +$' + quote.additionalFee.toFixed(2) + ' for ' + (quote.additionalNotes.join(', ') || 'additional services') + '.'
             : '**Surcharges:** $0.00 — standard daytime window with no extra witness or rush fees.',
@@ -2098,8 +2474,8 @@
           if (sjFeeNotarial) sjFeeNotarial.textContent = '$' + quote.notarialFee.toFixed(2);
           if (sjFeeTravel) {
             sjFeeTravel.textContent = quote.isOutOfArea
-              ? "Manual Quote (Outside SJ's Area)"
-              : '$' + quote.travelFee.toFixed(2);
+              ? 'Manual Quote (' + (quote.distanceKm !== null ? quote.distanceKm.toFixed(1) + ' km — >70 km' : "Outside SJ's Area") + ')'
+              : '$' + quote.travelFee.toFixed(2) + (quote.distanceKm !== null ? ' (' + quote.distanceKm.toFixed(1) + ' km)' : '');
           }
           if (sjFeeAdditional) sjFeeAdditional.textContent = '$' + quote.additionalFee.toFixed(2);
           if (sjFeeTotal) sjFeeTotal.textContent = quote.formattedTotal;
@@ -2193,7 +2569,8 @@
         var summaryText = prefix +
           'Docs: ' + sjState.docTypes.join(', ') +
           ' (' + sjState.docCount + ', ' + sjState.signerCount + ') | ' +
-          'Location: ' + sjState.locationType + (street ? ' - ' + street : '') + ' | ' +
+          'Location: ' + sjState.locationType + (street ? ' - ' + street : '') +
+          (sjState.quote && sjState.quote.distanceKm !== null ? ' (' + sjState.quote.distanceKm.toFixed(1) + ' km from ' + sjState.quote.baseLocation + ')' : '') + ' | ' +
           'ID: ' + sjState.hasValidId + ', Avail: ' + sjState.allAvailable + ', Witnesses: ' + sjState.witnesses +
           (sjState.notes ? ' | Notes: ' + sjState.notes : '') +
           outOfAreaFlag;
@@ -2360,20 +2737,38 @@
           : (cfg.conditionAdders[state.condition] || 0);
         var extrasTotal = extraBaths + conditionAdder;
 
+        var mmBase = DEMO_BASES_CACHE['many-men'];
         var zip5 = extractZip5(state.location);
-        var isOutOfArea = Boolean(zip5 && cfg.metroAtlantaPrefixes.indexOf(zip5.slice(0, 3)) === -1);
-        var travelFee = isOutOfArea ? null : 0;
+        var distanceKm = typeof state.distanceKm === 'number' && isFinite(state.distanceKm)
+          ? state.distanceKm
+          : (zip5 && COMMON_ZIP_COORDS[zip5]
+            ? estimateDrivingKm(mmBase.lat, mmBase.lng, COMMON_ZIP_COORDS[zip5][0], COMMON_ZIP_COORDS[zip5][1])
+            : null);
+        var isOutOfArea = distanceKm !== null
+          ? distanceKm > 65
+          : Boolean(zip5 && cfg.metroAtlantaPrefixes.indexOf(zip5.slice(0, 3)) === -1);
+        var travelFee = isOutOfArea
+          ? null
+          : distanceKm !== null
+          ? (distanceKm <= 25 ? 0 : distanceKm <= 45 ? 25 : 45)
+          : 0;
+        var travelTierLabel = isOutOfArea
+          ? (distanceKm !== null ? distanceKm.toFixed(1) + ' km (>65 km manual quote)' : 'Outside Metro Atlanta')
+          : distanceKm !== null
+          ? (distanceKm <= 25 ? distanceKm.toFixed(1) + ' km (0\u201325 km included)' : distanceKm <= 45 ? distanceKm.toFixed(1) + ' km (25.1\u201345 km +$25)' : distanceKm.toFixed(1) + ' km (45.1\u201365 km +$45)')
+          : 'Metro Atlanta included';
 
         var subtotal = baseCleaning + sizeAdj + extrasTotal;
+        var total = isOutOfArea ? subtotal : subtotal + travelFee;
         var formattedTotal = isOutOfArea
           ? '$' + subtotal.toFixed(2) + ' + Travel Fee (TBD)'
-          : '$' + subtotal.toFixed(2);
+          : '$' + total.toFixed(2);
 
         var reviewReasons = [];
         if (isOutOfArea) {
           reviewReasons.push(
-            'ZIP ' + zip5 +
-            ' is outside our standard Metro Atlanta service area \u2014 travel fee requires a manual quote, and our team will confirm coverage.'
+            (distanceKm !== null ? distanceKm.toFixed(1) + ' km from ' + mmBase.baseLocation + ' (>65 km radius)' : 'ZIP ' + zip5) +
+            ' is outside our standard Metro Atlanta radius \u2014 travel fee requires a manual quote.'
           );
         }
         if (state.spaceSize === 'Over 3,000 sq ft' || state.bedrooms === '4+') {
@@ -2394,8 +2789,12 @@
           extrasTotal: extrasTotal,
           travelFee: travelFee,
           isOutOfArea: isOutOfArea,
+          distanceKm: distanceKm,
+          baseLocation: mmBase.baseLocation,
+          travelTierLabel: travelTierLabel,
           zip5: zip5,
           subtotal: subtotal,
+          total: total,
           formattedTotal: formattedTotal,
           reviewReasons: reviewReasons,
           fallbackTips: fallbackTips
@@ -2460,12 +2859,55 @@
       if (mmDateInput) {
         mmDateInput.min = new Date().toISOString().split('T')[0];
       }
+      var mmUseGpsBtn = document.getElementById('mmUseGpsBtn');
+      var mmFindOnMapBtn = document.getElementById('mmFindOnMapBtn');
+      var mmMapCtrl = createDemoMapController({
+        clientId: 'many-men',
+        accentColor: '#F28C28',
+        containerEl: document.getElementById('mmLocationMap'),
+        baseNameEl: document.getElementById('mmDistanceBaseName'),
+        kmEl: document.getElementById('mmDistanceKm'),
+        pillEl: document.getElementById('mmDistanceTierPill'),
+        statusEl: document.getElementById('mmMapStatus'),
+        gpsBtn: mmUseGpsBtn,
+        findBtn: mmFindOnMapBtn,
+        emptyHint: 'Tap map, drag pin, or enter address/ZIP for km distance',
+        defaultPill: '0\u201325 km: $0.00',
+        describeTier: function (km) {
+          if (km <= 25) return { label: '$0.00 Included (0\u201325 km)', isManual: false };
+          if (km <= 45) return { label: '+$25.00 (25.1\u201345 km)', isManual: false };
+          if (km <= 65) return { label: '+$45.00 (45.1\u201365 km)', isManual: false };
+          return { label: '>65 km: Manual Quote', isManual: true };
+        },
+        getPin: function () {
+          return mmState.pinLat != null ? { lat: mmState.pinLat, lng: mmState.pinLng } : null;
+        },
+        onPinChange: function (lat, lng, km) {
+          mmState.pinLat = lat;
+          mmState.pinLng = lng;
+          mmState.distanceKm = km;
+          setMmErr(mmStepErr, '');
+        },
+        onGpsPinned: function (lat, lng) {
+          if (mmLocationInput && !mmLocationInput.value.trim()) {
+            mmLocationInput.value = 'Pinned GPS (' + lat.toFixed(4) + ', ' + lng.toFixed(4) + ')';
+            mmState.location = mmLocationInput.value;
+          }
+        }
+      });
+
+      if (mmUseGpsBtn) mmUseGpsBtn.addEventListener('click', function () { mmMapCtrl.useGps(); });
+      if (mmFindOnMapBtn) {
+        mmFindOnMapBtn.addEventListener('click', function () {
+          mmMapCtrl.locateQuery(mmLocationInput ? mmLocationInput.value : '');
+        });
+      }
       if (mmSampleZipBtn && mmLocationInput) {
         mmSampleZipBtn.addEventListener('click', function () {
           mmLocationInput.value = '30301';
           mmState.location = '30301';
           setMmErr(mmStepErr, '');
-          mmLocationInput.focus();
+          mmMapCtrl.locateQuery('30301');
         });
       }
 
@@ -2529,6 +2971,7 @@
           updateMmStepper(view);
           if (mmBackBtn) mmBackBtn.hidden = view === 1;
           if (mmNextBtn) mmNextBtn.textContent = 'Continue \u2192';
+          if (view === 4) mmMapCtrl.ensureInit();
         }
         var mmBody = mmModal.querySelector('.mm-guided-body');
         if (mmBody) mmBody.scrollTop = 0;
@@ -2546,6 +2989,10 @@
         mmState.condition = '';
         mmState.notes = '';
         mmState.location = '';
+        mmState.pinLat = null;
+        mmState.pinLng = null;
+        mmState.distanceKm = null;
+        if (mmMapCtrl) mmMapCtrl.reset();
         mmState.dateVal = '';
         mmState.timeOption = '';
         mmState.name = '';
@@ -2603,7 +3050,11 @@
           mmState.name = mmContactName ? mmContactName.value.trim() : '';
           mmState.phone = mmContactPhone ? mmContactPhone.value.trim() : '';
           mmState.email = mmContactEmail ? mmContactEmail.value.trim() : '';
-          if (!mmState.location) return 'Please enter your cleaning address or ZIP code.';
+          if (!mmState.location && mmState.pinLat != null) {
+            mmState.location = 'Pinned location (' + (mmState.distanceKm != null ? mmState.distanceKm.toFixed(1) + ' km' : 'map pin') + ')';
+            if (mmLocationInput) mmLocationInput.value = mmState.location;
+          }
+          if (!mmState.location) return 'Please enter your cleaning address/ZIP or drop a pin on the map.';
           if (!mmState.dateVal) return 'Please pick your preferred cleaning date.';
           if (!mmState.timeOption) return 'Please select a preferred time window.';
           if (!mmState.name) return 'Please enter your full name.';
@@ -2617,7 +3068,8 @@
           'Guided Cleaning Intake (Many Men Services — Metro Atlanta):',
           '- Service: ' + mmState.serviceType + ' | Space: ' + mmState.spaceType + ' (' + mmState.spaceSize + ')',
           '- Bedrooms: ' + mmState.bedrooms + ' | Bathrooms: ' + mmState.bathrooms + ' | Condition: ' + mmState.condition,
-          '- Location: ' + mmState.location + ' | Date: ' + formatNiceDate(mmState.dateVal) + ' | Time: ' + mmState.timeOption,
+          '- Location: ' + mmState.location + (quote.distanceKm !== null ? ' (' + quote.distanceKm.toFixed(1) + ' km from ' + quote.baseLocation + ')' : '') + ' | Date: ' + formatNiceDate(mmState.dateVal) + ' | Time: ' + mmState.timeOption,
+          '- Travel Tier: ' + quote.travelTierLabel,
           mmState.notes ? '- Special Requests: ' + mmState.notes : '',
           '- Deterministic Cleaning Quote: Base $' + quote.baseCleaning.toFixed(2) +
             ', Size Adj $' + quote.sizeAdj.toFixed(2) +
@@ -2655,7 +3107,11 @@
           alerts.push('**Large Property:** 3,000+ sq ft or 4+ bedrooms; crew count confirmed before arrival.');
         }
         if (quote.isOutOfArea) {
-          alerts.push('**Travel Zone:** ZIP ' + quote.zip5 + ' is outside Metro Atlanta; travel fee quoted manually.');
+          alerts.push(
+            quote.distanceKm !== null
+              ? '**Travel Radius:** ' + quote.distanceKm.toFixed(1) + ' km from ' + quote.baseLocation + ' (>65 km); travel quoted manually.'
+              : '**Travel Zone:** ZIP ' + quote.zip5 + ' is outside Metro Atlanta; travel quoted manually.'
+          );
         }
         return { alerts: alerts.slice(0, 3), needsHeavyFix: needsHeavyFix };
       }
@@ -2666,8 +3122,8 @@
           '**Space & Size:** ' + state.spaceType + ' (' + state.spaceSize + ', ' + state.bedrooms + ' bed) adds $' + quote.sizeAdj.toFixed(2) + '.',
           '**Baths & Condition:** ' + state.bathrooms + ' bath + ' + state.condition + ' condition adds $' + quote.extrasTotal.toFixed(2) + '.',
           quote.isOutOfArea
-            ? '**Coverage:** Outside Metro Atlanta (' + quote.zip5 + '); total ' + quote.formattedTotal + '.'
-            : '**Metro Atlanta:** $0.00 travel included; estimated total ' + quote.formattedTotal + '.'
+            ? '**Travel Distance:** ' + (quote.distanceKm !== null ? quote.distanceKm.toFixed(1) + ' km (>65 km)' : 'Outside Metro Atlanta') + '; total ' + quote.formattedTotal + '.'
+            : '**Travel Distance:** $' + quote.travelFee.toFixed(2) + ' (' + quote.travelTierLabel + ' from ' + quote.baseLocation + '); total ' + quote.formattedTotal + '.'
         ];
         return trace.slice(0, 5);
       }
@@ -2766,7 +3222,11 @@
         if (mmFeeBase) mmFeeBase.textContent = '$' + quote.baseCleaning.toFixed(2);
         if (mmFeeSize) mmFeeSize.textContent = '$' + quote.sizeAdj.toFixed(2);
         if (mmFeeExtras) mmFeeExtras.textContent = '$' + quote.extrasTotal.toFixed(2);
-        if (mmFeeTravel) mmFeeTravel.textContent = quote.isOutOfArea ? 'Manual Quote (Outside Metro Atlanta)' : '$0.00 (Included)';
+        if (mmFeeTravel) {
+          mmFeeTravel.textContent = quote.isOutOfArea
+            ? 'Manual Quote (' + (quote.distanceKm !== null ? quote.distanceKm.toFixed(1) + ' km — >65 km' : 'Outside Metro Atlanta') + ')'
+            : '$' + quote.travelFee.toFixed(2) + (quote.distanceKm !== null ? ' (' + quote.distanceKm.toFixed(1) + ' km)' : ' (Included)');
+        }
         if (mmFeeTotal) mmFeeTotal.textContent = quote.formattedTotal;
 
         if (mmReviewNote) {
@@ -2849,7 +3309,9 @@
 
           var tz = '';
           try { tz = Intl.DateTimeFormat().resolvedOptions().timeZone || ''; } catch (e) {}
-          var locWithTz = mmState.location + (tz ? ' (' + tz + ')' : '');
+          var locWithTz = mmState.location +
+            (mmState.quote && mmState.quote.distanceKm !== null ? ' [' + mmState.quote.distanceKm.toFixed(1) + ' km from ' + mmState.quote.baseLocation + ']' : '') +
+            (tz ? ' (' + tz + ')' : '');
 
           var aiNotesParts = [];
           var renderedBullets = (mmState.aiNotes && mmState.aiNotes.length)

@@ -66,15 +66,21 @@ function doGet(e) {
     const demoSheet = ss.getSheetByName(DEMO_SHEET_NAME);
     if (demoSheet) {
       const demoLastRow = demoSheet.getLastRow();
+      const demoLastCol = Math.max(9, demoSheet.getLastColumn());
       if (demoLastRow >= 2) {
-        const demoRows = demoSheet.getRange(2, 1, demoLastRow - 1, 7).getValues();
+        const headers = demoSheet.getRange(1, 1, 1, demoLastCol).getValues()[0].map(function (h) {
+          return String(h || "").trim();
+        });
+        const demoRows = demoSheet.getRange(2, 1, demoLastRow - 1, demoLastCol).getValues();
         for (let i = 0; i < demoRows.length; i++) {
           const clientId = String(demoRows[i][0] || "").trim().toLowerCase();
           if (!clientId) continue;
           const dBase = String(demoRows[i][3] || "").trim();
           const dSurcharges = String(demoRows[i][4] || "").trim();
           const dStarters = String(demoRows[i][6] || "").trim();
-          demos[clientId] = {
+          const baseLocation = String(demoRows[i][7] || "").trim();
+          const baseCoords = String(demoRows[i][8] || "").trim();
+          const entry = {
             Client_ID: clientId,
             Business_Name: String(demoRows[i][1] || "").trim(),
             Allowed_Regions: String(demoRows[i][2] || "ALL").trim() || "ALL",
@@ -82,11 +88,22 @@ function doGet(e) {
             Surcharges_And_Addons: dSurcharges,
             AI_Rules: String(demoRows[i][5] || "").trim(),
             Starter_Prompts: splitPipeList_(dStarters),
+            Base_Location: baseLocation,
+            Base_Coords: baseCoords,
             parsed: {
               baseTiers: splitPipeList_(dBase),
               surchargesAndAddons: splitPipeList_(dSurcharges),
+              baseLocation: baseLocation,
+              baseCoords: baseCoords,
             },
           };
+          for (let c = 7; c < demoLastCol; c++) {
+            const colKey = headers[c];
+            if (colKey && !(colKey in entry)) {
+              entry[colKey] = String(demoRows[i][c] || "").trim();
+            }
+          }
+          demos[clientId] = entry;
         }
       }
     }
