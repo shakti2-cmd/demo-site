@@ -6792,6 +6792,13 @@ a {
   box-shadow: 0 0 0 2px rgba(16, 185, 129, 0.25);
 }
 
+#aiQuoteModal .ai-step-badges {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.45rem;
+}
+
 @media (max-width: 767px) {
   .demo-map-actions {
     flex-direction: column;

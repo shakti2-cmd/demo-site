@@ -215,10 +215,61 @@ function doGet(e) {
       });
     }
 
+    // v0.159.0: Read itemized "agency_pricing" tab (A2:B5 profile + A8:E items) with fallback to Settings & Pricing
+    const agencyItems = [];
+    const agencySheet = ss.getSheetByName("agency_pricing");
+    if (agencySheet) {
+      const aLastRow = agencySheet.getLastRow();
+      const aLastCol = Math.max(5, agencySheet.getLastColumn());
+      if (aLastRow >= 2) {
+        const aProfCount = Math.min(4, aLastRow - 1);
+        const aProfRows = agencySheet.getRange(2, 1, aProfCount, 2).getValues();
+        for (let r = 0; r < aProfRows.length; r++) {
+          const k = String(aProfRows[r][0] || "").trim();
+          const v = String(aProfRows[r][1] || "").trim();
+          if (k && v) settingsPayload[k] = v;
+        }
+        let aHeaderRow = 7;
+        const aScanEnd = Math.min(aLastRow, 12);
+        const aScanVals = agencySheet.getRange(1, 1, aScanEnd, 2).getValues();
+        for (let r = 0; r < aScanVals.length; r++) {
+          const c0 = String(aScanVals[r][0] || "").trim().toLowerCase();
+          const c1 = String(aScanVals[r][1] || "").trim().toLowerCase();
+          if (c0 === "category" && (c1.indexOf("service") !== -1 || c1.indexOf("item") !== -1 || c1.indexOf("plan") !== -1)) {
+            aHeaderRow = r + 1;
+            break;
+          }
+        }
+        if (aLastRow > aHeaderRow) {
+          const aRows = agencySheet.getRange(aHeaderRow + 1, 1, aLastRow - aHeaderRow, Math.min(5, aLastCol)).getValues();
+          for (let r = 0; r < aRows.length; r++) {
+            const cat = String(aRows[r][0] || "").trim();
+            const item = String(aRows[r][1] || "").trim();
+            const billing = String(aRows[r][2] || "").trim();
+            const rawPrice = aRows[r][3];
+            const numPrice = typeof rawPrice === "number"
+              ? rawPrice
+              : Number(String(rawPrice || "").replace(/[^0-9.-]/g, ""));
+            const price = isFinite(numPrice) ? numPrice : 0;
+            const notes = String(aRows[r][4] || "").trim();
+            if (!cat && !item) continue;
+            agencyItems.push({
+              category: cat,
+              item: item,
+              billing: billing,
+              price: price,
+              notes: notes,
+            });
+          }
+        }
+      }
+    }
+
     return jsonResponse({
       ok: true,
       updatedAt: new Date().toISOString(),
       settings: settingsPayload,
+      agencyItems: agencyItems,
       demos: demos,
     });
   } catch (err) {
@@ -307,7 +358,7 @@ function doPost(e) {
           "Name: " + (name || "N/A"),
           "Phone: " + (phone || "N/A"),
           "Email: " + (email || "N/A"),
-          "ZIP: " + (zip || "N/A"),
+          "Location / Timezone: " + (zip || "N/A"),
           "Estimated Price Range: " + (estimateRange || "N/A"),
           "Grand Total: " + (grandTotal || "N/A"),
           "Preferred Window: " + (preferredWindow || "N/A"),
@@ -331,7 +382,7 @@ function doPost(e) {
           rowHtml_("Name", escapeHtml_(name || "N/A")) +
           rowHtml_("Phone", phoneHtml) +
           rowHtml_("Email", emailHtml) +
-          rowHtml_("ZIP", escapeHtml_(zip || "N/A")) +
+          rowHtml_("Location / Timezone", escapeHtml_(zip || "N/A")) +
           rowHtml_("Estimated Range", "<strong>" + escapeHtml_(estimateRange || "N/A") + "</strong>") +
           rowHtml_("Grand Total", '<strong style="color:#6d28d9;font-size:15px;">' + escapeHtml_(grandTotal || "N/A") + "</strong>") +
           rowHtml_("Preferred Window", escapeHtml_(preferredWindow || "N/A")) +
@@ -360,7 +411,7 @@ function doPost(e) {
           "• Name: " + (name || "N/A"),
           "• Phone: " + (phone || "N/A"),
           "• Email: " + (email || "N/A"),
-          "• ZIP: " + (zip || "N/A"),
+          "• Location / Timezone: " + (zip || "N/A"),
           "• Estimate: " + (estimateRange || "N/A"),
           "• Grand Total: " + (grandTotal || "N/A"),
           "• Window: " + (preferredWindow || "N/A"),

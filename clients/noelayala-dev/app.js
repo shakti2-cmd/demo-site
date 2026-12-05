@@ -1022,6 +1022,98 @@
         return el ? el.value : fallback;
       }
 
+      // v0.159.0: Live Google Sheets agency_pricing hydration (?fresh=1) with instant hardcoded fallbacks
+      var AGENCY_PRICING_LIVE = { items: [], synced: false };
+
+      function findAgencyItemPrice(pattern, fallback) {
+        if (!AGENCY_PRICING_LIVE.items.length) return fallback;
+        for (var i = 0; i < AGENCY_PRICING_LIVE.items.length; i++) {
+          var it = AGENCY_PRICING_LIVE.items[i];
+          var hay = String(it.item || '') + ' ' + String(it.category || '') + ' ' + String(it.billing || '');
+          var matched = pattern instanceof RegExp
+            ? pattern.test(hay)
+            : hay.toLowerCase().indexOf(String(pattern).toLowerCase()) !== -1;
+          if (matched && typeof it.price === 'number' && isFinite(it.price)) {
+            return it.price;
+          }
+        }
+        return fallback;
+      }
+
+      function getAgencyPrices() {
+        var optABuild = findAgencyItemPrice(/option\s*a.*(classic|hybrid|build|website)|classic\s*hybrid(?!.*care|.*month)/i, 497);
+        var optACare = findAgencyItemPrice(/option\s*a.*(care|month|hosting)|monthly\s*care.*option\s*a/i, 49);
+        var optBSetup = findAgencyItemPrice(/option\s*b.*setup|zero-upfront.*setup/i, 99);
+        var optBMonthly = findAgencyItemPrice(/option\s*b.*(month|sub)|zero-upfront.*month/i, 79);
+        var optCBuild = findAgencyItemPrice(/option\s*c.*(one-and-done|owner|build)|one-and-done(?!.*care)/i, 697);
+        var optCCare = findAgencyItemPrice(/option\s*c.*care|optional.*care/i, 39);
+        var aiAddonBase = findAgencyItemPrice(/standalone\s*ai|existing\s*website.*ai|ai\s*quote\s*engine\s*add-?on/i, 950);
+        return {
+          optABuild: optABuild,
+          optACare: optACare,
+          optBSetupLow: optBSetup === 99 ? 0 : optBSetup,
+          optBSetupHigh: optBSetup,
+          optBMonthlyLow: optBMonthly,
+          optBMonthlyHigh: optBMonthly === 79 ? 99 : optBMonthly,
+          optCBuildLow: optCBuild,
+          optCBuildHigh: optCBuild === 697 ? 797 : optCBuild,
+          optCCare: optCCare,
+          aiAddonLow: aiAddonBase,
+          aiAddonHigh: aiAddonBase === 950 ? 1250 : aiAddonBase,
+          quoteGen: findAgencyItemPrice(/ai\s*instant\s*quote\s*generator|bundled\s*ai\s*quote/i, 350),
+          chatbot: findAgencyItemPrice(/ai\s*chatbot|virtual\s*assistant/i, 250),
+          leadQual: findAgencyItemPrice(/ai\s*lead\s*qualification/i, 200),
+          apptAsst: findAgencyItemPrice(/ai\s*appointment\s*assistant/i, 250),
+          branding: findAgencyItemPrice(/custom\s*branding|logo\s*polish/i, 200),
+          rush: findAgencyItemPrice(/rush\s*delivery|48\s*h/i, 250),
+          extraPage: findAgencyItemPrice(/extra\s*page|additional\s*page/i, 150),
+          enterprise: findAgencyItemPrice(/custom\s*enterprise|15\+\s*page|bulk\s*migration/i, 2500)
+        };
+      }
+
+      function syncAgencyLivePriceLabels() {
+        var p = getAgencyPrices();
+        var setPlanPrice = function (planKey, text) {
+          var el = aiQuoteModal.querySelector('.ai-plan-opt[data-ai-plan="' + planKey + '"] .ai-plan-opt-price');
+          if (el) el.textContent = text;
+        };
+        setPlanPrice('option-a', fmtUsd(p.optABuild) + ' one-time + ' + fmtUsd(p.optACare) + '/mo');
+        setPlanPrice('option-b', fmtRange(p.optBSetupLow, p.optBSetupHigh) + ' setup + ' + fmtRange(p.optBMonthlyLow, p.optBMonthlyHigh, '/mo'));
+        setPlanPrice('option-c', fmtRange(p.optCBuildLow, p.optCBuildHigh) + ' one-time + $0/mo to us');
+        setPlanPrice('ai-addon', fmtRange(p.aiAddonLow, p.aiAddonHigh) + ' one-time');
+
+        if (quoteGenPriceTag) {
+          quoteGenPriceTag.textContent = selectedPlan === 'ai-addon' ? 'Included' : '+' + fmtUsd(p.quoteGen);
+        }
+        var chipMap = { chatbot: p.chatbot, 'lead-qual': p.leadQual, 'appt-asst': p.apptAsst, branding: p.branding, rush: p.rush };
+        Object.keys(chipMap).forEach(function (k) {
+          var chip = aiQuoteModal.querySelector('[data-ai-price-chip="' + k + '"]');
+          if (chip) chip.textContent = '+' + fmtUsd(chipMap[k]);
+        });
+        if (extraPagesSel) {
+          Array.prototype.forEach.call(extraPagesSel.options, function (opt) {
+            if (opt.value === '6-10') opt.textContent = '6 \u2013 10 pages (+' + fmtUsd(p.extraPage) + '/extra pg)';
+            else if (opt.value === '11-15') opt.textContent = '11 \u2013 15 pages (+' + fmtUsd(p.extraPage) + '/extra pg)';
+            else if (opt.value === '15-plus') opt.textContent = '15+ pages (Custom Enterprise ' + fmtUsd(p.enterprise) + '+)';
+          });
+        }
+        var aiSyncPill = document.getElementById('aiSheetSyncPill');
+        if (aiSyncPill) aiSyncPill.hidden = !AGENCY_PRICING_LIVE.synced;
+        if (currentStep === 4 || currentStep === 5) renderReceiptView();
+      }
+
+      function fetchAgencyPricingFresh() {
+        fetch(AI_API_BASE + '/agency-pricing?fresh=1', { headers: { Accept: 'application/json' }, cache: 'no-store' })
+          .then(function (r) { return r.json().catch(function () { return {}; }); })
+          .then(function (data) {
+            if (data && data.ok && Array.isArray(data.items) && data.items.length) {
+              AGENCY_PRICING_LIVE = { items: data.items, synced: true };
+              syncAgencyLivePriceLabels();
+            }
+          })
+          .catch(function () { /* keep hardcoded defaults */ });
+      }
+
       function syncPlanCardsUI() {
         planCards.forEach(function (btn) {
           var sel = btn.getAttribute('data-ai-plan') === selectedPlan;
@@ -1029,7 +1121,8 @@
           btn.setAttribute('aria-checked', sel ? 'true' : 'false');
         });
         if (quoteGenPriceTag) {
-          quoteGenPriceTag.textContent = selectedPlan === 'ai-addon' ? 'Included' : '+$350';
+          var p = getAgencyPrices();
+          quoteGenPriceTag.textContent = selectedPlan === 'ai-addon' ? 'Included' : '+' + fmtUsd(p.quoteGen);
         }
       }
 
@@ -1059,6 +1152,7 @@
       }
 
       function calculateReceipt(sel) {
+        var p = getAgencyPrices();
         var isEnterprise = sel.extraPages === '15-plus' || sel.addons.migration;
         var pkgName = '';
         var pkgSub = '';
@@ -1073,59 +1167,59 @@
         if (isEnterprise) {
           pkgName = 'Custom Enterprise Scope';
           pkgSub = 'Large-scale multi-page architecture or bulk migration scoped to your exact catalog.';
-          pkgPriceHero = '$2,500+ custom build';
+          pkgPriceHero = fmtUsd(p.enterprise) + '+ custom build';
           pkgMonthlyHero = 'Care & hosting options tailored to project volume';
-          careLabel = 'Custom / Optional $49/mo';
-          baseLow = 2500;
-          baseHigh = 2500;
+          careLabel = 'Custom / Optional ' + fmtUsd(p.optACare) + '/mo';
+          baseLow = p.enterprise;
+          baseHigh = p.enterprise;
           baseLineDesc = sel.extraPages === '15-plus'
             ? '15+ custom pages + responsive architecture'
             : 'Custom build + bulk content migration discovery';
-          lines.push({ label: 'Custom Enterprise Base Scope', desc: baseLineDesc, amount: '$2,500+', low: 2500, high: 2500 });
+          lines.push({ label: 'Custom Enterprise Base Scope', desc: baseLineDesc, amount: fmtUsd(p.enterprise) + '+', low: p.enterprise, high: p.enterprise });
         } else if (sel.plan === 'option-b') {
           pkgName = 'Option B: Zero-Upfront Subscription';
           pkgSub = 'Low upfront launch with fully managed hosting, SSL, and ongoing updates.';
-          pkgPriceHero = '$0 \u2013 $99 setup';
-          pkgMonthlyHero = '+ $79 \u2013 $99 / month \u2014 Managed subscription, updates & support';
-          careLabel = '$79 \u2013 $99 / month (Managed)';
-          baseLow = 0;
-          baseHigh = 99;
-          lines.push({ label: 'Option B: Zero-Upfront Setup', desc: 'Managed subscription launch + core pages', amount: '$0 \u2013 $99', low: 0, high: 99 });
+          pkgPriceHero = fmtRange(p.optBSetupLow, p.optBSetupHigh) + ' setup';
+          pkgMonthlyHero = '+ ' + fmtRange(p.optBMonthlyLow, p.optBMonthlyHigh, ' / month') + ' \u2014 Managed subscription, updates & support';
+          careLabel = fmtRange(p.optBMonthlyLow, p.optBMonthlyHigh, ' / month') + ' (Managed)';
+          baseLow = p.optBSetupLow;
+          baseHigh = p.optBSetupHigh;
+          lines.push({ label: 'Option B: Zero-Upfront Setup', desc: 'Managed subscription launch + core pages', amount: fmtRange(p.optBSetupLow, p.optBSetupHigh), low: p.optBSetupLow, high: p.optBSetupHigh });
         } else if (sel.plan === 'option-c') {
           pkgName = 'Option C: One-and-Done Ownership';
           pkgSub = 'Full website files & account ownership with $0/mo paid to us.';
-          pkgPriceHero = '$697 \u2013 $797 one-time';
-          pkgMonthlyHero = '$0 / month to us \u2014 Optional $39/mo care plan available';
-          careLabel = '$0/mo (Optional $39/mo care)';
-          baseLow = 697;
-          baseHigh = 797;
-          lines.push({ label: 'Option C: One-and-Done Build', desc: '5 core pages + 3 utility pages + full ownership', amount: '$697 \u2013 $797', low: 697, high: 797 });
+          pkgPriceHero = fmtRange(p.optCBuildLow, p.optCBuildHigh) + ' one-time';
+          pkgMonthlyHero = '$0 / month to us \u2014 Optional ' + fmtUsd(p.optCCare) + '/mo care plan available';
+          careLabel = '$0/mo (Optional ' + fmtUsd(p.optCCare) + '/mo care)';
+          baseLow = p.optCBuildLow;
+          baseHigh = p.optCBuildHigh;
+          lines.push({ label: 'Option C: One-and-Done Build', desc: '5 core pages + 3 utility pages + full ownership', amount: fmtRange(p.optCBuildLow, p.optCBuildHigh), low: p.optCBuildLow, high: p.optCBuildHigh });
         } else if (sel.plan === 'ai-addon') {
           pkgName = 'Existing Website: AI Quote Engine Add-On';
           pkgSub = 'Drop-in interactive AI estimator & lead capture wired into your live site.';
-          pkgPriceHero = '$950 \u2013 $1,250 one-time';
+          pkgPriceHero = fmtRange(p.aiAddonLow, p.aiAddonHigh) + ' one-time';
           pkgMonthlyHero = '$0 / month hosting \u2014 Runs on Cloudflare free-tier edge';
-          careLabel = 'Optional $39 / month';
-          baseLow = 950;
-          baseHigh = 1250;
-          lines.push({ label: 'Standalone AI Quote Engine Add-On', desc: 'Custom-branded AI estimator + Google Sheets CRM + alerts', amount: '$950 \u2013 $1,250', low: 950, high: 1250 });
+          careLabel = 'Optional ' + fmtUsd(p.optCCare) + ' / month';
+          baseLow = p.aiAddonLow;
+          baseHigh = p.aiAddonHigh;
+          lines.push({ label: 'Standalone AI Quote Engine Add-On', desc: 'Custom-branded AI estimator + Google Sheets CRM + alerts', amount: fmtRange(p.aiAddonLow, p.aiAddonHigh), low: p.aiAddonLow, high: p.aiAddonHigh });
         } else {
           pkgName = 'Option A: Classic Hybrid';
           pkgSub = '5 core pages + 3 utility pages with managed hosting, SSL, and monthly updates.';
-          pkgPriceHero = '$497 one-time build';
-          pkgMonthlyHero = '+ $49 / month \u2014 Website care, updates & support';
-          careLabel = '$49 / month';
-          baseLow = 497;
-          baseHigh = 497;
-          lines.push({ label: 'Option A: Classic Hybrid Build', desc: '5 core pages + 3 legal/utility pages + responsive design', amount: '$497', low: 497, high: 497 });
+          pkgPriceHero = fmtUsd(p.optABuild) + ' one-time build';
+          pkgMonthlyHero = '+ ' + fmtUsd(p.optACare) + ' / month \u2014 Website care, updates & support';
+          careLabel = fmtUsd(p.optACare) + ' / month';
+          baseLow = p.optABuild;
+          baseHigh = p.optABuild;
+          lines.push({ label: 'Option A: Classic Hybrid Build', desc: '5 core pages + 3 legal/utility pages + responsive design', amount: fmtUsd(p.optABuild), low: p.optABuild, high: p.optABuild });
         }
 
         // Extra pages (6-10 or 11-15) if not enterprise and not standalone AI add-on
         if (!isEnterprise && sel.plan !== 'ai-addon') {
           if (sel.extraPages === '6-10') {
-            lines.push({ label: 'Additional Pages (6 \u2013 10 pages)', desc: '1\u20135 extra pages at $150/page', amount: '+$150 \u2013 $750', low: 150, high: 750 });
+            lines.push({ label: 'Additional Pages (6 \u2013 10 pages)', desc: '1\u20135 extra pages at ' + fmtUsd(p.extraPage) + '/page', amount: '+' + fmtRange(p.extraPage, p.extraPage * 5), low: p.extraPage, high: p.extraPage * 5 });
           } else if (sel.extraPages === '11-15') {
-            lines.push({ label: 'Additional Pages (11 \u2013 15 pages)', desc: '6\u201310 extra pages at $150/page', amount: '+$900 \u2013 $1,500', low: 900, high: 1500 });
+            lines.push({ label: 'Additional Pages (11 \u2013 15 pages)', desc: '6\u201310 extra pages at ' + fmtUsd(p.extraPage) + '/page', amount: '+' + fmtRange(p.extraPage * 6, p.extraPage * 10), low: p.extraPage * 6, high: p.extraPage * 10 });
           }
         }
 
@@ -1136,35 +1230,35 @@
           if (sel.plan === 'ai-addon') {
             lines.push({ label: 'AI Instant Quote Generator', desc: 'Included in Standalone AI Add-On', amount: 'Included', low: 0, high: 0 });
           } else {
-            lines.push({ label: 'AI Instant Quote Generator', desc: 'Bundled interactive estimator + lead logging', amount: '+$350', low: 350, high: 350 });
+            lines.push({ label: 'AI Instant Quote Generator', desc: 'Bundled interactive estimator + lead logging', amount: '+' + fmtUsd(p.quoteGen), low: p.quoteGen, high: p.quoteGen });
           }
         }
         if (sel.aiFeats.chatbot) {
           selectedAiNames.push('AI Chatbot / Virtual Assistant');
-          lines.push({ label: 'AI Chatbot / Virtual Assistant', desc: '24/7 FAQ & lead capture assistant', amount: '+$250', low: 250, high: 250 });
+          lines.push({ label: 'AI Chatbot / Virtual Assistant', desc: '24/7 FAQ & lead capture assistant', amount: '+' + fmtUsd(p.chatbot), low: p.chatbot, high: p.chatbot });
         }
         if (sel.aiFeats['lead-qual']) {
           selectedAiNames.push('AI Lead Qualification');
-          lines.push({ label: 'AI Lead Qualification', desc: 'Automated scoring & routing notes', amount: '+$200', low: 200, high: 200 });
+          lines.push({ label: 'AI Lead Qualification', desc: 'Automated scoring & routing notes', amount: '+' + fmtUsd(p.leadQual), low: p.leadQual, high: p.leadQual });
         }
         if (sel.aiFeats['appt-asst']) {
           selectedAiNames.push('AI Appointment Assistant');
-          lines.push({ label: 'AI Appointment Assistant', desc: 'Guided slot selection & calendar handoff', amount: '+$250', low: 250, high: 250 });
+          lines.push({ label: 'AI Appointment Assistant', desc: 'Guided slot selection & calendar handoff', amount: '+' + fmtUsd(p.apptAsst), low: p.apptAsst, high: p.apptAsst });
         }
 
         // Branding / Content / Rush / Migration Add-ons
         var addonSummaryNames = [];
         if (sel.addons.branding) {
-          addonSummaryNames.push('Custom branding / logo polish (+$200)');
-          lines.push({ label: 'Custom Branding / Logo Polish', desc: 'Palette refinement, typography & logo cleanup', amount: '+$200', low: 200, high: 200 });
+          addonSummaryNames.push('Custom branding / logo polish (+' + fmtUsd(p.branding) + ')');
+          lines.push({ label: 'Custom Branding / Logo Polish', desc: 'Palette refinement, typography & logo cleanup', amount: '+' + fmtUsd(p.branding), low: p.branding, high: p.branding });
         }
         if (sel.addons.content) {
           addonSummaryNames.push('Content creation (scoped)');
           lines.push({ label: 'Content Creation (Text & Images)', desc: 'Confirmed during discovery call', amount: 'Scoped', low: 0, high: 0 });
         }
         if (sel.addons.rush) {
-          addonSummaryNames.push('Rush delivery 48h (+$250)');
-          lines.push({ label: 'Rush Delivery (48 Hours)', desc: 'Priority production queue', amount: '+$250', low: 250, high: 250 });
+          addonSummaryNames.push('Rush delivery 48h (+' + fmtUsd(p.rush) + ')');
+          lines.push({ label: 'Rush Delivery (48 Hours)', desc: 'Priority production queue', amount: '+' + fmtUsd(p.rush), low: p.rush, high: p.rush });
         }
         if (sel.addons.migration) {
           addonSummaryNames.push('Bulk content migration (Custom scope)');
@@ -1542,6 +1636,8 @@
         setErr(step1Err, '');
         setErr(step5Err, '');
         syncPlanCardsUI();
+        syncAgencyLivePriceLabels();
+        fetchAgencyPricingFresh();
         showAiStep(1);
 
         if (typeof aiQuoteModal.showModal === 'function') {
@@ -1837,11 +1933,14 @@
           aiNotesParts.push('AI Scope Catcher (' + lastAiInsight.source + '): ' + (lastAiInsight.alerts.length ? lastAiInsight.alerts.join(' | ') : 'No contradictions flagged'));
           aiNotesParts.push('How the AI Scoped This: ' + lastAiInsight.trace.join(' | '));
 
+          var browserTz = '';
+          try { browserTz = Intl.DateTimeFormat().resolvedOptions().timeZone || ''; } catch (tzErr) {}
           var bookPayload = {
             name: nameVal,
             phone: phoneVal,
             email: emailVal,
             zip: buildLocationWithTimezone(),
+            clientTimezone: browserTz,
             summary: emailSummaryLines.join('\n'),
             estimateRange: rec.totalStr + ' (' + rec.careLabel + ')',
             grandTotal: grandTotalStr,
