@@ -108,6 +108,113 @@ function doGet(e) {
       }
     }
 
+    // Phase 2 Dual-Read Bridge: Scan itemized client tabs named "demo_<clientId>"
+    const allSheets = ss.getSheets();
+    for (let s = 0; s < allSheets.length; s++) {
+      const sh = allSheets[s];
+      const shName = String(sh.getName() || "").trim();
+      if (!/^demo_/i.test(shName)) continue;
+      const clientId = shName.replace(/^demo_/i, "").trim().toLowerCase();
+      if (!clientId) continue;
+
+      const sLastRow = sh.getLastRow();
+      const sLastCol = Math.max(5, sh.getLastColumn());
+      if (sLastRow < 2) continue;
+
+      // Top profile key-value rows (A2:B7)
+      const profileRowCount = Math.min(6, sLastRow - 1);
+      const profileRows = sh.getRange(2, 1, profileRowCount, 2).getValues();
+      const profile = {};
+      for (let r = 0; r < profileRows.length; r++) {
+        const k = String(profileRows[r][0] || "").trim();
+        const v = String(profileRows[r][1] || "").trim();
+        if (k) profile[k] = v;
+      }
+
+      // Locate itemized header row (expected row 9: Category | Service / Fee Item | ...)
+      let headerRowIdx = 9;
+      const scanEnd = Math.min(sLastRow, 15);
+      const scanVals = sh.getRange(1, 1, scanEnd, 2).getValues();
+      for (let r = 0; r < scanVals.length; r++) {
+        const c0 = String(scanVals[r][0] || "").trim().toLowerCase();
+        const c1 = String(scanVals[r][1] || "").trim().toLowerCase();
+        if (c0 === "category" && c1.indexOf("service") !== -1) {
+          headerRowIdx = r + 1;
+          break;
+        }
+      }
+
+      const items = [];
+      if (sLastRow > headerRowIdx) {
+        const itemRows = sh.getRange(headerRowIdx + 1, 1, sLastRow - headerRowIdx, Math.min(5, sLastCol)).getValues();
+        for (let r = 0; r < itemRows.length; r++) {
+          const cat = String(itemRows[r][0] || "").trim();
+          const item = String(itemRows[r][1] || "").trim();
+          const unit = String(itemRows[r][2] || "").trim();
+          const rawPrice = itemRows[r][3];
+          const numPrice = typeof rawPrice === "number"
+            ? rawPrice
+            : Number(String(rawPrice || "").replace(/[^0-9.-]/g, ""));
+          const price = isFinite(numPrice) ? numPrice : 0;
+          const notes = String(itemRows[r][4] || "").trim();
+          if (!cat && !item) continue;
+          items.push({
+            category: cat,
+            item: item,
+            unit: unit,
+            price: price,
+            notes: notes,
+          });
+        }
+      }
+
+      if (!Object.keys(profile).length && !items.length) continue;
+
+      const prev = demos[clientId] || {};
+      const baseList = [];
+      const surchargeList = [];
+      for (let j = 0; j < items.length; j++) {
+        const it = items[j];
+        const priceLabel = "$" + it.price.toFixed(2);
+        const line = it.item + " (" + priceLabel + (it.unit ? " / " + it.unit : "") + (it.notes ? " — " + it.notes : "") + ")";
+        if (/base|tier|package|statutory|consultation/i.test(it.category)) {
+          baseList.push(line);
+        } else {
+          surchargeList.push(line);
+        }
+      }
+
+      const baseTiersStr = baseList.length ? baseList.join(" | ") : (prev.Base_Tiers || "");
+      const surchargesStr = surchargeList.length ? surchargeList.join(" | ") : (prev.Surcharges_And_Addons || "");
+      const businessNameVal = profile["Business_Name"] || prev.Business_Name || "";
+      const baseLocationVal = profile["Base_Location"] || prev.Base_Location || "";
+      const baseCoordsVal = profile["Base_Coords"] || prev.Base_Coords || "";
+      const allowedRegionsVal = profile["Allowed_Regions"] || prev.Allowed_Regions || "ALL";
+      const aiRulesVal = profile["AI_Rules"] || prev.AI_Rules || "";
+      const startersVal = profile["Starter_Prompts"]
+        ? splitPipeList_(profile["Starter_Prompts"])
+        : (prev.Starter_Prompts || []);
+
+      demos[clientId] = Object.assign({}, prev, {
+        Client_ID: clientId,
+        Business_Name: businessNameVal,
+        Allowed_Regions: allowedRegionsVal,
+        Base_Tiers: baseTiersStr,
+        Surcharges_And_Addons: surchargesStr,
+        AI_Rules: aiRulesVal,
+        Starter_Prompts: startersVal,
+        Base_Location: baseLocationVal,
+        Base_Coords: baseCoordsVal,
+        items: items,
+        parsed: {
+          baseTiers: baseList.length ? baseList : splitPipeList_(baseTiersStr),
+          surchargesAndAddons: surchargeList.length ? surchargeList : splitPipeList_(surchargesStr),
+          baseLocation: baseLocationVal,
+          baseCoords: baseCoordsVal,
+        },
+      });
+    }
+
     return jsonResponse({
       ok: true,
       updatedAt: new Date().toISOString(),
