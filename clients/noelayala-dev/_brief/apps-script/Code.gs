@@ -5,8 +5,10 @@
  * Zero hardcoded secrets. Configure optional/required keys in:
  *   Project Settings -> Script Properties
  *   - NOTIFY_EMAIL        (optional; defaults to Session.getActiveUser().getEmail())
- *   - TELEGRAM_BOT_TOKEN  (optional; Telegram Bot API token)
- *   - TELEGRAM_CHAT_ID    (optional; Telegram chat/channel ID)
+ *   - TELEGRAM_BOT_TOKEN       (optional; Agency Telegram Bot API token)
+ *   - TELEGRAM_CHAT_ID         (optional; Agency Telegram chat/channel ID)
+ *   - DEMO_TELEGRAM_BOT_TOKEN  (optional; Demo Showcase Telegram Bot API token)
+ *   - DEMO_TELEGRAM_CHAT_ID    (optional; Demo Showcase Telegram chat/channel ID)
  *   - APPS_SCRIPT_SECRET  (optional; shared secret checked on doPost when set)
  *
  * Deploy as Web App:
@@ -399,15 +401,27 @@ function doPost(e) {
       Logger.log("GmailApp alert skipped/failed: " + mailErr);
     }
 
-    // 2. Optional Telegram Ping (never fails the Sheet write)
+    // 2. Optional Dual-Bot Telegram Ping (never fails the Sheet write; demos never leak to agency bot)
     let telegramSent = false;
     try {
-      const botToken = (props.getProperty("TELEGRAM_BOT_TOKEN") || "").trim();
-      const chatId = (props.getProperty("TELEGRAM_CHAT_ID") || "").trim();
+      const isDemoLead =
+        String(payload.leadType || "").toLowerCase() === "demo" ||
+        /^\[DEMO:/i.test(summary);
+      const botToken = (
+        props.getProperty(isDemoLead ? "DEMO_TELEGRAM_BOT_TOKEN" : "TELEGRAM_BOT_TOKEN") || ""
+      ).trim();
+      const chatId = (
+        props.getProperty(isDemoLead ? "DEMO_TELEGRAM_CHAT_ID" : "TELEGRAM_CHAT_ID") || ""
+      ).trim();
       if (botToken && chatId) {
+        const demoMatch = summary.match(/^\[DEMO:\s*([^\]]+)\]/i);
+        const demoClientLabel = demoMatch ? demoMatch[1].trim() : "Client Demo";
+        const tgHeader = isDemoLead
+          ? "🧪 [DEMO SHOWCASE — " + demoClientLabel + "] New Demo Lead (noelayala.dev Showcase)"
+          : "🚀 [AGENCY LEAD — noelayala.dev] New Agency Lead (noelayala.dev)";
         const tgAiNotes = aiNotes.length > 900 ? aiNotes.slice(0, 897) + "..." : aiNotes;
         const tgText = [
-          "🚀 New AI Quote Lead (noelayala.dev)",
+          tgHeader,
           "• Name: " + (name || "N/A"),
           "• Phone: " + (phone || "N/A"),
           "• Email: " + (email || "N/A"),
