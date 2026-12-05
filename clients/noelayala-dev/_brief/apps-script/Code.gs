@@ -309,10 +309,13 @@ function doPost(e) {
     const imageBase64 = String(payload.imageBase64 || "").trim();
     const imageMimeType = String(payload.imageMimeType || "image/jpeg").trim();
     const imageFilename = String(payload.imageFilename || "lead-photo.jpg").trim();
-    const driveFolderPath = String(
+    let driveFolderPath = String(
       payload.driveFolderPath ||
-        "04_website_factory/_websites/00_demo-sites/clients/apex-haul-junk-removal/lead-photos"
+        "01_Apps_Automations/04_website_factory/_websites/00_demo-sites/clients/apex-haul-junk-removal/lead-photos"
     ).trim();
+    if (driveFolderPath.indexOf("04_website_factory/") === 0) {
+      driveFolderPath = "01_Apps_Automations/" + driveFolderPath;
+    }
     let summary = String(payload.summary || "").trim();
     const estimateRange = String(payload.estimateRange || "").trim();
     const grandTotal = String(payload.grandTotal || payload.estimateRange || "").trim();
@@ -353,7 +356,7 @@ function doPost(e) {
         const rootPhotosFolder = getOrCreateNestedFolder_(
           segments.length
             ? segments
-            : ["04_website_factory", "_websites", "00_demo-sites", "clients", "apex-haul-junk-removal", "lead-photos"]
+            : ["01_Apps_Automations", "04_website_factory", "_websites", "00_demo-sites", "clients", "apex-haul-junk-removal", "lead-photos"]
         );
         const sanitizeFolderPart = function (v) {
           return String(v || "").replace(/[\\/:*?"<>|]+/g, "-").replace(/\s+/g, " ").trim().slice(0, 60);
