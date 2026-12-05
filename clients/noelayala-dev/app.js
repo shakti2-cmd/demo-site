@@ -853,6 +853,144 @@
         };
       }
 
+      // v0.155.0: AI Scope & Compliance Catcher + "How the AI Scoped This" (deterministic fallback builders)
+      var MULTI_PAGE_STRUCTURE_VALUE = 'Multi-page (5 Core Pages + Contact Form + 3 Legal Pages)';
+      var scopeCatcherCardEl = document.getElementById('aiScopeCatcherCard');
+      var scopeCatcherListEl = document.getElementById('aiScopeCatcherList');
+      var scopeFixMultiPageBtn = document.getElementById('aiScopeFixMultiPageBtn');
+      var reasoningTraceListEl = document.getElementById('aiReasoningTraceList');
+      var aiInsightStatusEl = document.getElementById('aiInsightStatus');
+      var aiInsightPending = false;
+      var aiQuoteRequestSeq = 0;
+      var lastAiInsight = { alerts: [], trace: [], source: 'Instant Scope Check' };
+
+      function selectionSignature(sel) {
+        return JSON.stringify([sel.plan, sel.businessType, sel.goals, sel.structure, sel.extraPages, sel.design, sel.readiness, sel.aiFeats, sel.extraFeats, sel.addons, sel.url, sel.context]);
+      }
+
+      function pagesLabel(extraPages) {
+        if (extraPages === '6-10') return '6\u201310 pages';
+        if (extraPages === '11-15') return '11\u201315 pages';
+        if (extraPages === '15-plus') return '15+ pages';
+        return 'up to 5 pages';
+      }
+
+      function findLine(rec, prefix) {
+        for (var i = 0; i < rec.lines.length; i++) {
+          if (rec.lines[i].label.indexOf(prefix) === 0) return rec.lines[i];
+        }
+        return null;
+      }
+
+      function buildAgencyScopeCatcherAlerts(sel) {
+        var alerts = [];
+        var feats = sel.extraFeats || [];
+        var hasBlog = feats.indexOf('Blog / News Section') !== -1;
+        var hasPortal = feats.indexOf('Customer Portal / Member Login') !== -1;
+        var hasPay = feats.indexOf('Payment Integration (Stripe / PayPal)') !== -1;
+        var onePage = sel.structure.indexOf('One-page') !== -1;
+        var manyPages = sel.extraPages !== 'up-to-5';
+        var isAddon = sel.plan === 'ai-addon';
+        var needsMultiPage = false;
+
+        if (!isAddon && onePage && (hasBlog || hasPortal || manyPages)) {
+          var reasons = [];
+          if (hasBlog) reasons.push('a Blog / News Section');
+          if (hasPortal) reasons.push('a Customer Portal / Member Login');
+          if (manyPages) reasons.push(pagesLabel(sel.extraPages));
+          alerts.push('One-page (Scrolling) structure conflicts with ' + reasons.join(' and ') + ' \u2014 these need separate URLs/pages, so a Multi-page structure is recommended.');
+          needsMultiPage = true;
+        }
+        if (sel.addons.rush) {
+          var rushIssues = [];
+          if (sel.addons.migration) rushIssues.push('bulk content migration');
+          if (sel.readiness.indexOf('Yes, I have') !== 0) rushIssues.push('copy/branding that is not ready yet');
+          if (rushIssues.length) {
+            alerts.push('Rush 48-hour delivery is paired with ' + rushIssues.join(' and ') + ' \u2014 the 48h clock realistically starts once final content and brand assets are delivered.');
+          }
+        }
+        if (isAddon && (manyPages || hasBlog || hasPortal || sel.addons.branding || sel.addons.content || sel.addons.migration)) {
+          alerts.push('Standalone AI Add-On was selected alongside full-site build options (pages, branding, content, or migration) \u2014 the add-on plugs into your existing site, so a full build would be quoted as Option A, B, or C instead.');
+        }
+        if (hasPay || hasPortal) {
+          var acct = [];
+          if (hasPay) acct.push('a verified Stripe or PayPal business account');
+          if (hasPortal) acct.push('a login/auth provider and member data policy');
+          alerts.push('Hidden requirement: ' + (hasPay && hasPortal ? 'Payment Integration and Customer Portal require ' : hasPay ? 'Payment Integration requires ' : 'Customer Portal requires ') + acct.join(' plus ') + ' set up in your name before launch.');
+        }
+        return { alerts: alerts.slice(0, 3), needsMultiPage: needsMultiPage };
+      }
+
+      function buildAgencyReasoningTrace(sel, rec) {
+        var trace = [];
+        var base = rec.lines[0];
+        var goals = sel.goals.length ? sel.goals.join(', ').toLowerCase() : 'a general online presence';
+        trace.push('You chose ' + rec.pkgName + ' for a ' + sel.businessType + ' business focused on ' + goals + ', which sets the base at ' + (base ? base.amount : rec.pkgPriceHero) + '.');
+
+        var structureName = sel.structure.indexOf('One-page') !== -1 ? 'One-page (Scrolling)' : 'Multi-page';
+        var pagesLine = findLine(rec, 'Additional Pages');
+        if (rec.pkgName === 'Custom Enterprise Scope') {
+          trace.push('Your ' + structureName + ' structure at ' + pagesLabel(sel.extraPages) + (sel.addons.migration ? ' with bulk content migration' : '') + ' routes to Custom Enterprise Scope, so pricing starts at $2,500+ instead of stacking per-page fees.');
+        } else if (sel.plan === 'ai-addon') {
+          trace.push('As a Standalone AI Add-On, your existing site keeps its current pages \u2014 no page-count fees apply.');
+        } else if (pagesLine) {
+          trace.push('Your ' + structureName + ' structure at ' + pagesLabel(sel.extraPages) + ' adds ' + pagesLine.amount + ' at $150 per page beyond the 5 included.');
+        } else {
+          trace.push('Your ' + structureName + ' structure at ' + pagesLabel(sel.extraPages) + ' stays within the included pages, so no extra page fees were added.');
+        }
+
+        var paidAddons = rec.lines.slice(1).filter(function (ln) {
+          return ln !== pagesLine && ln.low > 0 && ln.label.indexOf('Custom Enterprise') !== 0;
+        });
+        if (paidAddons.length) {
+          trace.push('Selected add-ons: ' + paidAddons.map(function (ln) { return ln.label + ' (' + ln.amount + ')'; }).join(', ') + '.');
+        } else {
+          trace.push('No paid AI or design add-ons were selected, so nothing was added beyond the base build' + (sel.aiFeats['quote-gen'] && sel.plan === 'ai-addon' ? ' (AI Quote Generator is included in the add-on)' : '') + '.');
+        }
+
+        var scoped = rec.lines.filter(function (ln) { return ln.low === 0 && ln.high === 0 && ln !== base && ln.amount !== 'Included'; });
+        if (scoped.length) {
+          trace.push(scoped.map(function (ln) { return ln.label; }).join(' and ') + ' ' + (scoped.length > 1 ? 'are' : 'is') + ' marked as scoped/custom and confirmed on the discovery call, so ' + (scoped.length > 1 ? 'they are' : 'it is') + ' not yet in the total. Design choice: ' + sel.design + '.');
+        }
+
+        trace.push('These line items total ' + rec.totalStr + ' \u2014 ' + rec.paymentRows.map(function (pr) { return pr.label + ' ' + pr.value; }).join('; ') + '; ongoing care: ' + rec.careLabel + '.');
+        return trace.slice(0, 5);
+      }
+
+      function fillInsightList(listEl, items) {
+        if (!listEl) return;
+        listEl.innerHTML = '';
+        items.forEach(function (txt) {
+          var li = document.createElement('li');
+          li.textContent = txt;
+          listEl.appendChild(li);
+        });
+      }
+
+      function renderAiInsightCards(sel, rec) {
+        var det = buildAgencyScopeCatcherAlerts(sel);
+        var detTrace = buildAgencyReasoningTrace(sel, rec);
+        var live = aiEnrichment && aiEnrichment.sig === selectionSignature(sel) ? aiEnrichment : null;
+        var liveAlerts = live && Array.isArray(live.scopeAlerts) ? live.scopeAlerts.slice(0, 3) : [];
+        var liveTrace = live && Array.isArray(live.reasoningTrace) ? live.reasoningTrace.slice(0, 5) : [];
+        var alerts = live && liveAlerts.length >= det.alerts.length ? liveAlerts : det.alerts;
+        var trace = liveTrace.length >= 3 ? liveTrace : detTrace;
+        var source = live && (alerts === liveAlerts || trace === liveTrace) ? 'Live AI Consultant' : 'Instant Scope Check';
+
+        fillInsightList(scopeCatcherListEl, alerts);
+        fillInsightList(reasoningTraceListEl, trace);
+        if (scopeCatcherCardEl) scopeCatcherCardEl.hidden = alerts.length === 0;
+        if (scopeFixMultiPageBtn) scopeFixMultiPageBtn.hidden = !det.needsMultiPage;
+        if (aiInsightStatusEl) {
+          aiInsightStatusEl.textContent = aiInsightPending
+            ? 'AI consultant is double-checking your selections\u2026'
+            : source === 'Live AI Consultant'
+            ? 'Reviewed live by the AI consultant.'
+            : 'Instant rule-based scope check based on your exact selections.';
+        }
+        lastAiInsight = { alerts: alerts, trace: trace, source: source };
+      }
+
       function renderReceiptView() {
         var sel = collectSelections();
         var rec = calculateReceipt(sel);
@@ -918,6 +1056,7 @@
           });
         }
 
+        renderAiInsightCards(sel, rec);
         return { sel: sel, rec: rec };
       }
 
@@ -1039,6 +1178,8 @@
       function openAiQuoteModal(trigger, demoId, prefillPrompt) {
         lastTriggerEl = trigger || document.activeElement;
         aiEnrichment = null;
+        aiQuoteRequestSeq++;
+        aiInsightPending = false;
         maxReachedStep = 1;
         selectedPlan = detectPlanFromPrefill(prefillPrompt);
         if (promptInput) promptInput.value = prefillPrompt || '';
@@ -1138,68 +1279,92 @@
         });
       }
 
-      // Step 3 -> Step 4 with live POST /quote enrichment & non-blocking deterministic receipt
+      // Step 3 -> Step 4: instant deterministic receipt + cards, then non-blocking live POST /quote enrichment
+      function requestAiScopeReview() {
+        var seq = ++aiQuoteRequestSeq;
+        aiEnrichment = null;
+        aiInsightPending = true;
+        if (estEnrichStatusEl) estEnrichStatusEl.hidden = true;
+        var data = renderReceiptView();
+        var sel = data.sel;
+        var rec = data.rec;
+        var sig = selectionSignature(sel);
+        var aiNames = Object.keys(sel.aiFeats).filter(function (k) { return sel.aiFeats[k]; });
+        var addonNames = Object.keys(sel.addons).filter(function (k) { return sel.addons[k]; });
+        var promptLines = [
+          'STRUCTURED WEBSITE ESTIMATOR SELECTIONS (Steps 1-3):',
+          'Selected Plan: ' + rec.pkgName + ' [' + sel.plan + ']',
+          'Industry / Business Type: ' + sel.businessType,
+          'Goals: ' + (sel.goals.length ? sel.goals.join(', ') : 'None selected'),
+          'Structure: ' + sel.structure,
+          'Page Count Tier: ' + pagesLabel(sel.extraPages) + ' [' + sel.extraPages + ']',
+          'Design Needs: ' + sel.design,
+          'Branding / Content Status: ' + sel.readiness,
+          'Selected Website Features: ' + (sel.extraFeats.length ? sel.extraFeats.join(', ') : 'Core pages only'),
+          'Selected AI Features: ' + (aiNames.length ? aiNames.join(', ') : 'None'),
+          'Add-Ons: ' + (addonNames.length ? addonNames.join(', ') : 'None'),
+          'Rush 48h: ' + (sel.addons.rush ? 'Yes' : 'No') + ' | Bulk Migration: ' + (sel.addons.migration ? 'Yes' : 'No'),
+          'Itemized Lines: ' + rec.lines.map(function (ln) { return ln.label + ' (' + ln.amount + ')'; }).join(' | '),
+          'Deterministic Total: ' + rec.totalStr,
+          'Payment Breakdown: ' + rec.paymentRows.map(function (pr) { return pr.label + ': ' + pr.value; }).join(' | '),
+          'Care Plan: ' + rec.careLabel,
+          'Current Website URL: ' + (sel.url || 'Not provided'),
+          'Visitor Context: ' + (sel.context || 'Not provided'),
+          'Return scopeAlerts and reasoningTrace citing these exact selections and numbers.'
+        ];
+
+        var controller = typeof AbortController !== 'undefined' ? new AbortController() : null;
+        var timeoutId = controller ? setTimeout(function () { controller.abort(); }, QUOTE_TIMEOUT_MS) : null;
+
+        fetch(AI_API_BASE + '/quote', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
+          body: JSON.stringify({ prompt: promptLines.join('\n'), zip: buildLocationWithTimezone() }),
+          signal: controller ? controller.signal : undefined
+        })
+          .then(function (resp) {
+            return resp.json().catch(function () { return {}; }).then(function (json) {
+              return { ok: resp.ok, data: json };
+            });
+          })
+          .then(function (res) {
+            if (seq !== aiQuoteRequestSeq) return;
+            if (res.ok && res.data && res.data.ok) {
+              aiEnrichment = res.data;
+              aiEnrichment.sig = sig;
+              if (res.data.edgeGeo) {
+                lastEdgeGeo = res.data.edgeGeo;
+                updateTzNote();
+              }
+              if (estEnrichStatusEl) estEnrichStatusEl.hidden = false;
+            }
+          })
+          .catch(function () { /* deterministic fallback already rendered */ })
+          .finally(function () {
+            if (timeoutId) clearTimeout(timeoutId);
+            if (seq !== aiQuoteRequestSeq) return;
+            aiInsightPending = false;
+            if (currentStep === 4 || currentStep === 5) renderReceiptView();
+          });
+      }
+
+      if (scopeFixMultiPageBtn) {
+        scopeFixMultiPageBtn.addEventListener('click', function () {
+          var multiRadio = aiQuoteModal.querySelector('input[name="aiStructure"][value="' + MULTI_PAGE_STRUCTURE_VALUE + '"]')
+            || aiQuoteModal.querySelector('input[name="aiStructure"]:not([value^="One-page"])');
+          if (multiRadio) {
+            multiRadio.checked = true;
+            multiRadio.dispatchEvent(new Event('change', { bubbles: true }));
+          }
+          requestAiScopeReview();
+          if (openProposalBtn) openProposalBtn.focus({ preventScroll: true });
+        });
+      }
+
       if (step3NextBtn) {
         step3NextBtn.addEventListener('click', function () {
-          step3NextBtn.disabled = true;
-          if (step3BackBtn) step3BackBtn.disabled = true;
-          if (step3NextLabel) step3NextLabel.textContent = 'Building Estimate...';
-          startThinkingStages();
-
-          var data = renderReceiptView();
-          var promptLines = [
-            'Selected Plan: ' + data.rec.pkgName,
-            'Deterministic Total: ' + data.rec.totalStr,
-            'Business Type: ' + data.sel.businessType,
-            'Structure: ' + data.sel.structure + ' (' + data.sel.extraPages + ')',
-            'Design: ' + data.sel.design
-          ];
-          if (data.sel.url) promptLines.push('Current URL: ' + data.sel.url);
-          if (data.sel.context) promptLines.push('Context: ' + data.sel.context);
-
-          var controller = typeof AbortController !== 'undefined' ? new AbortController() : null;
-          var timeoutId = controller ? setTimeout(function () { controller.abort(); }, QUOTE_TIMEOUT_MS) : null;
-
-          fetch(AI_API_BASE + '/quote', {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
-            body: JSON.stringify({
-              prompt: promptLines.join('\n'),
-              zip: buildLocationWithTimezone()
-            }),
-            signal: controller ? controller.signal : undefined
-          })
-            .then(function (resp) {
-              return resp.json().catch(function () { return {}; }).then(function (json) {
-                return { ok: resp.ok, data: json };
-              });
-            })
-            .then(function (res) {
-              if (res.ok && res.data && res.data.ok) {
-                aiEnrichment = res.data;
-                if (res.data.edgeGeo) {
-                  lastEdgeGeo = res.data.edgeGeo;
-                  updateTzNote();
-                }
-                if (estEnrichStatusEl) estEnrichStatusEl.hidden = false;
-              } else {
-                aiEnrichment = null;
-                if (estEnrichStatusEl) estEnrichStatusEl.hidden = true;
-              }
-            })
-            .catch(function () {
-              aiEnrichment = null;
-              if (estEnrichStatusEl) estEnrichStatusEl.hidden = true;
-            })
-            .finally(function () {
-              if (timeoutId) clearTimeout(timeoutId);
-              clearStageTimers();
-              if (thinkingPanel) thinkingPanel.hidden = true;
-              step3NextBtn.disabled = false;
-              if (step3BackBtn) step3BackBtn.disabled = false;
-              if (step3NextLabel) step3NextLabel.textContent = 'Next: Your Estimate \u2192';
-              showAiStep(4);
-            });
+          showAiStep(4);
+          requestAiScopeReview();
         });
       }
 
@@ -1279,6 +1444,8 @@
           if (aiEnrichment && Array.isArray(aiEnrichment.summaryBullets) && aiEnrichment.summaryBullets.length) {
             aiNotesParts.push('AI Notes: ' + aiEnrichment.summaryBullets.join(' | '));
           }
+          aiNotesParts.push('AI Scope Catcher (' + lastAiInsight.source + '): ' + (lastAiInsight.alerts.length ? lastAiInsight.alerts.join(' | ') : 'No contradictions flagged'));
+          aiNotesParts.push('How the AI Scoped This: ' + lastAiInsight.trace.join(' | '));
 
           var bookPayload = {
             name: nameVal,

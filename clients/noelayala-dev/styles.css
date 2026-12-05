@@ -6036,6 +6036,184 @@ a {
   border: 1px solid rgba(124, 58, 237, 0.35);
 }
 
+/* v0.155.0: AI Scope & Compliance Catcher + How the AI Scoped This (Step 4) */
+#aiQuoteModal .ai-insight-stack {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+  gap: 0.85rem;
+  margin: 0.25rem 0 0.85rem;
+}
+
+#aiQuoteModal .ai-insight-card {
+  --insight-rgb: 139, 92, 246;
+  display: flex;
+  flex-direction: column;
+  gap: 0.65rem;
+  padding: 0.95rem 1rem;
+  border-radius: 12px;
+  border: 1px solid rgba(var(--insight-rgb), 0.42);
+  background: linear-gradient(160deg, rgba(var(--insight-rgb), 0.12), rgba(var(--insight-rgb), 0.03));
+}
+
+#aiQuoteModal .ai-insight-card[hidden] {
+  display: none;
+}
+
+#aiQuoteModal .ai-insight-card--scope {
+  --insight-rgb: 245, 158, 11;
+}
+
+#aiQuoteModal .ai-insight-head {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+#aiQuoteModal .ai-insight-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 30px;
+  height: 30px;
+  border-radius: 8px;
+  flex-shrink: 0;
+  color: #C4B5FD;
+  background: rgba(var(--insight-rgb), 0.2);
+}
+
+#aiQuoteModal .ai-insight-card--scope .ai-insight-icon {
+  color: #FCD34D;
+}
+
+#aiQuoteModal .ai-insight-title {
+  margin: 0;
+  font-size: 0.95rem;
+  font-weight: 700;
+  line-height: 1.3;
+  flex: 1 1 auto;
+}
+
+#aiQuoteModal .ai-insight-pill {
+  font-size: 0.68rem;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  padding: 0.2rem 0.6rem;
+  border-radius: 999px;
+  color: #EDE9FE;
+  background: rgba(var(--insight-rgb), 0.32);
+  border: 1px solid rgba(var(--insight-rgb), 0.6);
+}
+
+#aiQuoteModal .ai-insight-card--scope .ai-insight-pill {
+  color: #FEF3C7;
+}
+
+#aiQuoteModal .ai-insight-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: grid;
+  gap: 0.5rem;
+  font-size: 0.84rem;
+  line-height: 1.5;
+}
+
+#aiQuoteModal .ai-insight-list li {
+  position: relative;
+  padding-left: 1.15rem;
+}
+
+#aiQuoteModal .ai-insight-list li::before {
+  content: "";
+  position: absolute;
+  left: 0.1rem;
+  top: 0.55em;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: rgb(var(--insight-rgb));
+}
+
+#aiQuoteModal .ai-insight-fix-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.45rem;
+  align-self: flex-start;
+  min-height: 44px;
+  padding: 0.55rem 1rem;
+  border-radius: 10px;
+  font-size: 0.86rem;
+  font-weight: 700;
+  cursor: pointer;
+  color: #1C1917;
+  background: #FBBF24;
+  border: 1px solid #F59E0B;
+}
+
+#aiQuoteModal .ai-insight-fix-btn:hover {
+  background: #FCD34D;
+}
+
+#aiQuoteModal .ai-insight-fix-btn:focus-visible {
+  outline: 3px solid #FDE68A;
+  outline-offset: 2px;
+}
+
+#aiQuoteModal .ai-insight-fix-btn[hidden] {
+  display: none;
+}
+
+#aiQuoteModal .ai-insight-status {
+  margin: 0;
+  font-size: 0.74rem;
+  color: var(--text-muted);
+}
+
+#aiQuoteModal .ai-insight-status:empty {
+  display: none;
+}
+
+[data-theme="light"] #aiQuoteModal .ai-insight-card {
+  background: linear-gradient(160deg, rgba(var(--insight-rgb), 0.1), rgba(var(--insight-rgb), 0.02));
+  border-color: rgba(var(--insight-rgb), 0.5);
+}
+
+[data-theme="light"] #aiQuoteModal .ai-insight-icon {
+  color: #6D28D9;
+  background: rgba(var(--insight-rgb), 0.16);
+}
+
+[data-theme="light"] #aiQuoteModal .ai-insight-card--scope .ai-insight-icon {
+  color: #B45309;
+}
+
+[data-theme="light"] #aiQuoteModal .ai-insight-pill {
+  color: #5B21B6;
+  background: rgba(var(--insight-rgb), 0.14);
+}
+
+[data-theme="light"] #aiQuoteModal .ai-insight-card--scope .ai-insight-pill {
+  color: #92400E;
+}
+
+[data-theme="light"] #aiQuoteModal .ai-insight-fix-btn:focus-visible {
+  outline-color: #B45309;
+}
+
+@media (max-width: 767px) {
+  #aiQuoteModal .ai-insight-stack {
+    grid-template-columns: 1fr;
+  }
+
+  #aiQuoteModal .ai-insight-fix-btn {
+    align-self: stretch;
+    width: 100%;
+  }
+}
+
 /* Icon-Prefixed Inputs (Guaranteed >= 2.65rem Left Padding Across States) */
 #aiQuoteModal .ai-input-icon-wrap {
   position: relative;
