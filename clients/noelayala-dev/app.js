@@ -2745,6 +2745,10 @@
             phone: sjState.phone,
             email: sjState.email,
             zip: zipWithTz,
+            pinnedCoords: sjState.pinLat != null && sjState.pinLng != null
+              ? sjState.pinLat.toFixed(5) + ',' + sjState.pinLng.toFixed(5)
+              : '',
+            mapsQuery: (street ? street + ', ' : '') + (sjState.zip && sjState.zip !== 'Pinned' ? sjState.zip + ', TX' : 'Houston, TX'),
             summary: summaryText,
             estimateRange: sjState.quote ? sjState.quote.formattedTotal : 'Requires Manual Quote',
             grandTotal: sjState.quote ? sjState.quote.formattedTotal : 'Requires Manual Quote',
@@ -3507,6 +3511,12 @@
               phone: mmState.phone,
               email: mmState.email,
               zip: locWithTz,
+              pinnedCoords: mmState.pinLat != null && mmState.pinLng != null
+                ? mmState.pinLat.toFixed(5) + ',' + mmState.pinLng.toFixed(5)
+                : '',
+              mapsQuery: mmState.location && mmState.location.indexOf('Pinned') !== 0
+                ? mmState.location
+                : 'Atlanta, GA',
               summary: summaryText,
               estimateRange: mmState.quote ? mmState.quote.formattedTotal : '',
               grandTotal: mmState.quote ? mmState.quote.formattedTotal : '',
@@ -4008,6 +4018,7 @@
               phone: amyState.phone,
               email: amyState.email,
               zip: locWithTz,
+              mapsQuery: (areasStr || 'Charleston') + ', SC',
               summary: summaryText,
               estimateRange: cfg.estimateLabel + ' (' + amyState.budget + ')',
               grandTotal: cfg.estimateLabel + ' (' + amyState.budget + ')',

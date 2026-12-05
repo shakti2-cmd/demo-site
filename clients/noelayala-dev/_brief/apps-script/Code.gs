@@ -27,19 +27,17 @@ function doGet(e) {
   try {
     const ss = SpreadsheetApp.getActiveSpreadsheet();
     const sheet = ss.getSheetByName(SETTINGS_SHEET_NAME);
-    if (!sheet) {
-      return jsonResponse({ ok: false, error: "Sheet not found: " + SETTINGS_SHEET_NAME });
-    }
-
-    const lastRow = sheet.getLastRow();
     const rawMap = {};
-    if (lastRow >= 2) {
-      const rows = sheet.getRange(2, 1, lastRow - 1, 2).getValues();
-      for (let i = 0; i < rows.length; i++) {
-        const key = String(rows[i][0] || "").trim();
-        const val = String(rows[i][1] || "").trim();
-        if (key) {
-          rawMap[key] = val;
+    if (sheet) {
+      const lastRow = sheet.getLastRow();
+      if (lastRow >= 2) {
+        const rows = sheet.getRange(2, 1, lastRow - 1, 2).getValues();
+        for (let i = 0; i < rows.length; i++) {
+          const key = String(rows[i][0] || "").trim();
+          const val = String(rows[i][1] || "").trim();
+          if (key) {
+            rawMap[key] = val;
+          }
         }
       }
     }
@@ -306,6 +304,8 @@ function doPost(e) {
     const phone = String(payload.phone || "").trim();
     const email = String(payload.email || "").trim();
     const zip = String(payload.zip || "").trim();
+    const pinnedCoords = String(payload.pinnedCoords || "").trim();
+    const mapsQuery = String(payload.mapsQuery || "").trim();
     const summary = String(payload.summary || "").trim();
     const estimateRange = String(payload.estimateRange || "").trim();
     const grandTotal = String(payload.grandTotal || payload.estimateRange || "").trim();
@@ -401,7 +401,7 @@ function doPost(e) {
       Logger.log("GmailApp alert skipped/failed: " + mailErr);
     }
 
-    // 2. Optional Dual-Bot Telegram Ping (never fails the Sheet write; demos never leak to agency bot)
+    // 2. Optional Dual-Bot HTML Telegram Lead Card (never fails the Sheet write; demos never leak to agency bot)
     let telegramSent = false;
     try {
       const isDemoLead =
@@ -417,32 +417,85 @@ function doPost(e) {
         const demoMatch = summary.match(/^\[DEMO:\s*([^\]]+)\]/i);
         const demoClientLabel = demoMatch ? demoMatch[1].trim() : "Client Demo";
         const tgHeader = isDemoLead
-          ? "🧪 [DEMO SHOWCASE — " + demoClientLabel + "] New Demo Lead (noelayala.dev Showcase)"
-          : "🚀 [AGENCY LEAD — noelayala.dev] New Agency Lead (noelayala.dev)";
-        const tgAiNotes = aiNotes.length > 900 ? aiNotes.slice(0, 897) + "..." : aiNotes;
-        const tgText = [
+          ? "<b>🧪 Demo Lead — " + escapeHtml_(demoClientLabel) + "</b>"
+          : "<b>🚀 New Agency Lead — noelayala.dev</b>";
+
+        const telHref = buildTelHref_(phone);
+        const contactLines = ["👤 <b>" + escapeHtml_(name || "N/A") + "</b>"];
+        if (phone) {
+          contactLines.push(
+            telHref
+              ? '📞 <a href="' + escapeHtml_(telHref) + '">' + escapeHtml_(phone) + "</a>"
+              : "📞 " + escapeHtml_(phone)
+          );
+        }
+        if (email) {
+          contactLines.push('✉️ <a href="mailto:' + escapeHtml_(email) + '">' + escapeHtml_(email) + "</a>");
+        }
+
+        const cleanSummary = summary.replace(/^\[DEMO:[^\]]*\]\s*/i, "").trim();
+        const summaryBullets = cleanSummary
+          .split(/\r?\n|\s*\|\s*/)
+          .map(function (s) { return s.replace(/^[\s•\-]+/, "").trim(); })
+          .filter(function (s) { return s && !/^---\s*Itemized/i.test(s) && !/^Grand Total:/i.test(s); })
+          .slice(0, 5);
+
+        let scopeFlag = "";
+        const flagMatch = aiNotes.match(/AI (?:Scope|Market)[^:]*:\s*([^|]+)/i);
+        if (flagMatch) {
+          const candidate = flagMatch[1].trim();
+          if (candidate && !/^No (?:contradictions|compliance|prep|market)/i.test(candidate)) {
+            scopeFlag = candidate.length > 140 ? candidate.slice(0, 137) + "..." : candidate;
+          }
+        }
+
+        const tgLines = [
           tgHeader,
-          "• Name: " + (name || "N/A"),
-          "• Phone: " + (phone || "N/A"),
-          "• Email: " + (email || "N/A"),
-          "• Location / Timezone: " + (zip || "N/A"),
-          "• Estimate: " + (estimateRange || "N/A"),
-          "• Grand Total: " + (grandTotal || "N/A"),
-          "• Window: " + (preferredWindow || "N/A"),
-          "• Summary: " + (summary || "N/A"),
-          tgAiNotes ? "• AI Notes Given: " + tgAiNotes : "",
-          "• Row: #" + appendedRow,
-        ].filter(Boolean).join("\n");
+          "",
+          contactLines.join("\n"),
+          "",
+          "📍 <b>Location:</b> " + escapeHtml_(zip || "N/A"),
+          "🕒 <b>Window:</b> " + escapeHtml_(preferredWindow || "Flexible"),
+          "",
+          "💰 <b>Grand Total:</b> " + escapeHtml_(grandTotal || "N/A"),
+        ];
+        if (estimateRange && estimateRange !== grandTotal) {
+          tgLines.push("📊 <b>Estimate:</b> " + escapeHtml_(estimateRange));
+        }
+        if (summaryBullets.length) {
+          tgLines.push("");
+          summaryBullets.forEach(function (b) {
+            tgLines.push("• " + escapeHtml_(b));
+          });
+        }
+        if (scopeFlag) {
+          tgLines.push("");
+          tgLines.push("⚠️ <b>Scope Flag:</b> " + escapeHtml_(scopeFlag));
+        }
+        tgLines.push("");
+        tgLines.push("<i>Sheet Row #" + appendedRow + " • Full AI trace in Col J</i>");
+
+        const tgBody = {
+          chat_id: chatId,
+          text: tgLines.join("\n"),
+          parse_mode: "HTML",
+          disable_web_page_preview: true,
+        };
+        const mapDest = pinnedCoords || mapsQuery || zip;
+        if (mapDest && mapDest !== "N/A") {
+          tgBody.reply_markup = {
+            inline_keyboard: [[{
+              text: "📍 Open Client Location in Google Maps",
+              url: "https://www.google.com/maps/search/?api=1&query=" + encodeURIComponent(mapDest),
+            }]],
+          };
+        }
 
         const tgUrl = "https://api.telegram.org/bot" + encodeURIComponent(botToken) + "/sendMessage";
         const tgResp = UrlFetchApp.fetch(tgUrl, {
           method: "post",
           contentType: "application/json",
-          payload: JSON.stringify({
-            chat_id: chatId,
-            text: tgText,
-            disable_web_page_preview: true,
-          }),
+          payload: JSON.stringify(tgBody),
           muteHttpExceptions: true,
         });
         telegramSent = tgResp.getResponseCode() >= 200 && tgResp.getResponseCode() < 300;
