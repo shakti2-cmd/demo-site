@@ -15,3 +15,7 @@ clients/*/_brief
 clients/*/_brief/**
 clients/*/_brief/existing-site/**
 clients/*/_brief/inspiration/**
+*/lead-photos
+*/lead-photos/**
+clients/*/lead-photos
+clients/*/lead-photos/**

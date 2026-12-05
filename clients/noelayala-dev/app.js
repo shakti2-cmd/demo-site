@@ -486,7 +486,8 @@
     var DEMO_BASES_CACHE = {
       'sj-notary': { baseLocation: 'Downtown Houston, TX', baseCoords: '29.7604,-95.3698', lat: 29.7604, lng: -95.3698, items: [], synced: false },
       'many-men': { baseLocation: 'Downtown Atlanta, GA', baseCoords: '33.7490,-84.3880', lat: 33.7490, lng: -84.3880, items: [], synced: false },
-      'amy-fitzpatrick': { baseLocation: 'Charleston, SC', baseCoords: '32.7765,-79.9311', lat: 32.7765, lng: -79.9311, items: [], synced: false }
+      'amy-fitzpatrick': { baseLocation: 'Charleston, SC', baseCoords: '32.7765,-79.9311', lat: 32.7765, lng: -79.9311, items: [], synced: false },
+      'apex-haul': { baseLocation: 'Downtown Phoenix, AZ (85004)', baseCoords: '33.4484,-112.0740', lat: 33.4484, lng: -112.0740, items: [], synced: false }
     };
     var demoBasesPromise = null;
     var demoBasesListeners = [];
@@ -534,7 +535,12 @@
       '30030': [33.7748, -84.2963], '30033': [33.8165, -84.2874], '30060': [33.9526, -84.5499],
       '30062': [34.0068, -84.4844], '30067': [33.9302, -84.4765], '30075': [34.0345, -84.3616],
       '30080': [33.8839, -84.5144], '30092': [33.9631, -84.2215], '30096': [34.0029, -84.1446],
-      '30269': [33.3968, -84.5958]
+      '30269': [33.3968, -84.5958],
+      // Phoenix Metro
+      '85003': [33.4500, -112.0820], '85004': [33.4484, -112.0740], '85016': [33.5090, -112.0430],
+      '85032': [33.6210, -112.0110], '85251': [33.4942, -111.9261], '85281': [33.4255, -111.9400],
+      '85201': [33.4290, -111.8390], '85224': [33.3180, -111.8600], '85296': [33.3320, -111.7710],
+      '85301': [33.5387, -112.1860], '85382': [33.6430, -112.2380]
     };
 
     function parseLatLng(str, fallbackLat, fallbackLng) {
@@ -566,7 +572,7 @@
         .then(function (r) { return r.json().catch(function () { return {}; }); })
         .then(function (data) {
           if (data && data.ok && data.bases) {
-            ['sj-notary', 'many-men', 'amy-fitzpatrick'].forEach(function (id) {
+            ['sj-notary', 'many-men', 'amy-fitzpatrick', 'apex-haul'].forEach(function (id) {
               var b = data.bases[id];
               if (!b) return;
               var prev = DEMO_BASES_CACHE[id];
@@ -1681,6 +1687,10 @@
           }
           if (cid === 'amy-fitzpatrick' && typeof window.__openAmyGuidedModal === 'function') {
             window.__openAmyGuidedModal(btn);
+            return;
+          }
+          if (cid === 'apex-haul' && typeof window.__openApexHaulGuidedModal === 'function') {
+            window.__openApexHaulGuidedModal(btn);
             return;
           }
           openAiQuoteModal(btn, cid);
@@ -4083,6 +4093,784 @@
         else amyModal.setAttribute('open', '');
         if (typeof window.__syncFloatingModalState === 'function') window.__syncFloatingModalState();
         if (amyCloseBtn) amyCloseBtn.focus({ preventScroll: true });
+      };
+    }
+
+    // -----------------------------------------------------------------------
+    // v0.163.0: Dedicated 4-Step Photo-to-Quote Guided Modal (#apexHaulGuidedModal)
+    // Industrial Forest Green & Safety Amber + Dual-Resolution Photo Engine
+    // -----------------------------------------------------------------------
+    var apexModal = document.getElementById('apexHaulGuidedModal');
+    if (apexModal) {
+      var APEX_API_BASE = 'https://api.noelayala.dev';
+      var APEX_DRIVE_PATH = '04_website_factory/_websites/00_demo-sites/clients/apex-haul-junk-removal/lead-photos';
+      var APEX_LOAD_META = {
+        'Single-Item': { pct: '~12% of 16-ft Box Truck', yds: '~2 cu yds', fallback: 89, pat: /single-item/i },
+        'Quarter-Truck': { pct: '~25% of 16-ft Box Truck', yds: '~4 cu yds', fallback: 165, pat: /quarter-truck/i },
+        'Half-Truck': { pct: '~50% of 16-ft Box Truck', yds: '~8 cu yds', fallback: 310, pat: /half-truck/i },
+        'Three-Quarter Truck': { pct: '~75% of 16-ft Box Truck', yds: '~12 cu yds', fallback: 445, pat: /three-quarter/i },
+        'Full 16-ft Box Truck': { pct: '~100% of 16-ft Box Truck', yds: '~16 cu yds', fallback: 575, pat: /full 16-ft/i }
+      };
+
+      var apexState = {
+        step: 1,
+        loadTier: 'Half-Truck',
+        specialty: [],
+        access: 'Standard Ground / Garage',
+        notes: '',
+        location: '',
+        pinLat: null,
+        pinLng: null,
+        distanceKm: null,
+        dateVal: '',
+        timeOption: 'Morning (8 AM - 12 PM)',
+        name: '',
+        phone: '',
+        email: '',
+        aiVisionBase64: '',
+        fullResBase64: '',
+        fullResMime: 'image/jpeg',
+        photoFilename: '',
+        photoSummary: '',
+        visionMeta: null,
+        quote: null
+      };
+
+      var apexTriggerEl = null;
+      var apexRequestSeq = 0;
+      var apexInsightPending = false;
+      var apexLastInsight = { alerts: [], trace: [], source: 'Instant Load Check' };
+
+      var apexCloseBtn = document.getElementById('closeApexModalBtn');
+      var apexStepperWrap = document.getElementById('apexStepperWrap');
+      var apexNav = document.getElementById('apexGuidedNav');
+      var apexBackBtn = document.getElementById('apexBackBtn');
+      var apexNextBtn = document.getElementById('apexNextBtn');
+      var apexStepErr = document.getElementById('apexStepError');
+      var apexBookErr = document.getElementById('apexBookErr');
+      var apexBookThinking = document.getElementById('apexBookThinking');
+      var apexPhotoInput = document.getElementById('apexPhotoInput');
+      var apexSamplePhotoBtn = document.getElementById('apexSamplePhotoBtn');
+      var apexPhotoPreviewWrap = document.getElementById('apexPhotoPreviewWrap');
+      var apexPhotoPreviewImg = document.getElementById('apexPhotoPreviewImg');
+      var apexPhotoName = document.getElementById('apexPhotoName');
+      var apexPhotoMeta = document.getElementById('apexPhotoMeta');
+      var apexRemovePhotoBtn = document.getElementById('apexRemovePhotoBtn');
+      var apexNotesInput = document.getElementById('apexNotesInput');
+      var apexLocationInput = document.getElementById('apexLocationInput');
+      var apexDateInput = document.getElementById('apexDateInput');
+      var apexContactName = document.getElementById('apexContactName');
+      var apexContactPhone = document.getElementById('apexContactPhone');
+      var apexContactEmail = document.getElementById('apexContactEmail');
+      var apexVolumeHeadline = document.getElementById('apexVolumeHeadline');
+      var apexVolumeSub = document.getElementById('apexVolumeSub');
+      var apexConfidencePill = document.getElementById('apexConfidencePill');
+      var apexSummaryList = document.getElementById('apexSummaryList');
+      var apexFeeBase = document.getElementById('apexFeeBase');
+      var apexFeeSpecialty = document.getElementById('apexFeeSpecialty');
+      var apexFeeAccess = document.getElementById('apexFeeAccess');
+      var apexFeeTravel = document.getElementById('apexFeeTravel');
+      var apexFeeTotal = document.getElementById('apexFeeTotal');
+      var apexScopeCatcherCard = document.getElementById('apexScopeCatcherCard');
+      var apexScopeCatcherList = document.getElementById('apexScopeCatcherList');
+      var apexReasoningDetails = document.getElementById('apexReasoningDetails');
+      var apexReasoningTraceList = document.getElementById('apexReasoningTraceList');
+      var apexInsightStatus = document.getElementById('apexInsightStatus');
+      var apexSheetSyncPill = document.getElementById('apexSheetSyncPill');
+      var apexQuoteBackBtn = document.getElementById('apexQuoteBackBtn');
+      var apexRequestHaulBtn = document.getElementById('apexRequestHaulBtn');
+      var apexStepSuccess = document.getElementById('apexStepSuccess');
+      var apexSuccessLeadId = document.getElementById('apexSuccessLeadId');
+      var apexSuccessConvertBtn = document.getElementById('apexSuccessConvertBtn');
+      var apexSuccessCloseBtn = document.getElementById('apexSuccessCloseBtn');
+
+      if (apexDateInput) apexDateInput.min = new Date().toISOString().split('T')[0];
+
+      function setApexErr(el, msg) {
+        if (!el) return;
+        el.textContent = msg || '';
+        el.hidden = !msg;
+      }
+
+      function readBlobAsDataUrl(blob) {
+        return new Promise(function (resolve, reject) {
+          var fr = new FileReader();
+          fr.onload = function () { resolve(String(fr.result || '')); };
+          fr.onerror = reject;
+          fr.readAsDataURL(blob);
+        });
+      }
+
+      function processDualResPhoto(fileOrBlob, filename) {
+        var safeName = filename || (fileOrBlob && fileOrBlob.name) || 'junk-pile.jpg';
+        if (apexPhotoPreviewWrap) apexPhotoPreviewWrap.hidden = false;
+        if (apexPhotoName) apexPhotoName.textContent = safeName;
+        if (apexPhotoMeta) apexPhotoMeta.textContent = 'Preparing dual-resolution upload...';
+
+        return readBlobAsDataUrl(fileOrBlob).then(function (origDataUrl) {
+          return new Promise(function (resolve, reject) {
+            var img = new Image();
+            img.onload = function () {
+              var w = img.naturalWidth || img.width || 1024;
+              var h = img.naturalHeight || img.height || 768;
+
+              // (a) Scaled-down AI Vision JPEG (max 1024px, < 350 KB)
+              var scale = Math.min(1, 1024 / Math.max(w, h));
+              var vw = Math.max(1, Math.round(w * scale));
+              var vh = Math.max(1, Math.round(h * scale));
+              var vCanvas = document.createElement('canvas');
+              vCanvas.width = vw;
+              vCanvas.height = vh;
+              vCanvas.getContext('2d').drawImage(img, 0, 0, vw, vh);
+              var q = 0.8;
+              var visionUrl = vCanvas.toDataURL('image/jpeg', q);
+              while (visionUrl.length * 0.75 > 350000 && q > 0.45) {
+                q -= 0.1;
+                visionUrl = vCanvas.toDataURL('image/jpeg', q);
+              }
+
+              // (b) Full-resolution original for Google Drive & Telegram sendPhoto (<= 4.5 MB)
+              var origMime = (fileOrBlob.type || 'image/jpeg').toLowerCase();
+              var isSupportedOrig = /^image\/(jpeg|png|webp)$/.test(origMime);
+              var fullUrl = origDataUrl;
+              var fullMime = origMime;
+              if (!isSupportedOrig || (fileOrBlob.size && fileOrBlob.size > 4.5 * 1024 * 1024)) {
+                var fCanvas = document.createElement('canvas');
+                fCanvas.width = w;
+                fCanvas.height = h;
+                fCanvas.getContext('2d').drawImage(img, 0, 0, w, h);
+                var fq = 0.92;
+                fullUrl = fCanvas.toDataURL('image/jpeg', fq);
+                fullMime = 'image/jpeg';
+                while (fullUrl.length * 0.75 > 4.5 * 1024 * 1024 && fq > 0.55) {
+                  fq -= 0.1;
+                  fullUrl = fCanvas.toDataURL('image/jpeg', fq);
+                }
+              }
+
+              apexState.aiVisionBase64 = visionUrl.replace(/^data:[^;]+;base64,/, '');
+              apexState.fullResBase64 = fullUrl.replace(/^data:[^;]+;base64,/, '');
+              apexState.fullResMime = fullMime;
+              apexState.photoFilename = safeName;
+              var fullKb = Math.round((apexState.fullResBase64.length * 0.75) / 1024);
+              var visKb = Math.round((apexState.aiVisionBase64.length * 0.75) / 1024);
+              apexState.photoSummary = w + 'x' + h + ' (' + fullKb + ' KB Drive / ' + visKb + ' KB AI Vision)';
+
+              if (apexPhotoPreviewImg) apexPhotoPreviewImg.src = visionUrl;
+              if (apexPhotoMeta) apexPhotoMeta.textContent = 'Ready: ' + w + '\u00D7' + h + ' full-res (' + fullKb + ' KB for Drive) \u2022 ' + vw + '\u00D7' + vh + ' AI Vision (' + visKb + ' KB)';
+              resolve();
+            };
+            img.onerror = reject;
+            img.src = origDataUrl;
+          });
+        }).catch(function () {
+          setApexErr(apexStepErr, 'Could not read that image file. Please try a JPEG, PNG, or WebP photo.');
+        });
+      }
+
+      function generateSampleGaragePilePhoto() {
+        var c = document.createElement('canvas');
+        c.width = 1200;
+        c.height = 800;
+        var ctx = c.getContext('2d');
+        // Garage concrete backdrop & floor
+        ctx.fillStyle = '#CBD5E1';
+        ctx.fillRect(0, 0, 1200, 520);
+        ctx.fillStyle = '#94A3B8';
+        ctx.fillRect(0, 520, 1200, 280);
+        // Old white refrigerator on left
+        ctx.fillStyle = '#F8FAFC';
+        ctx.fillRect(110, 180, 210, 410);
+        ctx.strokeStyle = '#64748B';
+        ctx.lineWidth = 4;
+        ctx.strokeRect(110, 180, 210, 410);
+        ctx.beginPath(); ctx.moveTo(110, 325); ctx.lineTo(320, 325); ctx.stroke();
+        ctx.fillStyle = '#475569';
+        ctx.fillRect(292, 230, 10, 62);
+        ctx.fillRect(292, 355, 10, 88);
+        // Leaning mattress
+        ctx.save();
+        ctx.translate(380, 220);
+        ctx.rotate(-0.08);
+        ctx.fillStyle = '#FEF3C7';
+        ctx.fillRect(0, 0, 190, 360);
+        ctx.strokeStyle = '#D97706';
+        ctx.strokeRect(0, 0, 190, 360);
+        ctx.restore();
+        // Stacked cardboard moving boxes
+        var boxes = [[580, 390, 180, 190], [740, 420, 190, 170], [630, 240, 165, 150], [920, 450, 160, 140]];
+        boxes.forEach(function (b) {
+          ctx.fillStyle = '#B45309';
+          ctx.fillRect(b[0], b[1], b[2], b[3]);
+          ctx.strokeStyle = '#78350F';
+          ctx.strokeRect(b[0], b[1], b[2], b[3]);
+          ctx.fillStyle = '#FDE68A';
+          ctx.fillRect(b[0] + b[2] * 0.44, b[1], b[2] * 0.12, b[3]);
+        });
+        // Broken wood furniture & dark trash bags
+        ctx.fillStyle = '#1E293B';
+        ctx.beginPath(); ctx.ellipse(540, 585, 85, 65, 0, 0, Math.PI * 2); ctx.fill();
+        ctx.beginPath(); ctx.ellipse(880, 595, 95, 68, 0, 0, Math.PI * 2); ctx.fill();
+        // Label stamp
+        ctx.fillStyle = 'rgba(15,23,42,0.78)';
+        ctx.fillRect(24, 24, 510, 48);
+        ctx.fillStyle = '#F8FAFC';
+        ctx.font = 'bold 22px system-ui, sans-serif';
+        ctx.fillText('SAMPLE GARAGE PILE: FRIDGE + MATTRESS + BOXES', 40, 56);
+        return new Promise(function (resolve) {
+          c.toBlob(function (blob) { resolve(blob); }, 'image/jpeg', 0.9);
+        });
+      }
+
+      if (apexPhotoInput) {
+        apexPhotoInput.addEventListener('change', function () {
+          var f = apexPhotoInput.files && apexPhotoInput.files[0];
+          if (f) processDualResPhoto(f, f.name);
+        });
+      }
+      if (apexSamplePhotoBtn) {
+        apexSamplePhotoBtn.addEventListener('click', function () {
+          setApexErr(apexStepErr, '');
+          generateSampleGaragePilePhoto().then(function (blob) {
+            if (blob) processDualResPhoto(blob, 'sample-phoenix-garage-pile.jpg');
+          });
+        });
+      }
+      if (apexRemovePhotoBtn) {
+        apexRemovePhotoBtn.addEventListener('click', function () {
+          apexState.aiVisionBase64 = '';
+          apexState.fullResBase64 = '';
+          apexState.photoFilename = '';
+          apexState.photoSummary = '';
+          apexState.visionMeta = null;
+          if (apexPhotoInput) apexPhotoInput.value = '';
+          if (apexPhotoPreviewWrap) apexPhotoPreviewWrap.hidden = true;
+        });
+      }
+
+      var apexUseGpsBtn = document.getElementById('apexUseGpsBtn');
+      var apexFindOnMapBtn = document.getElementById('apexFindOnMapBtn');
+      var apexSampleZipBtn = document.getElementById('apexSampleZipBtn');
+      var apexMapCtrl = createDemoMapController({
+        clientId: 'apex-haul',
+        accentColor: '#166534',
+        containerEl: document.getElementById('apexLocationMap'),
+        baseNameEl: document.getElementById('apexDistanceBaseName'),
+        kmEl: document.getElementById('apexDistanceKm'),
+        pillEl: document.getElementById('apexDistanceTierPill'),
+        statusEl: document.getElementById('apexMapStatus'),
+        gpsBtn: apexUseGpsBtn,
+        findBtn: apexFindOnMapBtn,
+        emptyHint: 'Tap map, drag pin, or enter Phoenix ZIP for km distance',
+        defaultPill: '0\u201330 km: $0.00',
+        describeTier: function (km) {
+          var loc = findLiveItemPrice('apex-haul', /phoenix metro local travel/i, 0);
+          var ext = findLiveItemPrice('apex-haul', /extended valley travel|30\.1-50/i, 25);
+          var out = findLiveItemPrice('apex-haul', /outer-metro travel|50\.1-75/i, 45);
+          if (km <= 30) return { label: '$' + loc.toFixed(2) + ' Included (0\u201330 km)', isManual: false };
+          if (km <= 50) return { label: '+$' + ext.toFixed(2) + ' (30.1\u201350 km)', isManual: false };
+          if (km <= 75) return { label: '+$' + out.toFixed(2) + ' (50.1\u201375 km)', isManual: false };
+          return { label: '>75 km: Manual Quote', isManual: true };
+        },
+        getPin: function () {
+          return apexState.pinLat != null ? { lat: apexState.pinLat, lng: apexState.pinLng } : null;
+        },
+        onPinChange: function (lat, lng, km) {
+          apexState.pinLat = lat;
+          apexState.pinLng = lng;
+          apexState.distanceKm = km;
+          setApexErr(apexStepErr, '');
+        },
+        onGpsPinned: function (lat, lng) {
+          if (apexLocationInput && !apexLocationInput.value.trim()) {
+            apexLocationInput.value = 'Pinned GPS (' + lat.toFixed(4) + ', ' + lng.toFixed(4) + ')';
+            apexState.location = apexLocationInput.value;
+          }
+        }
+      });
+
+      if (apexUseGpsBtn) apexUseGpsBtn.addEventListener('click', function () { apexMapCtrl.useGps(); });
+      if (apexFindOnMapBtn) apexFindOnMapBtn.addEventListener('click', function () { apexMapCtrl.locateQuery(apexLocationInput ? apexLocationInput.value : ''); });
+      if (apexSampleZipBtn && apexLocationInput) {
+        apexSampleZipBtn.addEventListener('click', function () {
+          apexLocationInput.value = '85004';
+          apexState.location = '85004';
+          setApexErr(apexStepErr, '');
+          apexMapCtrl.locateQuery('85004');
+        });
+      }
+
+      function calculateApexHaulQuote(state) {
+        var meta = APEX_LOAD_META[state.loadTier] || APEX_LOAD_META['Half-Truck'];
+        var baseLoad = findLiveItemPrice('apex-haul', meta.pat, meta.fallback);
+
+        var specFees = {
+          'Refrigerator / Freon': findLiveItemPrice('apex-haul', /refrigerator|freon/i, 35),
+          'Mattress': findLiveItemPrice('apex-haul', /mattress/i, 25),
+          'CRT TV / E-Waste': findLiveItemPrice('apex-haul', /crt tv|e-waste/i, 20),
+          'Heavy Debris': findLiveItemPrice('apex-haul', /heavy debris|concrete/i, 75)
+        };
+        var specialtyTotal = 0;
+        (state.specialty || []).forEach(function (s) { specialtyTotal += specFees[s] || 0; });
+
+        var accessAdj = 0;
+        if (state.access === 'Curbside / Driveway Ready') {
+          accessAdj = findLiveItemPrice('apex-haul', /curbside|driveway ready/i, -20);
+        } else if (state.access === 'Inside Carry / Stairs') {
+          accessAdj = findLiveItemPrice('apex-haul', /inside carry|stairs/i, 30);
+        }
+
+        var baseInfo = DEMO_BASES_CACHE['apex-haul'];
+        var zipM = String(state.location || '').match(/\b(\d{5})\b/);
+        var zip5 = zipM ? zipM[1] : '';
+        var distanceKm = typeof state.distanceKm === 'number' && isFinite(state.distanceKm)
+          ? state.distanceKm
+          : (zip5 && COMMON_ZIP_COORDS[zip5]
+            ? estimateDrivingKm(baseInfo.lat, baseInfo.lng, COMMON_ZIP_COORDS[zip5][0], COMMON_ZIP_COORDS[zip5][1])
+            : null);
+        var isOutOfArea = distanceKm !== null ? distanceKm > 75 : false;
+        var locFee = findLiveItemPrice('apex-haul', /phoenix metro local travel/i, 0);
+        var extFee = findLiveItemPrice('apex-haul', /extended valley travel|30\.1-50/i, 25);
+        var outFee = findLiveItemPrice('apex-haul', /outer-metro travel|50\.1-75/i, 45);
+        var travelFee = isOutOfArea
+          ? null
+          : distanceKm !== null
+          ? (distanceKm <= 30 ? locFee : distanceKm <= 50 ? extFee : outFee)
+          : locFee;
+        var travelTierLabel = isOutOfArea
+          ? distanceKm.toFixed(1) + ' km (>75 km manual quote)'
+          : distanceKm !== null
+          ? (distanceKm <= 30 ? distanceKm.toFixed(1) + ' km (0\u201330 km $' + locFee + ')' : distanceKm <= 50 ? distanceKm.toFixed(1) + ' km (30.1\u201350 km +$' + extFee + ')' : distanceKm.toFixed(1) + ' km (50.1\u201375 km +$' + outFee + ')')
+          : 'Phoenix local (0\u201330 km)';
+
+        var subtotal = Math.max(0, baseLoad + specialtyTotal + accessAdj);
+        var total = isOutOfArea ? subtotal : subtotal + travelFee;
+        var formattedTotal = isOutOfArea
+          ? '$' + subtotal.toFixed(2) + ' + Travel Fee (TBD)'
+          : '$' + total.toFixed(2);
+
+        return {
+          baseLoad: baseLoad,
+          specialtyTotal: specialtyTotal,
+          accessAdj: accessAdj,
+          travelFee: travelFee,
+          isOutOfArea: isOutOfArea,
+          distanceKm: distanceKm,
+          baseLocation: baseInfo.baseLocation,
+          travelTierLabel: travelTierLabel,
+          total: total,
+          formattedTotal: formattedTotal,
+          loadMeta: meta
+        };
+      }
+
+      function buildApexScopeAlerts(state, quote) {
+        var alerts = [];
+        if ((state.specialty || []).indexOf('Refrigerator / Freon') !== -1) {
+          alerts.push('**Freon Handling:** Empty fridge/freezer before pickup for certified refrigerant disposal.');
+        }
+        if ((state.specialty || []).indexOf('Heavy Debris') !== -1) {
+          alerts.push('**Heavy Material Limit:** Concrete/tile loads are bed-height capped for axle safety.');
+        }
+        if (state.access === 'Inside Carry / Stairs') {
+          alerts.push('**Stair Carry:** Clear hallways and doorways for safe 2-person crew navigation.');
+        }
+        if (quote.isOutOfArea) {
+          alerts.push('**Travel Radius:** ' + quote.distanceKm.toFixed(1) + ' km from Phoenix (>75 km); travel quoted manually.');
+        }
+        return alerts.slice(0, 3);
+      }
+
+      function buildApexReasoningTrace(state, quote) {
+        return [
+          '**Truck Load:** ' + state.loadTier + ' (' + quote.loadMeta.yds + ') sets base at $' + quote.baseLoad.toFixed(2) + '.',
+          state.specialty.length
+            ? '**Specialty Items:** ' + state.specialty.join(', ') + ' adds +$' + quote.specialtyTotal.toFixed(2) + '.'
+            : '**Specialty Items:** $0.00 — no Freon, mattress, e-waste, or heavy debris.',
+          '**Access:** ' + state.access + ' adjusts total by ' + (quote.accessAdj < 0 ? '-$' + Math.abs(quote.accessAdj).toFixed(2) : '+$' + quote.accessAdj.toFixed(2)) + '.',
+          quote.isOutOfArea
+            ? '**Phoenix Travel:** ' + quote.travelTierLabel + '; subtotal ' + quote.formattedTotal + '.'
+            : '**Phoenix Travel:** $' + quote.travelFee.toFixed(2) + ' (' + quote.travelTierLabel + '); total ' + quote.formattedTotal + '.'
+        ];
+      }
+
+      function syncApexCardSelections() {
+        apexModal.querySelectorAll('[data-apex-single="loadTier"]').forEach(function (b) {
+          var on = b.getAttribute('data-value') === apexState.loadTier;
+          b.classList.toggle('is-selected', on);
+          b.setAttribute('aria-pressed', on ? 'true' : 'false');
+        });
+        apexModal.querySelectorAll('[data-apex-multi="specialty"]').forEach(function (b) {
+          var on = apexState.specialty.indexOf(b.getAttribute('data-value')) !== -1;
+          b.classList.toggle('is-selected', on);
+          b.setAttribute('aria-pressed', on ? 'true' : 'false');
+        });
+      }
+
+      function renderApexQuoteScreen(quote, liveData) {
+        var vm = apexState.visionMeta;
+        if (apexVolumeHeadline && apexVolumeSub && apexConfidencePill) {
+          if (vm && apexState.aiVisionBase64) {
+            apexVolumeHeadline.textContent = 'AI Vision Estimate: ' + (vm.truckLoadPercent || quote.loadMeta.pct) + ' \u2022 ' + (vm.estimatedCubicYards || quote.loadMeta.yds);
+            apexVolumeSub.textContent = 'Analyzed from "' + apexState.photoFilename + '"' + (vm.detectedSpecialtyItems && vm.detectedSpecialtyItems.length ? ' \u2022 Spotted: ' + vm.detectedSpecialtyItems.join(', ') : '');
+            apexConfidencePill.textContent = (vm.photoConfidence || 'High') + ' Confidence';
+            apexConfidencePill.classList.toggle('is-amber', vm.photoConfidence !== 'High');
+          } else if (apexState.aiVisionBase64 && apexInsightPending) {
+            apexVolumeHeadline.textContent = 'Analyzing Photo with Gemini Vision\u2026';
+            apexVolumeSub.textContent = 'Detecting truck-load percentage, cubic yards, and specialty items from "' + apexState.photoFilename + '"';
+            apexConfidencePill.textContent = 'Scanning';
+            apexConfidencePill.classList.add('is-amber');
+          } else {
+            apexVolumeHeadline.textContent = 'Estimated Volume: ' + quote.loadMeta.pct + ' \u2022 ' + quote.loadMeta.yds;
+            apexVolumeSub.textContent = apexState.aiVisionBase64 ? 'Photo attached (' + apexState.photoSummary + ')' : 'Manual selection (upload a photo on Step 1 for live Gemini Vision analysis)';
+            apexConfidencePill.textContent = apexState.aiVisionBase64 ? 'Photo Ready' : 'Manual';
+            apexConfidencePill.classList.remove('is-amber');
+          }
+        }
+
+        if (apexSummaryList) {
+          var rows = [
+            ['Load Size', apexState.loadTier],
+            ['Specialty Items', apexState.specialty.length ? apexState.specialty.join(', ') : 'None'],
+            ['Access', apexState.access],
+            ['Photo Attached', apexState.aiVisionBase64 ? apexState.photoFilename : 'None'],
+            ['Location', apexState.location],
+            ['Window', (apexState.dateVal || 'Flexible') + ' \u2022 ' + apexState.timeOption]
+          ];
+          apexSummaryList.innerHTML = '';
+          rows.forEach(function (pair) {
+            var div = document.createElement('div');
+            div.className = 'apex-summary-row';
+            var dt = document.createElement('dt'); dt.textContent = pair[0];
+            var dd = document.createElement('dd'); dd.textContent = pair[1];
+            div.appendChild(dt); div.appendChild(dd);
+            apexSummaryList.appendChild(div);
+          });
+        }
+
+        if (apexFeeBase) apexFeeBase.textContent = '$' + quote.baseLoad.toFixed(2);
+        if (apexFeeSpecialty) apexFeeSpecialty.textContent = '$' + quote.specialtyTotal.toFixed(2);
+        if (apexFeeAccess) apexFeeAccess.textContent = quote.accessAdj < 0 ? '-$' + Math.abs(quote.accessAdj).toFixed(2) : '$' + quote.accessAdj.toFixed(2);
+        if (apexFeeTravel) {
+          apexFeeTravel.textContent = quote.isOutOfArea
+            ? 'Manual Quote (' + quote.distanceKm.toFixed(1) + ' km)'
+            : '$' + quote.travelFee.toFixed(2) + (quote.distanceKm !== null ? ' (' + quote.distanceKm.toFixed(1) + ' km)' : '');
+        }
+        if (apexFeeTotal) apexFeeTotal.textContent = quote.formattedTotal;
+        if (apexSheetSyncPill) apexSheetSyncPill.hidden = !Boolean(DEMO_BASES_CACHE['apex-haul'] && DEMO_BASES_CACHE['apex-haul'].synced);
+
+        var detAlerts = buildApexScopeAlerts(apexState, quote);
+        var detTrace = buildApexReasoningTrace(apexState, quote);
+        var liveAlerts = liveData && Array.isArray(liveData.scopeAlerts) ? liveData.scopeAlerts.slice(0, 3) : [];
+        var liveTrace = liveData && Array.isArray(liveData.reasoningTrace) ? liveData.reasoningTrace.slice(0, 5) : [];
+        var alerts = (detAlerts.length === 0 && !apexState.aiVisionBase64) ? [] : (liveAlerts.length ? liveAlerts : detAlerts);
+        var trace = liveTrace.length >= 3 ? liveTrace : detTrace;
+        var source = liveData && (alerts === liveAlerts || trace === liveTrace) ? 'Live Gemini Vision' : 'Instant Load Check';
+
+        fillScannableInsightList(apexScopeCatcherList, alerts);
+        fillScannableInsightList(apexReasoningTraceList, trace);
+        if (apexScopeCatcherCard) apexScopeCatcherCard.hidden = alerts.length === 0;
+        if (apexInsightStatus) {
+          apexInsightStatus.textContent = apexInsightPending
+            ? (apexState.aiVisionBase64 ? 'Gemini Vision is inspecting your junk pile photo\u2026' : 'AI estimator is verifying Phoenix scope\u2026')
+            : source === 'Live Gemini Vision'
+            ? 'Reviewed live by Gemini Vision AI.'
+            : 'Instant Phoenix load & distance check based on your selections.';
+        }
+        apexLastInsight = { alerts: stripMdBold(alerts), trace: stripMdBold(trace), source: source };
+      }
+
+      function requestApexAiReview(quote) {
+        var seq = ++apexRequestSeq;
+        apexInsightPending = true;
+        renderApexQuoteScreen(quote, null);
+
+        var promptLines = [
+          'Guided Junk Removal Intake (Apex Haul & Junk Removal — Phoenix, AZ):',
+          '- Selected Load Tier: ' + apexState.loadTier + ' (' + quote.loadMeta.yds + ')',
+          '- Specialty Items: ' + (apexState.specialty.length ? apexState.specialty.join(', ') : 'None'),
+          '- Access: ' + apexState.access,
+          '- Location: ' + apexState.location + (quote.distanceKm !== null ? ' (' + quote.distanceKm.toFixed(1) + ' km from ' + quote.baseLocation + ')' : ''),
+          '- Travel Tier: ' + quote.travelTierLabel,
+          apexState.notes ? '- Notes: ' + apexState.notes : '',
+          '- Deterministic Total: ' + quote.formattedTotal,
+          apexState.aiVisionBase64 ? '- Photo Attached: Inspect the uploaded junk pile photo to verify truck-load volume, cubic yards, and specialty surcharges.' : ''
+        ].filter(Boolean);
+
+        var bodyObj = {
+          clientId: 'apex-haul',
+          prompt: promptLines.join('\n'),
+          zip: apexState.location || '85004'
+        };
+        if (apexState.aiVisionBase64) {
+          bodyObj.imageBase64 = apexState.aiVisionBase64;
+          bodyObj.imageMimeType = 'image/jpeg';
+        }
+
+        var controller = typeof AbortController !== 'undefined' ? new AbortController() : null;
+        var timer = controller ? setTimeout(function () { controller.abort(); }, 22000) : null;
+
+        fetch(APEX_API_BASE + '/quote', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
+          body: JSON.stringify(bodyObj),
+          signal: controller ? controller.signal : undefined
+        })
+          .then(function (r) { return r.json().catch(function () { return {}; }); })
+          .then(function (data) {
+            if (seq !== apexRequestSeq) return;
+            apexInsightPending = false;
+            if (data && data.ok) {
+              if (apexState.aiVisionBase64) {
+                apexState.visionMeta = {
+                  recommendedLoadTier: data.recommendedLoadTier || '',
+                  truckLoadPercent: data.truckLoadPercent || '',
+                  estimatedCubicYards: data.estimatedCubicYards || '',
+                  detectedSpecialtyItems: Array.isArray(data.detectedSpecialtyItems) ? data.detectedSpecialtyItems : [],
+                  photoConfidence: data.photoConfidence || 'Medium'
+                };
+                if (data.recommendedLoadTier && APEX_LOAD_META[data.recommendedLoadTier]) {
+                  apexState.loadTier = data.recommendedLoadTier;
+                }
+                if (Array.isArray(data.detectedSpecialtyItems)) {
+                  data.detectedSpecialtyItems.forEach(function (item) {
+                    var norm = /fridge|refrigerator|freon/i.test(item) ? 'Refrigerator / Freon'
+                      : /mattress/i.test(item) ? 'Mattress'
+                      : /crt|tv|e-waste/i.test(item) ? 'CRT TV / E-Waste'
+                      : /concrete|tile|shingle|heavy/i.test(item) ? 'Heavy Debris' : '';
+                    if (norm && apexState.specialty.indexOf(norm) === -1) apexState.specialty.push(norm);
+                  });
+                }
+                syncApexCardSelections();
+                quote = calculateApexHaulQuote(apexState);
+                apexState.quote = quote;
+              }
+              renderApexQuoteScreen(quote, data);
+            } else {
+              renderApexQuoteScreen(quote, null);
+            }
+          })
+          .catch(function () {
+            if (seq !== apexRequestSeq) return;
+            apexInsightPending = false;
+            renderApexQuoteScreen(quote, null);
+          })
+          .finally(function () { if (timer) clearTimeout(timer); });
+      }
+
+      function renderApexView(view) {
+        setApexErr(apexStepErr, '');
+        setApexErr(apexBookErr, '');
+        for (var i = 1; i <= 4; i++) {
+          var sec = document.getElementById('apexStep' + i);
+          if (sec) sec.hidden = view !== i;
+        }
+        if (apexStepSuccess) apexStepSuccess.hidden = view !== 'success';
+        var isStep = typeof view === 'number';
+        if (apexStepperWrap) apexStepperWrap.hidden = !isStep;
+        if (apexNav) apexNav.hidden = !(isStep && view < 4);
+        if (isStep) {
+          apexState.step = view;
+          apexModal.querySelectorAll('[data-apex-node]').forEach(function (li) {
+            var n = Number(li.getAttribute('data-apex-node'));
+            li.classList.toggle('is-completed', n < view);
+            li.classList.toggle('is-active', n === view);
+          });
+          if (apexBackBtn) apexBackBtn.hidden = view === 1;
+          if (apexNextBtn) apexNextBtn.textContent = view === 3 ? 'Calculate Instant Quote \u2192' : 'Continue \u2192';
+          if (view === 3) apexMapCtrl.ensureInit();
+        }
+        var b = apexModal.querySelector('.apex-guided-body');
+        if (b) b.scrollTop = 0;
+      }
+
+      function resetApexState() {
+        apexState.step = 1;
+        apexState.loadTier = 'Half-Truck';
+        apexState.specialty = [];
+        apexState.access = 'Standard Ground / Garage';
+        apexState.notes = '';
+        apexState.location = '';
+        apexState.pinLat = null;
+        apexState.pinLng = null;
+        apexState.distanceKm = null;
+        apexState.dateVal = '';
+        apexState.timeOption = 'Morning (8 AM - 12 PM)';
+        apexState.name = '';
+        apexState.phone = '';
+        apexState.email = '';
+        apexState.aiVisionBase64 = '';
+        apexState.fullResBase64 = '';
+        apexState.photoFilename = '';
+        apexState.photoSummary = '';
+        apexState.visionMeta = null;
+        apexState.quote = null;
+        if (apexPhotoInput) apexPhotoInput.value = '';
+        if (apexPhotoPreviewWrap) apexPhotoPreviewWrap.hidden = true;
+        if (apexNotesInput) apexNotesInput.value = '';
+        if (apexLocationInput) apexLocationInput.value = '';
+        if (apexDateInput) apexDateInput.value = '';
+        if (apexContactName) apexContactName.value = '';
+        if (apexContactPhone) apexContactPhone.value = '';
+        if (apexContactEmail) apexContactEmail.value = '';
+        syncApexCardSelections();
+        apexMapCtrl.reset();
+      }
+
+      apexModal.querySelectorAll('[data-apex-single]').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          var field = btn.getAttribute('data-apex-single');
+          apexState[field] = btn.getAttribute('data-value') || '';
+          apexModal.querySelectorAll('[data-apex-single="' + field + '"]').forEach(function (sib) {
+            var on = sib === btn;
+            sib.classList.toggle('is-selected', on);
+            sib.setAttribute('aria-pressed', on ? 'true' : 'false');
+          });
+          setApexErr(apexStepErr, '');
+        });
+      });
+
+      apexModal.querySelectorAll('[data-apex-multi="specialty"]').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          var val = btn.getAttribute('data-value') || '';
+          var idx = apexState.specialty.indexOf(val);
+          if (idx === -1) apexState.specialty.push(val);
+          else apexState.specialty.splice(idx, 1);
+          syncApexCardSelections();
+        });
+      });
+
+      if (apexBackBtn) apexBackBtn.addEventListener('click', function () { if (apexState.step > 1) renderApexView(apexState.step - 1); });
+      if (apexQuoteBackBtn) apexQuoteBackBtn.addEventListener('click', function () { renderApexView(3); });
+
+      if (apexNextBtn) {
+        apexNextBtn.addEventListener('click', function () {
+          if (apexState.step === 2) {
+            apexState.notes = apexNotesInput ? apexNotesInput.value.trim() : '';
+          }
+          if (apexState.step === 3) {
+            apexState.location = apexLocationInput ? apexLocationInput.value.trim() : '';
+            if (!apexState.location && apexState.pinLat != null) {
+              apexState.location = 'Pinned location (' + (apexState.distanceKm != null ? apexState.distanceKm.toFixed(1) + ' km' : 'Phoenix pin') + ')';
+              if (apexLocationInput) apexLocationInput.value = apexState.location;
+            }
+            apexState.dateVal = apexDateInput ? apexDateInput.value.trim() : '';
+            apexState.name = apexContactName ? apexContactName.value.trim() : '';
+            apexState.phone = apexContactPhone ? apexContactPhone.value.trim() : '';
+            apexState.email = apexContactEmail ? apexContactEmail.value.trim() : '';
+            if (!apexState.location) { setApexErr(apexStepErr, 'Please enter a Phoenix address/ZIP or drop a pin on the map.'); return; }
+            if (!apexState.dateVal) { setApexErr(apexStepErr, 'Please select your preferred pickup date.'); return; }
+            if (!apexState.name || !apexState.phone) { setApexErr(apexStepErr, 'Please enter your name and phone number.'); return; }
+
+            var quote = calculateApexHaulQuote(apexState);
+            apexState.quote = quote;
+            syncInsightDetails(apexReasoningDetails);
+            renderApexView(4);
+            requestApexAiReview(quote);
+            return;
+          }
+          renderApexView(apexState.step + 1);
+        });
+      }
+
+      if (apexRequestHaulBtn) {
+        apexRequestHaulBtn.addEventListener('click', function () {
+          setApexErr(apexBookErr, '');
+          apexRequestHaulBtn.disabled = true;
+          if (apexQuoteBackBtn) apexQuoteBackBtn.disabled = true;
+          if (apexBookThinking) apexBookThinking.hidden = false;
+
+          var q = apexState.quote || calculateApexHaulQuote(apexState);
+          var tz = '';
+          try { tz = Intl.DateTimeFormat().resolvedOptions().timeZone || ''; } catch (e) {}
+          var locWithTz = apexState.location +
+            (q.distanceKm !== null ? ' [' + q.distanceKm.toFixed(1) + ' km from ' + q.baseLocation + ']' : '') +
+            (tz ? ' (' + tz + ')' : '');
+          var summaryText = '[DEMO: Apex Haul & Junk Removal] ' +
+            apexState.loadTier + ' (' + q.loadMeta.yds + ') | ' +
+            'Specialty: ' + (apexState.specialty.length ? apexState.specialty.join(', ') : 'None') + ' | ' +
+            'Access: ' + apexState.access +
+            (apexState.notes ? ' | Notes: ' + apexState.notes : '');
+          var aiNotesStr = [
+            apexState.visionMeta ? 'AI Vision: ' + (apexState.visionMeta.truckLoadPercent || q.loadMeta.pct) + ' / ' + (apexState.visionMeta.estimatedCubicYards || q.loadMeta.yds) + ' (' + apexState.visionMeta.photoConfidence + ' Confidence)' : '',
+            'AI Scope Check (' + apexLastInsight.source + '): ' + (apexLastInsight.alerts.length ? apexLastInsight.alerts.join(' | ') : 'No compliance flags'),
+            'How the AI Scoped This: ' + apexLastInsight.trace.join(' | ')
+          ].filter(Boolean).join(' || ');
+
+          var payload = {
+            leadType: 'demo',
+            name: apexState.name,
+            phone: apexState.phone,
+            email: apexState.email,
+            zip: locWithTz,
+            pinnedCoords: apexState.pinLat != null && apexState.pinLng != null ? apexState.pinLat.toFixed(5) + ',' + apexState.pinLng.toFixed(5) : '',
+            mapsQuery: apexState.location && apexState.location.indexOf('Pinned') !== 0 ? apexState.location : 'Phoenix, AZ',
+            summary: summaryText,
+            estimateRange: q.formattedTotal,
+            grandTotal: q.formattedTotal,
+            preferredWindow: apexState.dateVal + ' \u2022 ' + apexState.timeOption + (tz ? ' (' + tz + ')' : ''),
+            aiNotes: aiNotesStr
+          };
+          if (apexState.fullResBase64) {
+            payload.imageBase64 = apexState.fullResBase64;
+            payload.imageMimeType = apexState.fullResMime;
+            payload.imageFilename = apexState.photoFilename || 'lead-photo.jpg';
+            payload.driveFolderPath = APEX_DRIVE_PATH;
+          }
+
+          fetch(APEX_API_BASE + '/book', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
+            body: JSON.stringify(payload)
+          })
+            .then(function (r) { return r.json().catch(function () { return {}; }).then(function (d) { return { ok: r.ok, data: d }; }); })
+            .then(function (res) {
+              if (!res.ok || !res.data || !res.data.ok) {
+                setApexErr(apexBookErr, (res.data && res.data.error) || 'Could not submit pickup request. Please try again.');
+                return;
+              }
+              if (apexSuccessLeadId) apexSuccessLeadId.textContent = res.data.leadId ? 'Reference: ' + res.data.leadId : '';
+              renderApexView('success');
+            })
+            .catch(function () { setApexErr(apexBookErr, 'Connection issue while sending request. Please try again.'); })
+            .finally(function () {
+              if (apexBookThinking) apexBookThinking.hidden = true;
+              apexRequestHaulBtn.disabled = false;
+              if (apexQuoteBackBtn) apexQuoteBackBtn.disabled = false;
+            });
+        });
+      }
+
+      function closeApexModal() {
+        if (typeof apexModal.close === 'function' && apexModal.open) apexModal.close();
+        else apexModal.removeAttribute('open');
+        if (typeof window.__syncFloatingModalState === 'function') window.__syncFloatingModalState();
+        if (apexTriggerEl && typeof apexTriggerEl.focus === 'function') apexTriggerEl.focus();
+      }
+      if (apexCloseBtn) apexCloseBtn.addEventListener('click', closeApexModal);
+      if (apexSuccessCloseBtn) apexSuccessCloseBtn.addEventListener('click', closeApexModal);
+      if (apexSuccessConvertBtn) {
+        apexSuccessConvertBtn.addEventListener('click', function () {
+          closeApexModal();
+          if (typeof window.__openAgencyQuotePrefilled === 'function') {
+            window.__openAgencyQuotePrefilled(
+              apexTriggerEl,
+              'I just tested the Apex Haul Photo-to-Quote AI Estimator and want a custom AI Vision Quote Engine built for my own business.'
+            );
+          }
+        });
+      }
+      apexModal.addEventListener('cancel', function (e) { e.preventDefault(); });
+
+      window.__openApexHaulGuidedModal = function (trigger) {
+        apexTriggerEl = trigger || document.activeElement;
+        fetchDemoBasesOnce(true);
+        resetApexState();
+        renderApexView(1);
+        if (typeof apexModal.showModal === 'function') apexModal.showModal();
+        else apexModal.setAttribute('open', '');
+        if (typeof window.__syncFloatingModalState === 'function') window.__syncFloatingModalState();
+        if (apexCloseBtn) apexCloseBtn.focus({ preventScroll: true });
       };
     }
   });
