@@ -670,6 +670,48 @@
       var custMarker = null;
       var routeLine = null;
       var baseInfo = DEMO_BASES_CACHE[opts.clientId];
+      var mapCard = opts.containerEl ? opts.containerEl.closest('.demo-map-card') : null;
+      var expandBtn = mapCard ? mapCard.querySelector('[data-map-fullscreen-btn]') : null;
+      var doneBtn = mapCard ? mapCard.querySelector('[data-map-done-btn]') : null;
+      var parentDialog = mapCard ? mapCard.closest('dialog') : null;
+      var isFullscreen = false;
+
+      function setFullscreen(on) {
+        if (!mapCard) return;
+        isFullscreen = Boolean(on);
+        mapCard.classList.toggle('is-map-fullscreen', isFullscreen);
+        if (expandBtn) expandBtn.setAttribute('aria-expanded', isFullscreen ? 'true' : 'false');
+        if (doneBtn) doneBtn.hidden = !isFullscreen;
+        if (map) {
+          setTimeout(function () { if (map) map.invalidateSize(); }, 60);
+          setTimeout(function () { if (map) map.invalidateSize(); }, 220);
+        }
+      }
+
+      if (expandBtn) {
+        expandBtn.addEventListener('click', function () { setFullscreen(true); });
+      }
+      if (doneBtn) {
+        doneBtn.addEventListener('click', function () { setFullscreen(false); });
+      }
+      if (parentDialog) {
+        parentDialog.addEventListener('close', function () {
+          if (isFullscreen) setFullscreen(false);
+        });
+        parentDialog.addEventListener('cancel', function (ev) {
+          if (isFullscreen) {
+            ev.preventDefault();
+            setFullscreen(false);
+          }
+        });
+      }
+      document.addEventListener('keydown', function (ev) {
+        if (ev.key === 'Escape' && isFullscreen) {
+          ev.preventDefault();
+          ev.stopPropagation();
+          setFullscreen(false);
+        }
+      }, true);
 
       function setStatus(msg, isErr) {
         if (!opts.statusEl) return;
@@ -761,6 +803,7 @@
       }
 
       function reset() {
+        if (isFullscreen) setFullscreen(false);
         if (map && custMarker) { map.removeLayer(custMarker); custMarker = null; }
         if (map && routeLine) { map.removeLayer(routeLine); routeLine = null; }
         if (map) map.setView([baseInfo.lat, baseInfo.lng], 11);
@@ -814,6 +857,7 @@
         locateQuery: locateQuery,
         useGps: useGps,
         reset: reset,
+        setFullscreen: setFullscreen,
         getBase: function () { return baseInfo; }
       };
     }
@@ -5211,8 +5255,8 @@
             apexStepperList.appendChild(li);
           });
         }
-        if (apexStepPill && idx >= 0) {
-          apexStepPill.textContent = 'STEP ' + (idx + 1) + ' OF ' + flow.length;
+        if (apexStepPill) {
+          apexStepPill.hidden = true;
         }
 
         if (apexNav) {
