@@ -4423,22 +4423,30 @@
         });
       }
 
+      function detectApexSpecialtyForLabel(txt) {
+        var low = String(txt || '').toLowerCase();
+        if (/\b(fridge|refrigerator|freezer|ac unit|air conditioner)\b/i.test(low)) return 'Refrigerator / Freon';
+        if (/\b(mattress|box spring)\b/i.test(low)) return 'Mattress';
+        if (/\b(crt|tube tv|television|\btv\b|monitor|e-waste)\b/i.test(low)) return 'CRT TV / E-Waste';
+        if (/\b(concrete|tile|shingle|brick|dirt|rock|paver|rubble)\b/i.test(low)) return 'Heavy Debris';
+        return '';
+      }
+
+      function formatApexItemLabel(it) {
+        var lbl = String(it && it.label || '').trim();
+        if (!lbl) return '';
+        var qty = Number(it && it.qty) || 1;
+        return qty > 1 ? qty + 'x ' + lbl : lbl;
+      }
+
       function applyCustomItemSignals(txt) {
         var low = String(txt || '').toLowerCase();
         if (/\b(paint|fuel|gas|oil|asbestos|chemical|propane|battery|batteries|hazard|solvent|bleach)\b/i.test(low)) {
           apexState.hazardFlag = true;
         }
-        if (/\b(fridge|refrigerator|freezer|ac unit|air conditioner)\b/i.test(low) && apexState.specialty.indexOf('Refrigerator / Freon') === -1) {
-          apexState.specialty.push('Refrigerator / Freon');
-        }
-        if (/\b(mattress|box spring)\b/i.test(low) && apexState.specialty.indexOf('Mattress') === -1) {
-          apexState.specialty.push('Mattress');
-        }
-        if (/\b(crt|tube tv|monitor|e-waste)\b/i.test(low) && apexState.specialty.indexOf('CRT TV / E-Waste') === -1) {
-          apexState.specialty.push('CRT TV / E-Waste');
-        }
-        if (/\b(concrete|tile|shingle|brick|dirt|rock|paver)\b/i.test(low) && apexState.specialty.indexOf('Heavy Debris') === -1) {
-          apexState.specialty.push('Heavy Debris');
+        var spec = detectApexSpecialtyForLabel(low);
+        if (spec && apexState.specialty.indexOf(spec) === -1) {
+          apexState.specialty.push(spec);
         }
         if (/\b(basement|upstairs|2nd floor|3rd floor|stairs|attic)\b/i.test(low)) {
           apexState.access = 'Inside Carry / Stairs';
@@ -4486,10 +4494,17 @@
       function deriveApexDetectedItems(data) {
         var multiAngle = apexState.photos.length > 1;
         var out = [];
-        var seen = {};
-        function pushItem(rawLabel, rawAngle) {
+        var byKey = {};
+        function isGenericPlaceholder(str) {
+          return /^(mixed|general|misc|various|assorted)\b.*\b(pile|junk|items|load|debris)\b/i.test(str) ||
+            /^(single-item|quarter-truck|half-truck|three-quarter truck|full 16-ft box truck)\b/i.test(str);
+        }
+        function pushItem(rawLabel, rawAngle, rawQty, rawCat) {
           var lbl = String(rawLabel || '').replace(/\*\*[^*]+:\*\*\s*/g, '').replace(/^[\-\*\u2022\s]+/, '').trim();
           var angle = String(rawAngle || '').trim();
+          var qty = Number(rawQty);
+          qty = Number.isFinite(qty) && qty >= 1 ? Math.min(99, Math.round(qty)) : 1;
+
           var prefixMatch = lbl.match(/^(Angle\s*\d+|Multiple Angles)\s*[:\-]\s*(.+)$/i);
           if (prefixMatch) {
             if (!angle) angle = prefixMatch[1];
@@ -4500,36 +4515,57 @@
             lbl = suffixMatch[1].trim();
             if (!angle) angle = suffixMatch[2];
           }
+          var qtyMatch = lbl.match(/^(?:~|approx\.?\s*)?(\d{1,2})\s*(?:x|\u00D7)?\s+(.+)$/i);
+          if (qtyMatch && qty === 1) {
+            var parsedQ = parseInt(qtyMatch[1], 10);
+            if (parsedQ >= 2 && parsedQ <= 99 && !/^(ft|foot|seat|seater|drawer|door|piece|tier|shelf|gallon|inch|lb)/i.test(qtyMatch[2])) {
+              qty = parsedQ;
+              lbl = qtyMatch[2].trim();
+            }
+          }
           if (!lbl) return;
+          lbl = lbl.charAt(0).toUpperCase() + lbl.slice(1);
           var key = lbl.toLowerCase();
-          if (seen[key]) return;
-          seen[key] = true;
-          out.push({
+          if (byKey[key]) {
+            byKey[key].qty = Math.min(99, (byKey[key].qty || 1) + qty);
+            if (multiAngle && angle && byKey[key].angle && byKey[key].angle !== angle) {
+              byKey[key].angle = 'Multiple Angles';
+            }
+            return;
+          }
+          var entry = {
             label: lbl,
+            qty: qty,
+            category: String(rawCat || '').trim(),
             angle: multiAngle ? (angle || ('Angle ' + ((out.length % apexState.photos.length) + 1))) : '',
             isCustom: false,
             checked: true
-          });
+          };
+          byKey[key] = entry;
+          out.push(entry);
         }
         if (data && Array.isArray(data.detectedItemDetails) && data.detectedItemDetails.length) {
           data.detectedItemDetails.forEach(function (d) {
-            if (d && typeof d === 'object') pushItem(d.label, d.angle);
+            if (d && typeof d === 'object') pushItem(d.label, d.angle, d.qty, d.category);
           });
         }
         if (!out.length && data && Array.isArray(data.detectedItems) && data.detectedItems.length) {
-          data.detectedItems.forEach(function (lbl) { pushItem(lbl, ''); });
+          data.detectedItems.forEach(function (lbl) { pushItem(lbl, '', 1, ''); });
         }
+        var concrete = out.filter(function (x) { return !isGenericPlaceholder(x.label); });
+        if (concrete.length) out = concrete;
+
         if (!out.length && data && Array.isArray(data.detectedSpecialtyItems) && data.detectedSpecialtyItems.length) {
-          data.detectedSpecialtyItems.forEach(function (lbl) { pushItem(lbl, ''); });
+          data.detectedSpecialtyItems.forEach(function (lbl) { pushItem(lbl, '', 1, 'Specialty'); });
         }
         if (!out.length && data && Array.isArray(data.summaryBullets) && data.summaryBullets.length) {
-          data.summaryBullets.slice(0, 6).forEach(function (b) { pushItem(b, ''); });
+          data.summaryBullets.slice(0, 6).forEach(function (b) { pushItem(b, '', 1, ''); });
         }
         if (!out.length && data && data.recommendedLoadTier) {
-          pushItem(data.recommendedLoadTier + ' mixed haul items', '');
+          pushItem(data.recommendedLoadTier + ' mixed haul items', '', 1, '');
         }
         if (!out.length) {
-          pushItem('Mixed household / garage pile items (edit or add specifics)', '');
+          pushItem('Mixed household / garage pile items (edit or add specifics)', '', 1, '');
         }
         return out;
       }
@@ -4549,8 +4585,13 @@
         var showAngle = apexState.photos.length > 1;
         apexState.detectedItems.forEach(function (it, idx) {
           var isChecked = it.checked !== false;
+          var qty = Number(it.qty) || 1;
+          var matchedSpec = detectApexSpecialtyForLabel(it.label);
           var row = document.createElement('div');
-          row.className = 'apex-item-row' + (it.isCustom ? ' is-custom' : '') + (isChecked ? '' : ' is-unchecked');
+          row.className = 'apex-item-row' +
+            (it.isCustom ? ' is-custom' : '') +
+            (matchedSpec && isChecked ? ' is-specialty' : '') +
+            (isChecked ? '' : ' is-unchecked');
 
           var cb = document.createElement('input');
           cb.type = 'checkbox';
@@ -4560,6 +4601,7 @@
           cb.addEventListener('change', function () {
             it.checked = cb.checked;
             row.classList.toggle('is-unchecked', !it.checked);
+            row.classList.toggle('is-specialty', Boolean(matchedSpec && it.checked));
           });
 
           var inp = document.createElement('input');
@@ -4573,10 +4615,46 @@
           inp.addEventListener('change', function () {
             it.label = inp.value.trim() || it.label;
             applyCustomItemSignals(it.label);
+            renderApexDetectedItems();
           });
+
+          var stepper = document.createElement('div');
+          stepper.className = 'apex-qty-stepper';
+          var decBtn = document.createElement('button');
+          decBtn.type = 'button';
+          decBtn.className = 'apex-qty-btn';
+          decBtn.setAttribute('aria-label', 'Decrease quantity for ' + it.label);
+          decBtn.textContent = '\u2212';
+          var qtyVal = document.createElement('span');
+          qtyVal.className = 'apex-qty-val';
+          qtyVal.textContent = '\u00D7' + qty;
+          var incBtn = document.createElement('button');
+          incBtn.type = 'button';
+          incBtn.className = 'apex-qty-btn';
+          incBtn.setAttribute('aria-label', 'Increase quantity for ' + it.label);
+          incBtn.textContent = '+';
+          decBtn.addEventListener('click', function () {
+            it.qty = Math.max(1, (Number(it.qty) || 1) - 1);
+            qtyVal.textContent = '\u00D7' + it.qty;
+          });
+          incBtn.addEventListener('click', function () {
+            it.qty = Math.min(99, (Number(it.qty) || 1) + 1);
+            qtyVal.textContent = '\u00D7' + it.qty;
+          });
+          stepper.appendChild(decBtn);
+          stepper.appendChild(qtyVal);
+          stepper.appendChild(incBtn);
 
           row.appendChild(cb);
           row.appendChild(inp);
+          row.appendChild(stepper);
+
+          if (matchedSpec) {
+            var specBadge = document.createElement('span');
+            specBadge.className = 'apex-item-specialty-badge';
+            specBadge.textContent = matchedSpec;
+            row.appendChild(specBadge);
+          }
 
           if (showAngle && it.angle && !it.isCustom) {
             var angBadge = document.createElement('span');
@@ -4645,7 +4723,7 @@
       function addCustomApexItem() {
         var val = apexCustomItemInput ? apexCustomItemInput.value.trim() : '';
         if (!val) return;
-        apexState.detectedItems.push({ label: val, isCustom: true, checked: true });
+        apexState.detectedItems.push({ label: val, qty: 1, isCustom: true, checked: true });
         if (apexCustomItemInput) apexCustomItemInput.value = '';
         applyCustomItemSignals(val);
         renderApexDetectedItems();
@@ -4708,6 +4786,7 @@
               }
               var customs = apexState.detectedItems.filter(function (x) { return x.isCustom; });
               apexState.detectedItems = deriveApexDetectedItems(data).concat(customs);
+              apexState.detectedItems.forEach(function (it) { applyCustomItemSignals(it.label); });
               if (Array.isArray(data.clarifyingQuestions) && data.clarifyingQuestions.length) {
                 apexState.followups = data.clarifyingQuestions.map(function (q) {
                   return { question: q.question || String(q), options: Array.isArray(q.options) && q.options.length ? q.options : ['Yes', 'No', 'Not sure'], answer: '' };
@@ -5039,7 +5118,7 @@
           '- Access: ' + apexState.access,
           (function () {
             var activeItems = apexState.detectedItems.filter(function (x) { return x.checked !== false && String(x.label || '').trim(); });
-            return activeItems.length ? '- Confirmed Items: ' + activeItems.map(function (x) { return x.label.trim(); }).join(', ') : '';
+            return activeItems.length ? '- Confirmed Items: ' + activeItems.map(formatApexItemLabel).join(', ') : '';
           })(),
           '- Location: ' + apexState.location + (quote.distanceKm !== null ? ' (' + quote.distanceKm.toFixed(1) + ' km from ' + quote.baseLocation + ')' : ''),
           '- Travel Tier: ' + quote.travelTierLabel,
@@ -5295,7 +5374,7 @@
             (tz ? ' (' + tz + ')' : '');
           var activeBookItems = apexState.detectedItems.filter(function (x) { return x.checked !== false && String(x.label || '').trim(); });
           var itemsSummary = activeBookItems.length
-            ? ' | Items: ' + activeBookItems.map(function (x) { return x.label.trim(); }).join(', ')
+            ? ' | Items: ' + activeBookItems.map(formatApexItemLabel).join(', ')
             : '';
           var qaSummary = apexState.followups
             .filter(function (q) { return q.answer; })

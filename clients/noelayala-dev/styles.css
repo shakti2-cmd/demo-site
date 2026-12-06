@@ -7236,8 +7236,9 @@ a {
 .apex-item-row {
   display: flex;
   align-items: center;
-  gap: 0.55rem;
-  padding: 0.42rem 0.65rem;
+  flex-wrap: wrap;
+  gap: 0.45rem;
+  padding: 0.44rem 0.65rem;
   border-radius: 10px;
   background: #F0FDF4;
   border: 1px solid #86EFAC;
@@ -7246,10 +7247,61 @@ a {
   background: #FFFBEB;
   border-color: #F59E0B;
 }
+.apex-item-row.is-specialty {
+  background: #FFFBEB;
+  border-color: #F59E0B;
+  box-shadow: inset 3px 0 0 #D97706;
+}
 .apex-item-row.is-unchecked {
-  opacity: 0.56;
+  opacity: 0.54;
   background: #F8FAFC;
   border-color: #CBD5E1;
+  box-shadow: none;
+}
+.apex-qty-stepper {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.12rem;
+  background: #FFFFFF;
+  border: 1px solid #CBD5E1;
+  border-radius: 8px;
+  padding: 0.1rem 0.16rem;
+  flex-shrink: 0;
+}
+.apex-qty-btn {
+  width: 22px;
+  height: 22px;
+  border: none;
+  background: transparent;
+  color: #334155;
+  font-weight: 800;
+  font-size: 0.85rem;
+  line-height: 1;
+  border-radius: 5px;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+.apex-qty-btn:hover { background: #F1F5F9; color: #0F172A; }
+.apex-qty-val {
+  min-width: 24px;
+  text-align: center;
+  font-size: 0.74rem;
+  font-weight: 800;
+  color: #14532D;
+}
+.apex-item-specialty-badge {
+  font-size: 0.66rem;
+  font-weight: 800;
+  letter-spacing: 0.02em;
+  padding: 0.16rem 0.44rem;
+  border-radius: 999px;
+  background: #FEF3C7;
+  color: #92400E;
+  border: 1px solid #FCD34D;
+  flex-shrink: 0;
+  white-space: nowrap;
 }
 .apex-item-check {
   width: 18px;
