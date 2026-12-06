@@ -309,6 +309,8 @@ function doPost(e) {
     const imageBase64 = String(payload.imageBase64 || "").trim();
     const imageMimeType = String(payload.imageMimeType || "image/jpeg").trim();
     const imageFilename = String(payload.imageFilename || "lead-photo.jpg").trim();
+    const originalWebpBase64 = String(payload.originalWebpBase64 || "").trim();
+    const originalWebpFilename = String(payload.originalWebpFilename || "").trim();
     let driveFolderPath = String(
       payload.driveFolderPath ||
         "01_Apps_Automations/04_website_factory/_websites/00_demo-sites/clients/apex-haul-junk-removal/lead-photos"
@@ -347,7 +349,14 @@ function doPost(e) {
       try {
         const cleanB64 = imageBase64.replace(/^data:[^;]+;base64,/i, "").replace(/\s+/g, "");
         const bytes = Utilities.base64Decode(cleanB64);
-        const safeFileName = imageFilename.replace(/[^a-zA-Z0-9._-]/g, "_") || "lead-photo.jpg";
+        const sanitizeFolderPart = function (v) {
+          return String(v || "").replace(/[\\/:*?"<>|]+/g, "-").replace(/\s+/g, " ").trim().slice(0, 60);
+        };
+        const leadFilePrefix = (sanitizeFolderPart(name).replace(/\s+/g, "-") || "Client-Lead").slice(0, 40);
+        const isJpeg = imageMimeType.toLowerCase() === "image/jpeg";
+        const safeFileName = isJpeg
+          ? leadFilePrefix + "-pile.jpg"
+          : (leadFilePrefix + "-" + (imageFilename.replace(/[^a-zA-Z0-9._-]/g, "_") || "pile.jpg"));
         photoBlob = Utilities.newBlob(bytes, imageMimeType || "image/jpeg", safeFileName);
 
         const overrideFolderId = (props.getProperty("APEX_LEAD_PHOTOS_FOLDER_ID") || "").trim();
@@ -370,9 +379,6 @@ function doPost(e) {
               : ["01_Apps_Automations", "04_website_factory", "_websites", "00_demo-sites", "clients", "apex-haul-junk-removal", "lead-photos"]
           );
         }
-        const sanitizeFolderPart = function (v) {
-          return String(v || "").replace(/[\\/:*?"<>|]+/g, "-").replace(/\s+/g, " ").trim().slice(0, 60);
-        };
         const subName =
           dateStamp +
           " — " +
@@ -380,6 +386,18 @@ function doPost(e) {
           (grandTotal ? " (" + sanitizeFolderPart(grandTotal) + ")" : "");
         const leadFolder = rootPhotosFolder.createFolder(subName);
         leadFolder.createFile(photoBlob);
+
+        if (originalWebpBase64) {
+          try {
+            const cleanWebpB64 = originalWebpBase64.replace(/^data:[^;]+;base64,/i, "").replace(/\s+/g, "");
+            const webpBytes = Utilities.base64Decode(cleanWebpB64);
+            const webpName = leadFilePrefix + "-original.webp";
+            const webpBlob = Utilities.newBlob(webpBytes, "image/webp", webpName);
+            leadFolder.createFile(webpBlob);
+          } catch (webpErr) {
+            driveWarning = (driveWarning ? driveWarning + " | " : "") + "WebP archive skipped: " + String(webpErr && webpErr.message ? webpErr.message : webpErr);
+          }
+        }
 
         const txtContent = [
           "Lead Summary — " + timestamp,

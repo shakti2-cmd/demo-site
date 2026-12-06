@@ -4147,6 +4147,8 @@
         fullResBase64: '',
         fullResMime: 'image/jpeg',
         photoFilename: '',
+        originalWebpBase64: '',
+        originalWebpFilename: '',
         photoSummary: '',
         manualOverride: false,
         visionMeta: null,
@@ -4254,35 +4256,39 @@
                 visionUrl = vCanvas.toDataURL('image/jpeg', q);
               }
 
-              // (b) Full-resolution original for Google Drive & Telegram sendPhoto (<= 4.5 MB)
+              // (b) Full-resolution original-dimension JPEG (0.92 quality on #FFFFFF canvas) for universal Windows Photos viewing
               var origMime = (fileOrBlob.type || 'image/jpeg').toLowerCase();
-              var isSupportedOrig = /^image\/(jpeg|png|webp)$/.test(origMime);
-              var fullUrl = origDataUrl;
-              var fullMime = origMime;
-              if (!isSupportedOrig || (fileOrBlob.size && fileOrBlob.size > 4.5 * 1024 * 1024)) {
-                var fCanvas = document.createElement('canvas');
-                fCanvas.width = w;
-                fCanvas.height = h;
-                fCanvas.getContext('2d').drawImage(img, 0, 0, w, h);
-                var fq = 0.92;
+              var isWebp = origMime === 'image/webp' || /\.webp$/i.test(safeName);
+              var baseName = safeName.replace(/\.[^.]+$/, '') || 'junk-pile';
+              var jpgFilename = baseName + '.jpg';
+
+              var fCanvas = document.createElement('canvas');
+              fCanvas.width = w;
+              fCanvas.height = h;
+              var fCtx = fCanvas.getContext('2d');
+              fCtx.fillStyle = '#FFFFFF';
+              fCtx.fillRect(0, 0, w, h);
+              fCtx.drawImage(img, 0, 0, w, h);
+              var fq = 0.92;
+              var fullUrl = fCanvas.toDataURL('image/jpeg', fq);
+              var maxJpgBytes = isWebp ? 3.2 * 1024 * 1024 : 4.5 * 1024 * 1024;
+              while (fullUrl.length * 0.75 > maxJpgBytes && fq > 0.55) {
+                fq -= 0.1;
                 fullUrl = fCanvas.toDataURL('image/jpeg', fq);
-                fullMime = 'image/jpeg';
-                while (fullUrl.length * 0.75 > 4.5 * 1024 * 1024 && fq > 0.55) {
-                  fq -= 0.1;
-                  fullUrl = fCanvas.toDataURL('image/jpeg', fq);
-                }
               }
 
-              apexState.aiVisionBase64 = visionUrl.replace(/^data:[^;]+;base64,/, '');
-              apexState.fullResBase64 = fullUrl.replace(/^data:[^;]+;base64,/, '');
-              apexState.fullResMime = fullMime;
-              apexState.photoFilename = safeName;
+              apexState.aiVisionBase64 = visionUrl.replace(/^data:[^;]+;base64,/i, '');
+              apexState.fullResBase64 = fullUrl.replace(/^data:[^;]+;base64,/i, '');
+              apexState.fullResMime = 'image/jpeg';
+              apexState.photoFilename = jpgFilename;
+              apexState.originalWebpBase64 = isWebp ? origDataUrl.replace(/^data:[^;]+;base64,/i, '') : '';
+              apexState.originalWebpFilename = isWebp ? (baseName + '.webp') : '';
               var fullKb = Math.round((apexState.fullResBase64.length * 0.75) / 1024);
               var visKb = Math.round((apexState.aiVisionBase64.length * 0.75) / 1024);
-              apexState.photoSummary = w + 'x' + h + ' (' + fullKb + ' KB Drive / ' + visKb + ' KB AI Vision)';
+              apexState.photoSummary = w + 'x' + h + ' (' + fullKb + ' KB .jpg' + (isWebp ? ' + .webp' : '') + ' / ' + visKb + ' KB AI Vision)';
 
               if (apexPhotoPreviewImg) apexPhotoPreviewImg.src = visionUrl;
-              if (apexPhotoMeta) apexPhotoMeta.textContent = 'Ready: ' + w + '\u00D7' + h + ' full-res (' + fullKb + ' KB for Drive) \u2022 ' + vw + '\u00D7' + vh + ' AI Vision (' + visKb + ' KB)';
+              if (apexPhotoMeta) apexPhotoMeta.textContent = 'Ready: ' + w + '\u00D7' + h + ' full-res .jpg (' + fullKb + ' KB' + (isWebp ? ' + original .webp' : '') + ') \u2022 ' + vw + '\u00D7' + vh + ' AI Vision (' + visKb + ' KB)';
               apexState.mode = 'photo';
               apexState.manualOverride = false;
               apexState.visionMeta = null;
@@ -4479,6 +4485,8 @@
           apexState.aiVisionBase64 = '';
           apexState.fullResBase64 = '';
           apexState.photoFilename = '';
+          apexState.originalWebpBase64 = '';
+          apexState.originalWebpFilename = '';
           apexState.photoSummary = '';
           apexState.visionMeta = null;
           apexState.visionData = null;
@@ -4889,6 +4897,8 @@
         apexState.aiVisionBase64 = '';
         apexState.fullResBase64 = '';
         apexState.photoFilename = '';
+        apexState.originalWebpBase64 = '';
+        apexState.originalWebpFilename = '';
         apexState.photoSummary = '';
         apexState.manualOverride = false;
         apexState.visionMeta = null;
@@ -5026,9 +5036,13 @@
           };
           if (apexState.fullResBase64) {
             payload.imageBase64 = String(apexState.fullResBase64).replace(/^data:[^;]+;base64,/i, '').replace(/\s+/g, '');
-            payload.imageMimeType = apexState.fullResMime;
+            payload.imageMimeType = 'image/jpeg';
             payload.imageFilename = apexState.photoFilename || 'lead-photo.jpg';
             payload.driveFolderPath = APEX_DRIVE_PATH;
+            if (apexState.originalWebpBase64) {
+              payload.originalWebpBase64 = String(apexState.originalWebpBase64).replace(/^data:[^;]+;base64,/i, '').replace(/\s+/g, '');
+              payload.originalWebpFilename = apexState.originalWebpFilename || 'lead-original.webp';
+            }
           }
 
           fetch(APEX_API_BASE + '/book', {
