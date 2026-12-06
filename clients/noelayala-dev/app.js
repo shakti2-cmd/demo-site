@@ -671,26 +671,39 @@
       var routeLine = null;
       var baseInfo = DEMO_BASES_CACHE[opts.clientId];
       var mapCard = opts.containerEl ? opts.containerEl.closest('.demo-map-card') : null;
-      var expandBtn = mapCard ? mapCard.querySelector('[data-map-fullscreen-btn]') : null;
       var doneBtn = mapCard ? mapCard.querySelector('[data-map-done-btn]') : null;
       var parentDialog = mapCard ? mapCard.closest('dialog') : null;
       var isFullscreen = false;
+
+      function syncMapInteractionLock() {
+        if (!map) return;
+        if (isFullscreen) {
+          if (map.dragging) map.dragging.enable();
+          if (map.touchZoom) map.touchZoom.enable();
+          if (map.doubleClickZoom) map.doubleClickZoom.enable();
+          if (map.boxZoom) map.boxZoom.enable();
+          if (map.keyboard) map.keyboard.enable();
+        } else {
+          if (map.dragging) map.dragging.disable();
+          if (map.touchZoom) map.touchZoom.disable();
+          if (map.doubleClickZoom) map.doubleClickZoom.disable();
+          if (map.boxZoom) map.boxZoom.disable();
+          if (map.keyboard) map.keyboard.disable();
+        }
+      }
 
       function setFullscreen(on) {
         if (!mapCard) return;
         isFullscreen = Boolean(on);
         mapCard.classList.toggle('is-map-fullscreen', isFullscreen);
-        if (expandBtn) expandBtn.setAttribute('aria-expanded', isFullscreen ? 'true' : 'false');
         if (doneBtn) doneBtn.hidden = !isFullscreen;
+        syncMapInteractionLock();
         if (map) {
           setTimeout(function () { if (map) map.invalidateSize(); }, 60);
           setTimeout(function () { if (map) map.invalidateSize(); }, 220);
         }
       }
 
-      if (expandBtn) {
-        expandBtn.addEventListener('click', function () { setFullscreen(true); });
-      }
       if (doneBtn) {
         doneBtn.addEventListener('click', function () { setFullscreen(false); });
       }
@@ -791,8 +804,10 @@
               fillOpacity: 1
             }).addTo(map).bindTooltip('Base: ' + baseInfo.baseLocation, { direction: 'top' });
             map.on('click', function (ev) {
+              if (!isFullscreen) return;
               placeCustomerPin(ev.latlng.lat, ev.latlng.lng, 'Location pinned — drag marker to adjust.');
             });
+            syncMapInteractionLock();
           }
           setTimeout(function () { if (map) map.invalidateSize(); }, 80);
           var cur = opts.getPin ? opts.getPin() : null;
@@ -833,9 +848,10 @@
       }
 
       function locateQuery(queryText) {
+        setFullscreen(true);
         var q = String(queryText || '').trim();
         if (!q) {
-          setStatus('Enter an address or 5-digit ZIP code first, then click Pin Address / ZIP.', true);
+          setStatus('Tap anywhere on the map to drop your pin, or enter an address/ZIP.', false);
           return Promise.resolve(null);
         }
         if (opts.findBtn) opts.findBtn.disabled = true;
@@ -1611,25 +1627,19 @@
         if (step5Form) step5Form.hidden = step !== 5;
         if (successEl) successEl.hidden = step !== 6;
 
-        if (modalTitleEl && modalSubEl) {
+        if (modalTitleEl) {
           if (step === 1) {
             modalTitleEl.textContent = 'Choose Your Website Plan';
-            modalSubEl.textContent = 'Build a transparent, itemized estimate in 4 quick steps \u2014 no commitment required.';
           } else if (step === 2) {
             modalTitleEl.textContent = 'Tell Us About Your Project';
-            modalSubEl.textContent = 'A few quick details tailor your layout, page count, and scope.';
           } else if (step === 3) {
             modalTitleEl.textContent = 'Select Your Website Features';
-            modalSubEl.textContent = 'Core pages are included. Add optional AI tools, branding, or rush delivery below.';
           } else if (step === 4) {
             modalTitleEl.textContent = 'Your Website Estimate';
-            modalSubEl.textContent = 'Review your itemized estimate, payment split, and ongoing care plan.';
           } else if (step === 5) {
             modalTitleEl.textContent = 'Request Formal Proposal';
-            modalSubEl.textContent = 'Share your best contact details and Noel will send your formal proposal.';
           } else {
             modalTitleEl.textContent = 'Formal Proposal Requested!';
-            modalSubEl.textContent = 'Everything is on Noel\u2019s desk \u2014 no obligation or pushy follow-ups.';
           }
         }
 
@@ -2366,7 +2376,7 @@
         if (isWizard) {
           sjState.step = view;
           if (sjStepCounter) sjStepCounter.textContent = 'Step ' + view + ' of 6';
-          if (sjPctEl) sjPctEl.textContent = SJ_STEP_PCTS[view] || '100%';
+          if (sjPctEl) sjPctEl.hidden = true;
           sjModal.querySelectorAll('[data-sj-seg]').forEach(function (seg) {
             var n = Number(seg.getAttribute('data-sj-seg'));
             seg.classList.toggle('is-filled', n <= view);
@@ -3169,7 +3179,7 @@
           li.classList.toggle('is-completed', n < stepNum);
           li.classList.toggle('is-active', n === stepNum);
         });
-        if (mmStepPill) mmStepPill.textContent = 'STEP ' + stepNum + ' OF 5';
+        if (mmStepPill) mmStepPill.hidden = true;
       }
 
       function renderMmView(view) {
