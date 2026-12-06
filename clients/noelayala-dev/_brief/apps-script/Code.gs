@@ -339,25 +339,37 @@ function doPost(e) {
     const timestamp = Utilities.formatDate(new Date(), tz, "yyyy-MM-dd HH:mm:ss");
     const dateStamp = Utilities.formatDate(new Date(), tz, "yyyy-MM-dd");
 
-    // v0.162.0: File uploaded lead photo + Lead-Summary.txt into Google Drive per-lead subfolder
+    // v0.162.0 / v0.166.0: File uploaded lead photo + Lead-Summary.txt into Google Drive per-lead subfolder
     let photoBlob = null;
     let driveFolderUrl = "";
+    let driveWarning = "";
     if (imageBase64) {
       try {
-        const cleanB64 = imageBase64.replace(/^data:[^;]+;base64,/, "");
+        const cleanB64 = imageBase64.replace(/^data:[^;]+;base64,/i, "").replace(/\s+/g, "");
         const bytes = Utilities.base64Decode(cleanB64);
         const safeFileName = imageFilename.replace(/[^a-zA-Z0-9._-]/g, "_") || "lead-photo.jpg";
         photoBlob = Utilities.newBlob(bytes, imageMimeType || "image/jpeg", safeFileName);
 
-        const segments = driveFolderPath
-          .split("/")
-          .map(function (s) { return s.trim(); })
-          .filter(Boolean);
-        const rootPhotosFolder = getOrCreateNestedFolder_(
-          segments.length
-            ? segments
-            : ["01_Apps_Automations", "04_website_factory", "_websites", "00_demo-sites", "clients", "apex-haul-junk-removal", "lead-photos"]
-        );
+        const overrideFolderId = (props.getProperty("APEX_LEAD_PHOTOS_FOLDER_ID") || "").trim();
+        let rootPhotosFolder = null;
+        if (overrideFolderId) {
+          try {
+            rootPhotosFolder = DriveApp.getFolderById(overrideFolderId);
+          } catch (idErr) {
+            driveWarning = "APEX_LEAD_PHOTOS_FOLDER_ID fallback: " + String(idErr && idErr.message ? idErr.message : idErr);
+          }
+        }
+        if (!rootPhotosFolder) {
+          const segments = driveFolderPath
+            .split("/")
+            .map(function (s) { return s.trim(); })
+            .filter(Boolean);
+          rootPhotosFolder = getOrCreateNestedFolder_(
+            segments.length
+              ? segments
+              : ["01_Apps_Automations", "04_website_factory", "_websites", "00_demo-sites", "clients", "apex-haul-junk-removal", "lead-photos"]
+          );
+        }
         const sanitizeFolderPart = function (v) {
           return String(v || "").replace(/[\\/:*?"<>|]+/g, "-").replace(/\s+/g, " ").trim().slice(0, 60);
         };
@@ -389,14 +401,17 @@ function doPost(e) {
         ].filter(function (line, idx) { return line !== "" || idx >= 10; }).join("\n");
         leadFolder.createFile("Lead-Summary.txt", txtContent, MimeType.PLAIN_TEXT);
 
+        driveFolderUrl = leadFolder.getUrl();
+        summary = (summary ? summary + "\n" : "") + "Drive Photo Folder: " + driveFolderUrl;
+
         try {
           leadFolder.setSharing(DriveApp.Access.ANYONE_WITH_LINK, DriveApp.Permission.VIEW);
         } catch (shareErr) {
+          driveWarning = (driveWarning ? driveWarning + " | " : "") + "Sharing restricted: " + String(shareErr && shareErr.message ? shareErr.message : shareErr);
           Logger.log("Drive folder public link skipped: " + shareErr);
         }
-        driveFolderUrl = leadFolder.getUrl();
-        summary = (summary ? summary + "\n" : "") + "Drive Photo Folder: " + driveFolderUrl;
       } catch (driveErr) {
+        driveWarning = "Drive filing failed: " + String(driveErr && driveErr.message ? driveErr.message : driveErr);
         Logger.log("Drive photo filing skipped/failed: " + driveErr);
       }
     }
@@ -618,6 +633,7 @@ function doPost(e) {
       ok: true,
       row: appendedRow,
       driveFolderUrl: driveFolderUrl,
+      driveWarning: driveWarning,
       emailSent: emailSent,
       telegramSent: telegramSent,
     });

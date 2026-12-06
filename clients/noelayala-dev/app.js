@@ -4112,8 +4112,24 @@
         'Full 16-ft Box Truck': { pct: '~100% of 16-ft Box Truck', yds: '~16 cu yds', fallback: 575, pat: /full 16-ft/i }
       };
 
+      var APEX_FLOWS = {
+        photo: [
+          { view: 'method', label: 'Photo' },
+          { view: 'location', label: 'Location' },
+          { view: 'quote', label: 'AI Quote' }
+        ],
+        manual: [
+          { view: 'method', label: 'Method' },
+          { view: 'load', label: 'Truck Load' },
+          { view: 'items', label: 'Items & Access' },
+          { view: 'location', label: 'Location' },
+          { view: 'quote', label: 'Quote' }
+        ]
+      };
+
       var apexState = {
-        step: 1,
+        mode: 'photo',
+        view: 'method',
         loadTier: 'Half-Truck',
         specialty: [],
         access: 'Standard Ground / Garage',
@@ -4158,10 +4174,13 @@
       var apexPhotoName = document.getElementById('apexPhotoName');
       var apexPhotoMeta = document.getElementById('apexPhotoMeta');
       var apexVisionScanStatus = document.getElementById('apexVisionScanStatus');
-      var apexToggleManualLoadBtn = document.getElementById('apexToggleManualLoadBtn');
-      var apexManualLoadSection = document.getElementById('apexManualLoadSection');
+      var apexLocationVisionPill = document.getElementById('apexLocationVisionPill');
+      var apexChooseManualBtn = document.getElementById('apexChooseManualBtn');
+      var apexSwitchModeBtn = document.getElementById('apexSwitchModeBtn');
+      var apexStepperList = document.getElementById('apexStepperList');
       var apexStepPill = document.getElementById('apexStepPill');
       var apexRemovePhotoBtn = document.getElementById('apexRemovePhotoBtn');
+      var apexSuccessDriveNote = document.getElementById('apexSuccessDriveNote');
       var apexNotesInput = document.getElementById('apexNotesInput');
       var apexLocationInput = document.getElementById('apexLocationInput');
       var apexDateInput = document.getElementById('apexDateInput');
@@ -4264,11 +4283,12 @@
 
               if (apexPhotoPreviewImg) apexPhotoPreviewImg.src = visionUrl;
               if (apexPhotoMeta) apexPhotoMeta.textContent = 'Ready: ' + w + '\u00D7' + h + ' full-res (' + fullKb + ' KB for Drive) \u2022 ' + vw + '\u00D7' + vh + ' AI Vision (' + visKb + ' KB)';
+              apexState.mode = 'photo';
               apexState.manualOverride = false;
               apexState.visionMeta = null;
               apexState.visionData = null;
-              syncApexManualLoadVisibility();
               analyzeApexPhotoWithVision();
+              renderApexView('location');
               resolve();
             };
             img.onerror = reject;
@@ -4347,26 +4367,29 @@
           });
         });
       }
-      function syncApexManualLoadVisibility() {
-        var hasPhoto = Boolean(apexState.aiVisionBase64);
-        if (apexManualLoadSection) apexManualLoadSection.hidden = hasPhoto && !apexState.manualOverride;
-        if (apexToggleManualLoadBtn) {
-          apexToggleManualLoadBtn.hidden = !hasPhoto;
-          apexToggleManualLoadBtn.textContent = apexState.manualOverride
-            ? 'Use AI photo volume detection'
-            : 'Prefer to pick truck load manually?';
-        }
+      function setApexVisionPills(text, isDone, show) {
+        [apexVisionScanStatus, apexLocationVisionPill].forEach(function (el) {
+          if (!el) return;
+          el.hidden = !show;
+          el.classList.toggle('is-done', Boolean(isDone));
+          if (text) el.textContent = text;
+        });
+      }
+
+      function syncApexTierPrices() {
+        Object.keys(APEX_LOAD_META).forEach(function (k) {
+          var meta = APEX_LOAD_META[k];
+          var price = findLiveItemPrice('apex-haul', meta.pat, meta.fallback);
+          var el = apexModal.querySelector('[data-apex-tier-price="' + k + '"]');
+          if (el) el.textContent = meta.yds + ' \u2022 $' + Math.round(price);
+        });
       }
 
       function analyzeApexPhotoWithVision() {
         if (!apexState.aiVisionBase64) return;
         var seq = ++apexRequestSeq;
         apexInsightPending = true;
-        if (apexVisionScanStatus) {
-          apexVisionScanStatus.hidden = false;
-          apexVisionScanStatus.classList.remove('is-done');
-          apexVisionScanStatus.textContent = 'AI Vision analyzing junk pile...';
-        }
+        setApexVisionPills('AI Vision analyzing junk pile in background...', false, true);
 
         var controller = typeof AbortController !== 'undefined' ? new AbortController() : null;
         var timer = controller ? setTimeout(function () { controller.abort(); }, 22000) : null;
@@ -4396,7 +4419,7 @@
                 detectedSpecialtyItems: Array.isArray(data.detectedSpecialtyItems) ? data.detectedSpecialtyItems : [],
                 photoConfidence: data.photoConfidence || 'Medium'
               };
-              if (!apexState.manualOverride && data.recommendedLoadTier && APEX_LOAD_META[data.recommendedLoadTier]) {
+              if (apexState.mode === 'photo' && data.recommendedLoadTier && APEX_LOAD_META[data.recommendedLoadTier]) {
                 apexState.loadTier = data.recommendedLoadTier;
               }
               if (Array.isArray(data.detectedSpecialtyItems)) {
@@ -4410,37 +4433,44 @@
               }
               syncApexCardSelections();
               apexState.quote = calculateApexHaulQuote(apexState);
-              if (apexVisionScanStatus) {
-                apexVisionScanStatus.classList.add('is-done');
-                apexVisionScanStatus.textContent = '\u2713 AI Vision detected: ' + apexState.loadTier +
+              setApexVisionPills(
+                '\u2713 AI Vision detected: ' + apexState.loadTier +
                   (apexState.visionMeta.estimatedCubicYards ? ' (' + apexState.visionMeta.estimatedCubicYards + ')' : '') +
-                  (apexState.specialty.length ? ' + ' + apexState.specialty.join(', ') : '');
-              }
-              if (apexState.step === 4) renderApexQuoteScreen(apexState.quote, data);
-            } else if (apexVisionScanStatus) {
-              apexVisionScanStatus.textContent = 'Photo saved — you can pick truck load manually below.';
-              apexState.manualOverride = true;
-              syncApexManualLoadVisibility();
+                  (apexState.specialty.length ? ' + ' + apexState.specialty.join(', ') : ''),
+                true,
+                true
+              );
+              if (apexState.view === 'quote') renderApexQuoteScreen(apexState.quote, data);
+            } else {
+              setApexVisionPills('Photo saved — rough estimate ready on next step.', false, true);
             }
           })
           .catch(function () {
             if (seq !== apexRequestSeq) return;
             apexInsightPending = false;
-            if (apexVisionScanStatus) {
-              apexVisionScanStatus.textContent = 'Photo saved — pick truck load manually if needed.';
-            }
+            setApexVisionPills('Photo saved — rough estimate ready on next step.', false, true);
           })
           .finally(function () { if (timer) clearTimeout(timer); });
       }
 
-      if (apexToggleManualLoadBtn) {
-        apexToggleManualLoadBtn.addEventListener('click', function () {
-          apexState.manualOverride = !apexState.manualOverride;
-          if (!apexState.manualOverride && apexState.visionMeta && APEX_LOAD_META[apexState.visionMeta.recommendedLoadTier]) {
-            apexState.loadTier = apexState.visionMeta.recommendedLoadTier;
-            syncApexCardSelections();
+      if (apexChooseManualBtn) {
+        apexChooseManualBtn.addEventListener('click', function () {
+          apexState.mode = 'manual';
+          syncApexTierPrices();
+          renderApexView('load');
+        });
+      }
+
+      if (apexSwitchModeBtn) {
+        apexSwitchModeBtn.addEventListener('click', function () {
+          if (apexState.mode === 'photo') {
+            apexState.mode = 'manual';
+            syncApexTierPrices();
+            renderApexView('load');
+          } else {
+            apexState.mode = 'photo';
+            renderApexView('method');
           }
-          syncApexManualLoadVisibility();
         });
       }
 
@@ -4450,13 +4480,12 @@
           apexState.fullResBase64 = '';
           apexState.photoFilename = '';
           apexState.photoSummary = '';
-          apexState.manualOverride = false;
           apexState.visionMeta = null;
           apexState.visionData = null;
           if (apexPhotoInput) apexPhotoInput.value = '';
           if (apexPhotoPreviewWrap) apexPhotoPreviewWrap.hidden = true;
-          if (apexVisionScanStatus) apexVisionScanStatus.hidden = true;
-          syncApexManualLoadVisibility();
+          setApexVisionPills('', false, false);
+          renderApexView('method');
         });
       }
 
@@ -4640,6 +4669,11 @@
           }
         }
 
+        if (apexSwitchModeBtn) {
+          apexSwitchModeBtn.textContent = apexState.mode === 'photo'
+            ? 'Switch to Manual Truck Size'
+            : 'Upload Photo Instead';
+        }
         if (apexSummaryList) {
           var rows = [
             ['Load Size', apexState.loadTier],
@@ -4773,32 +4807,72 @@
       function renderApexView(view) {
         setApexErr(apexStepErr, '');
         setApexErr(apexBookErr, '');
-        for (var i = 1; i <= 4; i++) {
-          var sec = document.getElementById('apexStep' + i);
-          if (sec) sec.hidden = view !== i;
+        apexState.view = view;
+        apexModal.querySelectorAll('[data-apex-view]').forEach(function (sec) {
+          sec.hidden = sec.getAttribute('data-apex-view') !== view;
+        });
+
+        var isSuccess = view === 'success';
+        var flow = APEX_FLOWS[apexState.mode] || APEX_FLOWS.photo;
+        var idx = -1;
+        for (var i = 0; i < flow.length; i++) {
+          if (flow[i].view === view) { idx = i; break; }
         }
-        if (apexStepSuccess) apexStepSuccess.hidden = view !== 'success';
-        var isStep = typeof view === 'number';
-        if (apexStepperWrap) apexStepperWrap.hidden = !isStep;
-        if (apexNav) apexNav.hidden = !(isStep && view < 4);
-        if (isStep) {
-          apexState.step = view;
-          apexModal.querySelectorAll('[data-apex-node]').forEach(function (li) {
-            var n = Number(li.getAttribute('data-apex-node'));
-            li.classList.toggle('is-completed', n < view);
-            li.classList.toggle('is-active', n === view);
+
+        if (apexStepperWrap) apexStepperWrap.hidden = isSuccess;
+        if (apexStepperList && !isSuccess) {
+          apexStepperList.innerHTML = '';
+          flow.forEach(function (stepObj, stepIdx) {
+            var li = document.createElement('li');
+            li.className = 'apex-step-node' + (stepIdx < idx ? ' is-completed' : stepIdx === idx ? ' is-active' : '');
+            var btn = document.createElement('button');
+            btn.type = 'button';
+            btn.className = 'apex-stepper-btn';
+            btn.setAttribute('aria-label', 'Step ' + (stepIdx + 1) + ': ' + stepObj.label);
+            var numSp = document.createElement('span');
+            numSp.className = 'apex-node-num';
+            numSp.textContent = String(stepIdx + 1);
+            var chkSp = document.createElement('span');
+            chkSp.className = 'apex-node-check';
+            chkSp.setAttribute('aria-hidden', 'true');
+            chkSp.innerHTML = '&#10003;';
+            btn.appendChild(numSp);
+            btn.appendChild(chkSp);
+            if (stepIdx < idx) {
+              btn.addEventListener('click', function () { renderApexView(stepObj.view); });
+            }
+            var lbl = document.createElement('span');
+            lbl.className = 'apex-stepper-label';
+            lbl.textContent = stepObj.label;
+            li.appendChild(btn);
+            li.appendChild(lbl);
+            apexStepperList.appendChild(li);
           });
-          if (apexStepPill) apexStepPill.textContent = 'STEP ' + view + ' OF 4';
-          if (apexBackBtn) apexBackBtn.hidden = view === 1;
-          if (apexNextBtn) apexNextBtn.textContent = view === 3 ? 'Calculate Instant Quote \u2192' : 'Continue \u2192';
-          if (view === 3) apexMapCtrl.ensureInit();
+        }
+        if (apexStepPill && idx >= 0) {
+          apexStepPill.textContent = 'STEP ' + (idx + 1) + ' OF ' + flow.length;
+        }
+
+        if (apexNav) {
+          var hideNav = isSuccess || view === 'quote' || (view === 'method' && !apexState.aiVisionBase64);
+          apexNav.hidden = hideNav;
+        }
+        if (apexBackBtn) apexBackBtn.hidden = idx <= 0;
+        if (apexNextBtn) {
+          apexNextBtn.textContent = view === 'location' ? 'Calculate Instant Quote \u2192' : 'Continue \u2192';
+        }
+        if (view === 'load') syncApexTierPrices();
+        if (view === 'location') {
+          if (apexLocationVisionPill) apexLocationVisionPill.hidden = !(apexState.mode === 'photo' && apexState.aiVisionBase64);
+          apexMapCtrl.ensureInit();
         }
         var b = apexModal.querySelector('.apex-guided-body');
         if (b) b.scrollTop = 0;
       }
 
       function resetApexState() {
-        apexState.step = 1;
+        apexState.mode = 'photo';
+        apexState.view = 'method';
         apexState.loadTier = 'Half-Truck';
         apexState.specialty = [];
         apexState.access = 'Standard Ground / Garage';
@@ -4822,8 +4896,8 @@
         apexState.quote = null;
         if (apexPhotoInput) apexPhotoInput.value = '';
         if (apexPhotoPreviewWrap) apexPhotoPreviewWrap.hidden = true;
-        if (apexVisionScanStatus) apexVisionScanStatus.hidden = true;
-        syncApexManualLoadVisibility();
+        setApexVisionPills('', false, false);
+        if (apexSuccessDriveNote) apexSuccessDriveNote.hidden = true;
         if (apexNotesInput) apexNotesInput.value = '';
         if (apexLocationInput) apexLocationInput.value = '';
         if (apexDateInput) apexDateInput.value = '';
@@ -4833,13 +4907,6 @@
         syncApexCardSelections();
         apexMapCtrl.reset();
       }
-
-      apexModal.querySelectorAll('[data-apex-jump]').forEach(function (btn) {
-        btn.addEventListener('click', function () {
-          var target = Number(btn.getAttribute('data-apex-jump'));
-          if (target && target < apexState.step) renderApexView(target);
-        });
-      });
 
       apexModal.querySelectorAll('[data-apex-single]').forEach(function (btn) {
         btn.addEventListener('click', function () {
@@ -4864,15 +4931,25 @@
         });
       });
 
-      if (apexBackBtn) apexBackBtn.addEventListener('click', function () { if (apexState.step > 1) renderApexView(apexState.step - 1); });
-      if (apexQuoteBackBtn) apexQuoteBackBtn.addEventListener('click', function () { renderApexView(3); });
+      if (apexBackBtn) {
+        apexBackBtn.addEventListener('click', function () {
+          var flow = APEX_FLOWS[apexState.mode] || APEX_FLOWS.photo;
+          for (var i = 0; i < flow.length; i++) {
+            if (flow[i].view === apexState.view && i > 0) {
+              renderApexView(flow[i - 1].view);
+              return;
+            }
+          }
+        });
+      }
+      if (apexQuoteBackBtn) apexQuoteBackBtn.addEventListener('click', function () { renderApexView('location'); });
 
       if (apexNextBtn) {
         apexNextBtn.addEventListener('click', function () {
-          if (apexState.step === 2) {
+          if (apexState.view === 'items') {
             apexState.notes = apexNotesInput ? apexNotesInput.value.trim() : '';
           }
-          if (apexState.step === 3) {
+          if (apexState.view === 'location') {
             apexState.location = apexLocationInput ? apexLocationInput.value.trim() : '';
             if (!apexState.location && apexState.pinLat != null) {
               apexState.location = 'Pinned location (' + (apexState.distanceKm != null ? apexState.distanceKm.toFixed(1) + ' km' : 'Phoenix pin') + ')';
@@ -4889,8 +4966,8 @@
             var quote = calculateApexHaulQuote(apexState);
             apexState.quote = quote;
             syncInsightDetails(apexReasoningDetails);
-            renderApexView(4);
-            if (apexState.aiVisionBase64 && apexState.visionData && !apexInsightPending) {
+            renderApexView('quote');
+            if (apexState.mode === 'photo' && apexState.aiVisionBase64 && apexState.visionData && !apexInsightPending) {
               renderApexQuoteScreen(quote, apexState.visionData);
             } else if (!apexInsightPending) {
               requestApexAiReview(quote);
@@ -4899,7 +4976,13 @@
             }
             return;
           }
-          renderApexView(apexState.step + 1);
+          var flow = APEX_FLOWS[apexState.mode] || APEX_FLOWS.photo;
+          for (var i = 0; i < flow.length; i++) {
+            if (flow[i].view === apexState.view && i + 1 < flow.length) {
+              renderApexView(flow[i + 1].view);
+              return;
+            }
+          }
         });
       }
 
@@ -4942,7 +5025,7 @@
             aiNotes: aiNotesStr
           };
           if (apexState.fullResBase64) {
-            payload.imageBase64 = apexState.fullResBase64;
+            payload.imageBase64 = String(apexState.fullResBase64).replace(/^data:[^;]+;base64,/i, '').replace(/\s+/g, '');
             payload.imageMimeType = apexState.fullResMime;
             payload.imageFilename = apexState.photoFilename || 'lead-photo.jpg';
             payload.driveFolderPath = APEX_DRIVE_PATH;
@@ -4960,6 +5043,20 @@
                 return;
               }
               if (apexSuccessLeadId) apexSuccessLeadId.textContent = res.data.leadId ? 'Reference: ' + res.data.leadId : '';
+              if (apexSuccessDriveNote) {
+                if (res.data.driveFolderUrl) {
+                  apexSuccessDriveNote.innerHTML = '';
+                  var a = document.createElement('a');
+                  a.href = res.data.driveFolderUrl;
+                  a.target = '_blank';
+                  a.rel = 'noopener noreferrer';
+                  a.textContent = '\u2713 Full-resolution photo filed in Google Drive \u2197';
+                  apexSuccessDriveNote.appendChild(a);
+                  apexSuccessDriveNote.hidden = false;
+                } else {
+                  apexSuccessDriveNote.hidden = true;
+                }
+              }
               renderApexView('success');
             })
             .catch(function () { setApexErr(apexBookErr, 'Connection issue while sending request. Please try again.'); })
@@ -4994,9 +5091,9 @@
 
       window.__openApexHaulGuidedModal = function (trigger) {
         apexTriggerEl = trigger || document.activeElement;
-        fetchDemoBasesOnce(true);
+        fetchDemoBasesOnce(true).then(function () { syncApexTierPrices(); });
         resetApexState();
-        renderApexView(1);
+        renderApexView('method');
         if (typeof apexModal.showModal === 'function') apexModal.showModal();
         else apexModal.setAttribute('open', '');
         if (typeof window.__syncFloatingModalState === 'function') window.__syncFloatingModalState();
