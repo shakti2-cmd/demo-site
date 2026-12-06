@@ -7087,6 +7087,14 @@ a {
   gap: 0.55rem;
 }
 .apex-photo-gallery[hidden] { display: none; }
+.apex-continue-photo-btn {
+  width: 100%;
+  margin-top: auto;
+}
+.apex-continue-photo-btn:disabled {
+  opacity: 0.48;
+  cursor: not-allowed;
+}
 .apex-photo-thumb {
   position: relative;
   border-radius: 10px;
@@ -7135,38 +7143,84 @@ a {
 }
 .apex-review-banner-copy { display: flex; flex-direction: column; gap: 0.25rem; }
 .apex-review-vol-text { font-size: 0.92rem; color: #14532D; }
-.apex-item-chips {
+.apex-item-checklist {
   display: flex;
-  flex-wrap: wrap;
+  flex-direction: column;
   gap: 0.45rem;
   margin-bottom: 0.65rem;
 }
-.apex-item-chip {
-  display: inline-flex;
+.apex-item-row {
+  display: flex;
   align-items: center;
-  gap: 0.35rem;
-  padding: 0.32rem 0.68rem;
-  border-radius: 999px;
-  font-size: 0.8rem;
-  font-weight: 600;
+  gap: 0.55rem;
+  padding: 0.42rem 0.65rem;
+  border-radius: 10px;
   background: #F0FDF4;
-  color: #14532D;
   border: 1px solid #86EFAC;
 }
-.apex-item-chip.is-custom {
+.apex-item-row.is-custom {
   background: #FFFBEB;
-  color: #92400E;
   border-color: #F59E0B;
 }
-.apex-item-chip button {
+.apex-item-row.is-unchecked {
+  opacity: 0.56;
+  background: #F8FAFC;
+  border-color: #CBD5E1;
+}
+.apex-item-check {
+  width: 18px;
+  height: 18px;
+  accent-color: #166534;
+  cursor: pointer;
+  flex-shrink: 0;
+}
+.apex-item-edit-input {
+  flex: 1;
+  min-width: 0;
+  border: 1px solid transparent;
+  background: transparent;
+  color: #0F172A;
+  font-size: 0.85rem;
+  font-weight: 600;
+  padding: 0.25rem 0.4rem;
+  border-radius: 6px;
+}
+.apex-item-edit-input:focus {
+  outline: none;
+  background: #FFFFFF;
+  border-color: #166534;
+}
+.apex-item-row.is-unchecked .apex-item-edit-input {
+  text-decoration: line-through;
+  color: #64748B;
+}
+.apex-item-tag {
+  font-size: 0.68rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+  padding: 0.16rem 0.42rem;
+  border-radius: 999px;
+  background: rgba(22, 101, 52, 0.12);
+  color: #166534;
+  flex-shrink: 0;
+}
+.apex-item-row.is-custom .apex-item-tag {
+  background: rgba(217, 119, 6, 0.16);
+  color: #92400E;
+}
+.apex-item-rm-btn {
   background: transparent;
   border: none;
-  color: inherit;
+  color: #64748B;
   font-weight: 800;
   cursor: pointer;
-  padding: 0 0.1rem;
-  font-size: 0.92rem;
+  padding: 0.15rem 0.35rem;
+  font-size: 1rem;
+  line-height: 1;
+  border-radius: 6px;
 }
+.apex-item-rm-btn:hover { color: #B91C1C; background: rgba(185, 28, 28, 0.08); }
 .apex-custom-item-row {
   display: flex;
   gap: 0.55rem;
@@ -7387,7 +7441,8 @@ a {
   border-top: 1px solid #E2E8F0;
   background: #F8FAFC;
 }
-.apex-guided-nav[hidden] { display: none !important; }
+.apex-guided-nav[hidden],
+.apex-guided-nav.is-step1 { display: none !important; }
 .apex-quote-ctas { padding: 0; border: none; background: transparent; }
 .apex-btn {
   display: inline-flex;

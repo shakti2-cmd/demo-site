@@ -4188,6 +4188,7 @@
       var apexFollowupList = document.getElementById('apexFollowupList');
       var apexLocationVisionPill = document.getElementById('apexLocationVisionPill');
       var apexChooseManualBtn = document.getElementById('apexChooseManualBtn');
+      var apexContinuePhotoBtn = document.getElementById('apexContinuePhotoBtn');
       var apexSwitchModeBtn = document.getElementById('apexSwitchModeBtn');
       var apexStepperList = document.getElementById('apexStepperList');
       var apexStepPill = document.getElementById('apexStepPill');
@@ -4315,8 +4316,14 @@
         }
         if (apexDropzoneSub) {
           apexDropzoneSub.textContent = count > 0
-            ? 'Click Continue below for AI item review & follow-up questions'
+            ? 'Ready! Click "Continue with AI Rough Quote" below'
             : 'JPEG, PNG, WebP \u2022 Full-res .jpg archived to Drive';
+        }
+        if (apexContinuePhotoBtn) {
+          apexContinuePhotoBtn.disabled = count === 0;
+          apexContinuePhotoBtn.textContent = count > 0
+            ? 'Continue with AI Rough Quote (' + count + ' photo' + (count > 1 ? 's' : '') + ') \u2192'
+            : 'Continue with AI Rough Quote \u2192';
         }
         if (apexPhotoGallery) {
           apexPhotoGallery.innerHTML = '';
@@ -4349,7 +4356,8 @@
           });
         }
         if (apexState.view === 'method' && apexNav) {
-          apexNav.hidden = count === 0;
+          apexNav.hidden = true;
+          apexNav.classList.add('is-step1');
         }
       }
 
@@ -4370,6 +4378,7 @@
             apexState.visionMeta = null;
             renderApexPhotoGallery();
             renderApexView('method');
+            analyzeApexPhotosWithVision();
           })
           .catch(function () {
             setApexErr(apexStepErr, 'Could not read one of the selected images. Use JPEG, PNG, or WebP.');
@@ -4438,24 +4447,57 @@
         if (!apexState.detectedItems.length) {
           var empty = document.createElement('span');
           empty.className = 'apex-q-hint';
-          empty.textContent = apexInsightPending ? 'Scanning photos for individual items...' : 'No items listed yet — add any items below.';
+          empty.textContent = apexInsightPending ? 'Gemini Vision is scanning your photo(s) for individual items...' : 'No items listed yet \u2014 add any items below.';
           apexDetectedItemsList.appendChild(empty);
           return;
         }
         apexState.detectedItems.forEach(function (it, idx) {
-          var chip = document.createElement('span');
-          chip.className = 'apex-item-chip' + (it.isCustom ? ' is-custom' : '');
-          chip.appendChild(document.createTextNode(it.label));
+          var isChecked = it.checked !== false;
+          var row = document.createElement('div');
+          row.className = 'apex-item-row' + (it.isCustom ? ' is-custom' : '') + (isChecked ? '' : ' is-unchecked');
+
+          var cb = document.createElement('input');
+          cb.type = 'checkbox';
+          cb.className = 'apex-item-check';
+          cb.checked = isChecked;
+          cb.setAttribute('aria-label', 'Include ' + it.label);
+          cb.addEventListener('change', function () {
+            it.checked = cb.checked;
+            row.classList.toggle('is-unchecked', !it.checked);
+          });
+
+          var inp = document.createElement('input');
+          inp.type = 'text';
+          inp.className = 'apex-item-edit-input';
+          inp.value = it.label;
+          inp.setAttribute('aria-label', 'Edit item name');
+          inp.addEventListener('input', function () {
+            it.label = inp.value;
+          });
+          inp.addEventListener('change', function () {
+            it.label = inp.value.trim() || it.label;
+            applyCustomItemSignals(it.label);
+          });
+
+          var tag = document.createElement('span');
+          tag.className = 'apex-item-tag';
+          tag.textContent = it.isCustom ? 'Added' : 'AI';
+
           var rm = document.createElement('button');
           rm.type = 'button';
+          rm.className = 'apex-item-rm-btn';
           rm.setAttribute('aria-label', 'Remove ' + it.label);
           rm.textContent = '\u00D7';
           rm.addEventListener('click', function () {
             apexState.detectedItems.splice(idx, 1);
             renderApexDetectedItems();
           });
-          chip.appendChild(rm);
-          apexDetectedItemsList.appendChild(chip);
+
+          row.appendChild(cb);
+          row.appendChild(inp);
+          row.appendChild(tag);
+          row.appendChild(rm);
+          apexDetectedItemsList.appendChild(row);
         });
       }
 
@@ -4499,7 +4541,7 @@
       function addCustomApexItem() {
         var val = apexCustomItemInput ? apexCustomItemInput.value.trim() : '';
         if (!val) return;
-        apexState.detectedItems.push({ label: val, isCustom: true });
+        apexState.detectedItems.push({ label: val, isCustom: true, checked: true });
         if (apexCustomItemInput) apexCustomItemInput.value = '';
         applyCustomItemSignals(val);
         renderApexDetectedItems();
@@ -4557,10 +4599,24 @@
               if (!apexState.manualOverride && data.recommendedLoadTier && APEX_LOAD_META[data.recommendedLoadTier]) {
                 apexState.loadTier = data.recommendedLoadTier;
               }
-              if (Array.isArray(data.detectedItems) && data.detectedItems.length) {
-                var customs = apexState.detectedItems.filter(function (x) { return x.isCustom; });
-                apexState.detectedItems = data.detectedItems.map(function (lbl) { return { label: lbl, isCustom: false }; }).concat(customs);
+              var rawDetected = Array.isArray(data.detectedItems) && data.detectedItems.length
+                ? data.detectedItems
+                : [];
+              if (!rawDetected.length && Array.isArray(data.detectedSpecialtyItems) && data.detectedSpecialtyItems.length) {
+                rawDetected = data.detectedSpecialtyItems.slice();
               }
+              if (!rawDetected.length && Array.isArray(data.summaryBullets) && data.summaryBullets.length) {
+                rawDetected = data.summaryBullets.slice(0, 5).map(function (b) {
+                  return String(b || '').replace(/^[\-\*\u2022\s]+/, '').trim();
+                }).filter(Boolean);
+              }
+              if (!rawDetected.length) {
+                rawDetected = ['Mixed household / garage pile items'];
+              }
+              var customs = apexState.detectedItems.filter(function (x) { return x.isCustom; });
+              apexState.detectedItems = rawDetected.map(function (lbl) {
+                return { label: String(lbl || '').trim(), isCustom: false, checked: true };
+              }).filter(function (x) { return Boolean(x.label); }).concat(customs);
               if (Array.isArray(data.clarifyingQuestions) && data.clarifyingQuestions.length) {
                 apexState.followups = data.clarifyingQuestions.map(function (q) {
                   return { question: q.question || String(q), options: Array.isArray(q.options) && q.options.length ? q.options : ['Yes', 'No', 'Not sure'], answer: '' };
@@ -4587,6 +4643,14 @@
             setApexVisionPills('Photos saved — review items & adjust load below.', false, true);
           })
           .finally(function () { if (timer) clearTimeout(timer); });
+      }
+
+      if (apexContinuePhotoBtn) {
+        apexContinuePhotoBtn.addEventListener('click', function () {
+          if (!apexState.photos.length) return;
+          apexState.mode = 'photo';
+          renderApexView('review');
+        });
       }
 
       if (apexChooseManualBtn) {
@@ -4866,7 +4930,10 @@
           '- Selected Load Tier: ' + apexState.loadTier + ' (' + quote.loadMeta.yds + ')',
           '- Specialty Items: ' + (apexState.specialty.length ? apexState.specialty.join(', ') : 'None'),
           '- Access: ' + apexState.access,
-          apexState.detectedItems.length ? '- Confirmed Items: ' + apexState.detectedItems.map(function (x) { return x.label; }).join(', ') : '',
+          (function () {
+            var activeItems = apexState.detectedItems.filter(function (x) { return x.checked !== false && String(x.label || '').trim(); });
+            return activeItems.length ? '- Confirmed Items: ' + activeItems.map(function (x) { return x.label.trim(); }).join(', ') : '';
+          })(),
           '- Location: ' + apexState.location + (quote.distanceKm !== null ? ' (' + quote.distanceKm.toFixed(1) + ' km from ' + quote.baseLocation + ')' : ''),
           '- Travel Tier: ' + quote.travelTierLabel,
           apexState.notes ? '- Notes: ' + apexState.notes : '',
@@ -4955,8 +5022,10 @@
         }
 
         if (apexNav) {
-          var hideNav = isSuccess || view === 'quote' || (view === 'method' && !apexState.photos.length);
+          var isStep1 = view === 'method';
+          var hideNav = isSuccess || view === 'quote' || isStep1;
           apexNav.hidden = hideNav;
+          apexNav.classList.toggle('is-step1', isStep1);
         }
         if (apexBackBtn) apexBackBtn.hidden = idx <= 0;
         if (apexNextBtn) {
@@ -5110,8 +5179,9 @@
           var locWithTz = apexState.location +
             (q.distanceKm !== null ? ' [' + q.distanceKm.toFixed(1) + ' km from ' + q.baseLocation + ']' : '') +
             (tz ? ' (' + tz + ')' : '');
-          var itemsSummary = apexState.detectedItems.length
-            ? ' | Items: ' + apexState.detectedItems.map(function (x) { return x.label; }).join(', ')
+          var activeBookItems = apexState.detectedItems.filter(function (x) { return x.checked !== false && String(x.label || '').trim(); });
+          var itemsSummary = activeBookItems.length
+            ? ' | Items: ' + activeBookItems.map(function (x) { return x.label.trim(); }).join(', ')
             : '';
           var qaSummary = apexState.followups
             .filter(function (q) { return q.answer; })
