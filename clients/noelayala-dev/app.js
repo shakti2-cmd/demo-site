@@ -4157,6 +4157,7 @@
         manualOverride: false,
         visionMeta: null,
         visionData: null,
+        visionLoading: false,
         quote: null
       };
 
@@ -4189,6 +4190,10 @@
       var apexLocationVisionPill = document.getElementById('apexLocationVisionPill');
       var apexChooseManualBtn = document.getElementById('apexChooseManualBtn');
       var apexContinuePhotoBtn = document.getElementById('apexContinuePhotoBtn');
+      var apexStep1ScanHint = document.getElementById('apexStep1ScanHint');
+      var apexVisionThinkingBar = document.getElementById('apexVisionThinkingBar');
+      var apexThinkingTitle = document.getElementById('apexThinkingTitle');
+      var apexThinkingSub = document.getElementById('apexThinkingSub');
       var apexSwitchModeBtn = document.getElementById('apexSwitchModeBtn');
       var apexStepperList = document.getElementById('apexStepperList');
       var apexStepPill = document.getElementById('apexStepPill');
@@ -4441,16 +4446,107 @@
         syncApexCardSelections();
       }
 
+      function syncApexThinkingLocks() {
+        var locked = Boolean(apexState.visionLoading);
+        var photoCount = apexState.photos.length;
+        if (apexVisionThinkingBar) {
+          apexVisionThinkingBar.hidden = !locked;
+        }
+        if (locked && apexThinkingTitle) {
+          apexThinkingTitle.textContent = 'Gemini AI Vision is inspecting ' + photoCount + ' photo' + (photoCount > 1 ? 's' : '') + '...';
+        }
+        if (apexStep1ScanHint) {
+          if (photoCount > 0 && locked) {
+            apexStep1ScanHint.hidden = false;
+            apexStep1ScanHint.textContent = 'AI Vision is analyzing your photo' + (photoCount > 1 ? 's' : '') + ' in the background \u2014 click below to watch live progress on Step 2.';
+          } else if (photoCount > 0 && apexState.visionData) {
+            apexStep1ScanHint.hidden = false;
+            apexStep1ScanHint.textContent = '\u2713 AI Vision scan ready \u2014 click below to review spotted items.';
+          } else {
+            apexStep1ScanHint.hidden = true;
+          }
+        }
+        var lockStep2Nav = locked && apexState.view === 'review';
+        [apexBackBtn, apexNextBtn].forEach(function (btn) {
+          if (!btn) return;
+          btn.disabled = lockStep2Nav;
+          btn.setAttribute('aria-disabled', lockStep2Nav ? 'true' : 'false');
+          btn.classList.toggle('is-thinking-locked', lockStep2Nav);
+        });
+        if (apexNextBtn && apexState.view === 'review') {
+          apexNextBtn.textContent = lockStep2Nav ? 'Analyzing Photo(s)...' : 'Continue \u2192';
+        }
+        if (apexContinuePhotoBtn) {
+          var noPhotos = photoCount === 0;
+          apexContinuePhotoBtn.disabled = noPhotos;
+          apexContinuePhotoBtn.setAttribute('aria-disabled', noPhotos ? 'true' : 'false');
+        }
+      }
+
+      function deriveApexDetectedItems(data) {
+        var multiAngle = apexState.photos.length > 1;
+        var out = [];
+        var seen = {};
+        function pushItem(rawLabel, rawAngle) {
+          var lbl = String(rawLabel || '').replace(/\*\*[^*]+:\*\*\s*/g, '').replace(/^[\-\*\u2022\s]+/, '').trim();
+          var angle = String(rawAngle || '').trim();
+          var prefixMatch = lbl.match(/^(Angle\s*\d+|Multiple Angles)\s*[:\-]\s*(.+)$/i);
+          if (prefixMatch) {
+            if (!angle) angle = prefixMatch[1];
+            lbl = prefixMatch[2].trim();
+          }
+          var suffixMatch = lbl.match(/^(.+?)\s*\((Angle\s*\d+|Multiple Angles)\)$/i);
+          if (suffixMatch) {
+            lbl = suffixMatch[1].trim();
+            if (!angle) angle = suffixMatch[2];
+          }
+          if (!lbl) return;
+          var key = lbl.toLowerCase();
+          if (seen[key]) return;
+          seen[key] = true;
+          out.push({
+            label: lbl,
+            angle: multiAngle ? (angle || ('Angle ' + ((out.length % apexState.photos.length) + 1))) : '',
+            isCustom: false,
+            checked: true
+          });
+        }
+        if (data && Array.isArray(data.detectedItemDetails) && data.detectedItemDetails.length) {
+          data.detectedItemDetails.forEach(function (d) {
+            if (d && typeof d === 'object') pushItem(d.label, d.angle);
+          });
+        }
+        if (!out.length && data && Array.isArray(data.detectedItems) && data.detectedItems.length) {
+          data.detectedItems.forEach(function (lbl) { pushItem(lbl, ''); });
+        }
+        if (!out.length && data && Array.isArray(data.detectedSpecialtyItems) && data.detectedSpecialtyItems.length) {
+          data.detectedSpecialtyItems.forEach(function (lbl) { pushItem(lbl, ''); });
+        }
+        if (!out.length && data && Array.isArray(data.summaryBullets) && data.summaryBullets.length) {
+          data.summaryBullets.slice(0, 6).forEach(function (b) { pushItem(b, ''); });
+        }
+        if (!out.length && data && data.recommendedLoadTier) {
+          pushItem(data.recommendedLoadTier + ' mixed haul items', '');
+        }
+        if (!out.length) {
+          pushItem('Mixed household / garage pile items (edit or add specifics)', '');
+        }
+        return out;
+      }
+
       function renderApexDetectedItems() {
         if (!apexDetectedItemsList) return;
         apexDetectedItemsList.innerHTML = '';
         if (!apexState.detectedItems.length) {
           var empty = document.createElement('span');
           empty.className = 'apex-q-hint';
-          empty.textContent = apexInsightPending ? 'Gemini Vision is scanning your photo(s) for individual items...' : 'No items listed yet \u2014 add any items below.';
+          empty.textContent = (apexInsightPending || apexState.visionLoading)
+            ? 'Gemini Vision is scanning your photo(s) for individual items...'
+            : 'No items listed yet \u2014 add any items below.';
           apexDetectedItemsList.appendChild(empty);
           return;
         }
+        var showAngle = apexState.photos.length > 1;
         apexState.detectedItems.forEach(function (it, idx) {
           var isChecked = it.checked !== false;
           var row = document.createElement('div');
@@ -4479,6 +4575,16 @@
             applyCustomItemSignals(it.label);
           });
 
+          row.appendChild(cb);
+          row.appendChild(inp);
+
+          if (showAngle && it.angle && !it.isCustom) {
+            var angBadge = document.createElement('span');
+            angBadge.className = 'apex-item-angle-badge';
+            angBadge.textContent = it.angle;
+            row.appendChild(angBadge);
+          }
+
           var tag = document.createElement('span');
           tag.className = 'apex-item-tag';
           tag.textContent = it.isCustom ? 'Added' : 'AI';
@@ -4493,8 +4599,6 @@
             renderApexDetectedItems();
           });
 
-          row.appendChild(cb);
-          row.appendChild(inp);
           row.appendChild(tag);
           row.appendChild(rm);
           apexDetectedItemsList.appendChild(row);
@@ -4564,8 +4668,10 @@
         if (!apexState.photos.length) return;
         var seq = ++apexRequestSeq;
         apexInsightPending = true;
+        apexState.visionLoading = true;
         setApexVisionPills('AI Vision analyzing ' + apexState.photos.length + ' photo' + (apexState.photos.length > 1 ? 's' : '') + '...', false, true);
         if (apexReviewVolumeSummary) apexReviewVolumeSummary.textContent = 'Detecting truck-load volume, cubic yards & visible items...';
+        syncApexThinkingLocks();
         renderApexDetectedItems();
         renderApexFollowups();
 
@@ -4577,7 +4683,7 @@
           headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
           body: JSON.stringify({
             clientId: 'apex-haul',
-            prompt: 'Inspect all ' + apexState.photos.length + ' uploaded Phoenix junk pile angle photo(s) together (avoid double-counting items across angles). Return detectedItems[], 2-3 practical clarifyingQuestions with quick-tap options, recommendedLoadTier, truckLoadPercent, estimatedCubicYards, photoConfidence, and detectedSpecialtyItems[].',
+            prompt: 'Inspect all ' + apexState.photos.length + ' uploaded Phoenix junk pile angle photo(s) together (avoid double-counting items across angles). You MUST return concrete visible item names in detectedItems[] and detectedItemDetails[] (with Angle 1/Angle 2/Angle 3 tags when multiple photos are provided), 2-3 practical clarifyingQuestions with quick-tap options, recommendedLoadTier, truckLoadPercent, estimatedCubicYards, photoConfidence, and detectedSpecialtyItems[].',
             zip: apexState.location || '85004',
             images: apexState.photos.map(function (p) { return { imageBase64: p.aiVisionBase64, imageMimeType: 'image/jpeg' }; })
           }),
@@ -4587,6 +4693,7 @@
           .then(function (data) {
             if (seq !== apexRequestSeq) return;
             apexInsightPending = false;
+            apexState.visionLoading = false;
             if (data && data.ok) {
               apexState.visionData = data;
               apexState.visionMeta = {
@@ -4599,24 +4706,8 @@
               if (!apexState.manualOverride && data.recommendedLoadTier && APEX_LOAD_META[data.recommendedLoadTier]) {
                 apexState.loadTier = data.recommendedLoadTier;
               }
-              var rawDetected = Array.isArray(data.detectedItems) && data.detectedItems.length
-                ? data.detectedItems
-                : [];
-              if (!rawDetected.length && Array.isArray(data.detectedSpecialtyItems) && data.detectedSpecialtyItems.length) {
-                rawDetected = data.detectedSpecialtyItems.slice();
-              }
-              if (!rawDetected.length && Array.isArray(data.summaryBullets) && data.summaryBullets.length) {
-                rawDetected = data.summaryBullets.slice(0, 5).map(function (b) {
-                  return String(b || '').replace(/^[\-\*\u2022\s]+/, '').trim();
-                }).filter(Boolean);
-              }
-              if (!rawDetected.length) {
-                rawDetected = ['Mixed household / garage pile items'];
-              }
               var customs = apexState.detectedItems.filter(function (x) { return x.isCustom; });
-              apexState.detectedItems = rawDetected.map(function (lbl) {
-                return { label: String(lbl || '').trim(), isCustom: false, checked: true };
-              }).filter(function (x) { return Boolean(x.label); }).concat(customs);
+              apexState.detectedItems = deriveApexDetectedItems(data).concat(customs);
               if (Array.isArray(data.clarifyingQuestions) && data.clarifyingQuestions.length) {
                 apexState.followups = data.clarifyingQuestions.map(function (q) {
                   return { question: q.question || String(q), options: Array.isArray(q.options) && q.options.length ? q.options : ['Yes', 'No', 'Not sure'], answer: '' };
@@ -4630,17 +4721,33 @@
               var volLabel = apexState.loadTier + ' (' + (apexState.visionMeta.estimatedCubicYards || apexState.quote.loadMeta.yds) + ' \u2022 ' + apexState.visionMeta.photoConfidence + ' Confidence)';
               setApexVisionPills('\u2713 AI Vision complete: ' + volLabel, true, true);
               if (apexReviewVolumeSummary) apexReviewVolumeSummary.textContent = 'Estimated Load: ' + (apexState.visionMeta.truckLoadPercent || apexState.quote.loadMeta.pct) + ' \u2022 ' + (apexState.visionMeta.estimatedCubicYards || apexState.quote.loadMeta.yds);
+              syncApexThinkingLocks();
               renderApexDetectedItems();
               renderApexFollowups();
               if (apexState.view === 'quote') renderApexQuoteScreen(apexState.quote, data);
             } else {
-              setApexVisionPills('Photos saved — review items & adjust load below.', false, true);
+              var customsFallback = apexState.detectedItems.filter(function (x) { return x.isCustom; });
+              if (!apexState.detectedItems.length) {
+                apexState.detectedItems = deriveApexDetectedItems(null).concat(customsFallback);
+              }
+              setApexVisionPills('Photos saved \u2014 review items & adjust load below.', false, true);
+              syncApexThinkingLocks();
+              renderApexDetectedItems();
+              renderApexFollowups();
             }
           })
           .catch(function () {
             if (seq !== apexRequestSeq) return;
             apexInsightPending = false;
-            setApexVisionPills('Photos saved — review items & adjust load below.', false, true);
+            apexState.visionLoading = false;
+            var customsErr = apexState.detectedItems.filter(function (x) { return x.isCustom; });
+            if (!apexState.detectedItems.length) {
+              apexState.detectedItems = deriveApexDetectedItems(null).concat(customsErr);
+            }
+            setApexVisionPills('Photos saved \u2014 review items & adjust load below.', false, true);
+            syncApexThinkingLocks();
+            renderApexDetectedItems();
+            renderApexFollowups();
           })
           .finally(function () { if (timer) clearTimeout(timer); });
       }
@@ -5007,7 +5114,10 @@
             btn.appendChild(numSp);
             btn.appendChild(chkSp);
             if (stepIdx < idx) {
-              btn.addEventListener('click', function () { renderApexView(stepObj.view); });
+              btn.addEventListener('click', function () {
+                if (apexState.visionLoading && apexState.view === 'review') return;
+                renderApexView(stepObj.view);
+              });
             }
             var lbl = document.createElement('span');
             lbl.className = 'apex-stepper-label';
@@ -5041,6 +5151,7 @@
             analyzeApexPhotosWithVision();
           }
         }
+        syncApexThinkingLocks();
         if (view === 'location') {
           if (apexLocationVisionPill) apexLocationVisionPill.hidden = !(apexState.mode === 'photo' && apexState.photos.length > 0);
           apexMapCtrl.ensureInit();
@@ -5072,6 +5183,7 @@
         apexState.manualOverride = false;
         apexState.visionMeta = null;
         apexState.visionData = null;
+        apexState.visionLoading = false;
         apexState.quote = null;
         if (apexPhotoInput) apexPhotoInput.value = '';
         if (apexReviewLoadGrid) apexReviewLoadGrid.hidden = true;
@@ -5113,6 +5225,7 @@
 
       if (apexBackBtn) {
         apexBackBtn.addEventListener('click', function () {
+          if (apexState.visionLoading && apexState.view === 'review') return;
           var flow = APEX_FLOWS[apexState.mode] || APEX_FLOWS.photo;
           for (var i = 0; i < flow.length; i++) {
             if (flow[i].view === apexState.view && i > 0) {
@@ -5126,6 +5239,7 @@
 
       if (apexNextBtn) {
         apexNextBtn.addEventListener('click', function () {
+          if (apexState.visionLoading && apexState.view === 'review') return;
           if (apexState.view === 'items') {
             apexState.notes = apexNotesInput ? apexNotesInput.value.trim() : '';
           }

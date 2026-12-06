@@ -7087,13 +7087,97 @@ a {
   gap: 0.55rem;
 }
 .apex-photo-gallery[hidden] { display: none; }
+.apex-step1-scan-hint {
+  margin: 0;
+  font-size: 0.78rem;
+  font-weight: 600;
+  color: #166534;
+  background: #F0FDF4;
+  border: 1px solid #BBF7D0;
+  border-radius: 8px;
+  padding: 0.42rem 0.65rem;
+}
+.apex-step1-scan-hint[hidden] { display: none !important; }
 .apex-continue-photo-btn {
   width: 100%;
   margin-top: auto;
 }
-.apex-continue-photo-btn:disabled {
-  opacity: 0.48;
+.apex-continue-photo-btn:disabled,
+.apex-btn:disabled,
+.apex-btn.is-thinking-locked {
+  opacity: 0.46;
   cursor: not-allowed;
+  pointer-events: none;
+}
+.apex-thinking-bar {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  padding: 0.9rem 1rem;
+  border-radius: 12px;
+  background: linear-gradient(135deg, #F0FDF4 0%, #FFFBEB 100%);
+  border: 1px solid rgba(22, 101, 52, 0.34);
+  box-shadow: 0 2px 8px rgba(15, 23, 42, 0.04);
+}
+.apex-thinking-bar[hidden] { display: none !important; }
+.apex-thinking-head {
+  display: flex;
+  align-items: center;
+  gap: 0.55rem;
+  font-size: 0.88rem;
+  color: #14532D;
+}
+.apex-thinking-dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: #16A34A;
+  flex-shrink: 0;
+  animation: apexPulseDot 1.15s ease-in-out infinite;
+}
+.apex-thinking-track {
+  position: relative;
+  width: 100%;
+  height: 7px;
+  border-radius: 999px;
+  background: rgba(22, 101, 52, 0.14);
+  overflow: hidden;
+}
+.apex-thinking-fill {
+  position: absolute;
+  top: 0;
+  left: 0;
+  height: 100%;
+  width: 42%;
+  border-radius: 999px;
+  background: linear-gradient(90deg, #166534, #16A34A, #F59E0B);
+  animation: apexThinkingSlide 1.35s ease-in-out infinite;
+}
+.apex-thinking-sub {
+  margin: 0;
+  font-size: 0.77rem;
+  color: #475569;
+  line-height: 1.4;
+}
+@keyframes apexPulseDot {
+  0%, 100% { transform: scale(0.9); opacity: 0.55; }
+  50% { transform: scale(1.25); opacity: 1; }
+}
+@keyframes apexThinkingSlide {
+  0% { transform: translateX(-110%); }
+  100% { transform: translateX(260%); }
+}
+.apex-item-angle-badge {
+  font-size: 0.67rem;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  padding: 0.16rem 0.44rem;
+  border-radius: 999px;
+  background: #E0F2FE;
+  color: #0369A1;
+  border: 1px solid #BAE6FD;
+  flex-shrink: 0;
+  white-space: nowrap;
 }
 .apex-photo-thumb {
   position: relative;
