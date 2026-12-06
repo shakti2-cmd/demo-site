@@ -4383,7 +4383,6 @@
             apexState.visionMeta = null;
             renderApexPhotoGallery();
             renderApexView('method');
-            analyzeApexPhotosWithVision();
           })
           .catch(function () {
             setApexErr(apexStepErr, 'Could not read one of the selected images. Use JPEG, PNG, or WebP.');
@@ -4466,10 +4465,13 @@
         if (apexStep1ScanHint) {
           if (photoCount > 0 && locked) {
             apexStep1ScanHint.hidden = false;
-            apexStep1ScanHint.textContent = 'AI Vision is analyzing your photo' + (photoCount > 1 ? 's' : '') + ' in the background \u2014 click below to watch live progress on Step 2.';
+            apexStep1ScanHint.textContent = 'AI Vision is analyzing your photo' + (photoCount > 1 ? 's' : '') + ' \u2014 click below to watch live progress on Step 2.';
           } else if (photoCount > 0 && apexState.visionData) {
             apexStep1ScanHint.hidden = false;
             apexStep1ScanHint.textContent = '\u2713 AI Vision scan ready \u2014 click below to review spotted items.';
+          } else if (photoCount > 0) {
+            apexStep1ScanHint.hidden = false;
+            apexStep1ScanHint.textContent = photoCount + '/3 photo' + (photoCount > 1 ? 's' : '') + ' attached \u2014 add more angles or click below to start AI Vision scan.';
           } else {
             apexStep1ScanHint.hidden = true;
           }
@@ -4762,7 +4764,7 @@
           body: JSON.stringify({
             clientId: 'apex-haul',
             prompt: 'Inspect all ' + apexState.photos.length + ' uploaded Phoenix junk pile angle photo(s) together (avoid double-counting items across angles). You MUST return concrete visible item names in detectedItems[] and detectedItemDetails[] (with Angle 1/Angle 2/Angle 3 tags when multiple photos are provided), 2-3 practical clarifyingQuestions with quick-tap options, recommendedLoadTier, truckLoadPercent, estimatedCubicYards, photoConfidence, and detectedSpecialtyItems[].',
-            zip: apexState.location || '85004',
+            zip: apexState.location || 'Phoenix, AZ 85004',
             images: apexState.photos.map(function (p) { return { imageBase64: p.aiVisionBase64, imageMimeType: 'image/jpeg' }; })
           }),
           signal: controller ? controller.signal : undefined
@@ -4805,11 +4807,13 @@
               renderApexFollowups();
               if (apexState.view === 'quote') renderApexQuoteScreen(apexState.quote, data);
             } else {
+              var errReason = (data && data.error) ? String(data.error) : 'AI Vision temporarily unavailable';
               var customsFallback = apexState.detectedItems.filter(function (x) { return x.isCustom; });
               if (!apexState.detectedItems.length) {
                 apexState.detectedItems = deriveApexDetectedItems(null).concat(customsFallback);
               }
-              setApexVisionPills('Photos saved \u2014 review items & adjust load below.', false, true);
+              setApexVisionPills('Photos saved \u2014 ' + errReason, false, true);
+              if (apexReviewVolumeSummary) apexReviewVolumeSummary.textContent = 'Photos saved safely. Review or add items below, or click Adjust truck load.';
               syncApexThinkingLocks();
               renderApexDetectedItems();
               renderApexFollowups();
@@ -4823,7 +4827,8 @@
             if (!apexState.detectedItems.length) {
               apexState.detectedItems = deriveApexDetectedItems(null).concat(customsErr);
             }
-            setApexVisionPills('Photos saved \u2014 review items & adjust load below.', false, true);
+            setApexVisionPills('Photos saved \u2014 AI Vision timed out; edit items below.', false, true);
+            if (apexReviewVolumeSummary) apexReviewVolumeSummary.textContent = 'Photos saved safely. Review or add items below, or click Adjust truck load.';
             syncApexThinkingLocks();
             renderApexDetectedItems();
             renderApexFollowups();
