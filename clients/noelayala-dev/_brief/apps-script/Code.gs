@@ -642,13 +642,33 @@ function doPost(e) {
   }
 }
 
+function authorizeDriveScope() {
+  const root = DriveApp.getRootFolder();
+  Logger.log("Drive scope authorized cleanly for root: " + root.getName());
+}
+
 function getOrCreateNestedFolder_(pathSegments) {
   let current = DriveApp.getRootFolder();
   for (let i = 0; i < pathSegments.length; i++) {
     const seg = String(pathSegments[i] || "").trim();
     if (!seg) continue;
-    const it = current.getFoldersByName(seg);
-    current = it.hasNext() ? it.next() : current.createFolder(seg);
+    const exactIt = current.getFoldersByName(seg);
+    if (exactIt.hasNext()) {
+      current = exactIt.next();
+      continue;
+    }
+    // Case-insensitive fallback scan before creating a new folder
+    let matched = null;
+    const targetLower = seg.toLowerCase();
+    const allIt = current.getFolders();
+    while (allIt.hasNext()) {
+      const f = allIt.next();
+      if (String(f.getName() || "").trim().toLowerCase() === targetLower) {
+        matched = f;
+        break;
+      }
+    }
+    current = matched || current.createFolder(seg);
   }
   return current;
 }
