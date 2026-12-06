@@ -4103,7 +4103,7 @@
     var apexModal = document.getElementById('apexHaulGuidedModal');
     if (apexModal) {
       var APEX_API_BASE = 'https://api.noelayala.dev';
-      var APEX_DRIVE_PATH = '04_website_factory/_websites/00_demo-sites/clients/apex-haul-junk-removal/lead-photos';
+      var APEX_DRIVE_PATH = '01_Apps_Automations/04_website_factory/_websites/00_demo-sites/clients/apex-haul-junk-removal/lead-photos';
       var APEX_LOAD_META = {
         'Single-Item': { pct: '~12% of 16-ft Box Truck', yds: '~2 cu yds', fallback: 89, pat: /single-item/i },
         'Quarter-Truck': { pct: '~25% of 16-ft Box Truck', yds: '~4 cu yds', fallback: 165, pat: /quarter-truck/i },
@@ -4132,7 +4132,9 @@
         fullResMime: 'image/jpeg',
         photoFilename: '',
         photoSummary: '',
+        manualOverride: false,
         visionMeta: null,
+        visionData: null,
         quote: null
       };
 
@@ -4155,6 +4157,10 @@
       var apexPhotoPreviewImg = document.getElementById('apexPhotoPreviewImg');
       var apexPhotoName = document.getElementById('apexPhotoName');
       var apexPhotoMeta = document.getElementById('apexPhotoMeta');
+      var apexVisionScanStatus = document.getElementById('apexVisionScanStatus');
+      var apexToggleManualLoadBtn = document.getElementById('apexToggleManualLoadBtn');
+      var apexManualLoadSection = document.getElementById('apexManualLoadSection');
+      var apexStepPill = document.getElementById('apexStepPill');
       var apexRemovePhotoBtn = document.getElementById('apexRemovePhotoBtn');
       var apexNotesInput = document.getElementById('apexNotesInput');
       var apexLocationInput = document.getElementById('apexLocationInput');
@@ -4258,6 +4264,11 @@
 
               if (apexPhotoPreviewImg) apexPhotoPreviewImg.src = visionUrl;
               if (apexPhotoMeta) apexPhotoMeta.textContent = 'Ready: ' + w + '\u00D7' + h + ' full-res (' + fullKb + ' KB for Drive) \u2022 ' + vw + '\u00D7' + vh + ' AI Vision (' + visKb + ' KB)';
+              apexState.manualOverride = false;
+              apexState.visionMeta = null;
+              apexState.visionData = null;
+              syncApexManualLoadVisibility();
+              analyzeApexPhotoWithVision();
               resolve();
             };
             img.onerror = reject;
@@ -4336,15 +4347,116 @@
           });
         });
       }
+      function syncApexManualLoadVisibility() {
+        var hasPhoto = Boolean(apexState.aiVisionBase64);
+        if (apexManualLoadSection) apexManualLoadSection.hidden = hasPhoto && !apexState.manualOverride;
+        if (apexToggleManualLoadBtn) {
+          apexToggleManualLoadBtn.hidden = !hasPhoto;
+          apexToggleManualLoadBtn.textContent = apexState.manualOverride
+            ? 'Use AI photo volume detection'
+            : 'Prefer to pick truck load manually?';
+        }
+      }
+
+      function analyzeApexPhotoWithVision() {
+        if (!apexState.aiVisionBase64) return;
+        var seq = ++apexRequestSeq;
+        apexInsightPending = true;
+        if (apexVisionScanStatus) {
+          apexVisionScanStatus.hidden = false;
+          apexVisionScanStatus.classList.remove('is-done');
+          apexVisionScanStatus.textContent = 'AI Vision analyzing junk pile...';
+        }
+
+        var controller = typeof AbortController !== 'undefined' ? new AbortController() : null;
+        var timer = controller ? setTimeout(function () { controller.abort(); }, 22000) : null;
+
+        fetch(APEX_API_BASE + '/quote', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
+          body: JSON.stringify({
+            clientId: 'apex-haul',
+            prompt: 'Inspect the uploaded Phoenix junk pile photo immediately. Estimate truck-load tier (Single-Item, Quarter-Truck, Half-Truck, Three-Quarter Truck, or Full 16-ft Box Truck), truckLoadPercent, estimatedCubicYards, photoConfidence, and any visible specialty items (Refrigerator / Freon, Mattress, CRT TV / E-Waste, Heavy Debris).',
+            zip: apexState.location || '85004',
+            imageBase64: apexState.aiVisionBase64,
+            imageMimeType: 'image/jpeg'
+          }),
+          signal: controller ? controller.signal : undefined
+        })
+          .then(function (r) { return r.json().catch(function () { return {}; }); })
+          .then(function (data) {
+            if (seq !== apexRequestSeq) return;
+            apexInsightPending = false;
+            if (data && data.ok) {
+              apexState.visionData = data;
+              apexState.visionMeta = {
+                recommendedLoadTier: data.recommendedLoadTier || '',
+                truckLoadPercent: data.truckLoadPercent || '',
+                estimatedCubicYards: data.estimatedCubicYards || '',
+                detectedSpecialtyItems: Array.isArray(data.detectedSpecialtyItems) ? data.detectedSpecialtyItems : [],
+                photoConfidence: data.photoConfidence || 'Medium'
+              };
+              if (!apexState.manualOverride && data.recommendedLoadTier && APEX_LOAD_META[data.recommendedLoadTier]) {
+                apexState.loadTier = data.recommendedLoadTier;
+              }
+              if (Array.isArray(data.detectedSpecialtyItems)) {
+                data.detectedSpecialtyItems.forEach(function (item) {
+                  var norm = /fridge|refrigerator|freon/i.test(item) ? 'Refrigerator / Freon'
+                    : /mattress/i.test(item) ? 'Mattress'
+                    : /crt|tv|e-waste/i.test(item) ? 'CRT TV / E-Waste'
+                    : /concrete|tile|shingle|heavy/i.test(item) ? 'Heavy Debris' : '';
+                  if (norm && apexState.specialty.indexOf(norm) === -1) apexState.specialty.push(norm);
+                });
+              }
+              syncApexCardSelections();
+              apexState.quote = calculateApexHaulQuote(apexState);
+              if (apexVisionScanStatus) {
+                apexVisionScanStatus.classList.add('is-done');
+                apexVisionScanStatus.textContent = '\u2713 AI Vision detected: ' + apexState.loadTier +
+                  (apexState.visionMeta.estimatedCubicYards ? ' (' + apexState.visionMeta.estimatedCubicYards + ')' : '') +
+                  (apexState.specialty.length ? ' + ' + apexState.specialty.join(', ') : '');
+              }
+              if (apexState.step === 4) renderApexQuoteScreen(apexState.quote, data);
+            } else if (apexVisionScanStatus) {
+              apexVisionScanStatus.textContent = 'Photo saved — you can pick truck load manually below.';
+              apexState.manualOverride = true;
+              syncApexManualLoadVisibility();
+            }
+          })
+          .catch(function () {
+            if (seq !== apexRequestSeq) return;
+            apexInsightPending = false;
+            if (apexVisionScanStatus) {
+              apexVisionScanStatus.textContent = 'Photo saved — pick truck load manually if needed.';
+            }
+          })
+          .finally(function () { if (timer) clearTimeout(timer); });
+      }
+
+      if (apexToggleManualLoadBtn) {
+        apexToggleManualLoadBtn.addEventListener('click', function () {
+          apexState.manualOverride = !apexState.manualOverride;
+          if (!apexState.manualOverride && apexState.visionMeta && APEX_LOAD_META[apexState.visionMeta.recommendedLoadTier]) {
+            apexState.loadTier = apexState.visionMeta.recommendedLoadTier;
+            syncApexCardSelections();
+          }
+          syncApexManualLoadVisibility();
+        });
+      }
+
       if (apexRemovePhotoBtn) {
         apexRemovePhotoBtn.addEventListener('click', function () {
           apexState.aiVisionBase64 = '';
           apexState.fullResBase64 = '';
           apexState.photoFilename = '';
           apexState.photoSummary = '';
+          apexState.manualOverride = false;
           apexState.visionMeta = null;
+          apexState.visionData = null;
           if (apexPhotoInput) apexPhotoInput.value = '';
           if (apexPhotoPreviewWrap) apexPhotoPreviewWrap.hidden = true;
+          if (apexVisionScanStatus) apexVisionScanStatus.hidden = true;
+          syncApexManualLoadVisibility();
         });
       }
 
@@ -4676,6 +4788,7 @@
             li.classList.toggle('is-completed', n < view);
             li.classList.toggle('is-active', n === view);
           });
+          if (apexStepPill) apexStepPill.textContent = 'STEP ' + view + ' OF 4';
           if (apexBackBtn) apexBackBtn.hidden = view === 1;
           if (apexNextBtn) apexNextBtn.textContent = view === 3 ? 'Calculate Instant Quote \u2192' : 'Continue \u2192';
           if (view === 3) apexMapCtrl.ensureInit();
@@ -4703,10 +4816,14 @@
         apexState.fullResBase64 = '';
         apexState.photoFilename = '';
         apexState.photoSummary = '';
+        apexState.manualOverride = false;
         apexState.visionMeta = null;
+        apexState.visionData = null;
         apexState.quote = null;
         if (apexPhotoInput) apexPhotoInput.value = '';
         if (apexPhotoPreviewWrap) apexPhotoPreviewWrap.hidden = true;
+        if (apexVisionScanStatus) apexVisionScanStatus.hidden = true;
+        syncApexManualLoadVisibility();
         if (apexNotesInput) apexNotesInput.value = '';
         if (apexLocationInput) apexLocationInput.value = '';
         if (apexDateInput) apexDateInput.value = '';
@@ -4716,6 +4833,13 @@
         syncApexCardSelections();
         apexMapCtrl.reset();
       }
+
+      apexModal.querySelectorAll('[data-apex-jump]').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          var target = Number(btn.getAttribute('data-apex-jump'));
+          if (target && target < apexState.step) renderApexView(target);
+        });
+      });
 
       apexModal.querySelectorAll('[data-apex-single]').forEach(function (btn) {
         btn.addEventListener('click', function () {
@@ -4766,7 +4890,13 @@
             apexState.quote = quote;
             syncInsightDetails(apexReasoningDetails);
             renderApexView(4);
-            requestApexAiReview(quote);
+            if (apexState.aiVisionBase64 && apexState.visionData && !apexInsightPending) {
+              renderApexQuoteScreen(quote, apexState.visionData);
+            } else if (!apexInsightPending) {
+              requestApexAiReview(quote);
+            } else {
+              renderApexQuoteScreen(quote, null);
+            }
             return;
           }
           renderApexView(apexState.step + 1);
