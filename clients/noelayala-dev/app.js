@@ -4114,7 +4114,8 @@
 
       var APEX_FLOWS = {
         photo: [
-          { view: 'method', label: 'Photo' },
+          { view: 'method', label: 'Photos' },
+          { view: 'review', label: 'AI Review' },
           { view: 'location', label: 'Location' },
           { view: 'quote', label: 'AI Quote' }
         ],
@@ -4126,6 +4127,12 @@
           { view: 'quote', label: 'Quote' }
         ]
       };
+
+      var APEX_DEFAULT_FOLLOWUPS = [
+        { question: 'Where are the items currently staged?', options: ['Curbside / Driveway', 'Garage / Ground Floor', 'Upstairs / Inside Stairs'], answer: '' },
+        { question: 'Are any liquids, paint, fuel, or hazardous materials mixed in?', options: ['No hazardous items', 'Yes, paint/chemicals included', 'Not sure'], answer: '' },
+        { question: 'If appliances are present, are they unplugged & emptied?', options: ['Yes, ready to haul', 'No appliances', 'Will unplug before pickup'], answer: '' }
+      ];
 
       var apexState = {
         mode: 'photo',
@@ -4143,13 +4150,10 @@
         name: '',
         phone: '',
         email: '',
-        aiVisionBase64: '',
-        fullResBase64: '',
-        fullResMime: 'image/jpeg',
-        photoFilename: '',
-        originalWebpBase64: '',
-        originalWebpFilename: '',
-        photoSummary: '',
+        photos: [],
+        detectedItems: [],
+        followups: [],
+        hazardFlag: false,
         manualOverride: false,
         visionMeta: null,
         visionData: null,
@@ -4170,18 +4174,23 @@
       var apexBookErr = document.getElementById('apexBookErr');
       var apexBookThinking = document.getElementById('apexBookThinking');
       var apexPhotoInput = document.getElementById('apexPhotoInput');
-      var apexSamplePhotoBtn = document.getElementById('apexSamplePhotoBtn');
-      var apexPhotoPreviewWrap = document.getElementById('apexPhotoPreviewWrap');
-      var apexPhotoPreviewImg = document.getElementById('apexPhotoPreviewImg');
-      var apexPhotoName = document.getElementById('apexPhotoName');
-      var apexPhotoMeta = document.getElementById('apexPhotoMeta');
-      var apexVisionScanStatus = document.getElementById('apexVisionScanStatus');
+      var apexPhotoDropzone = document.getElementById('apexPhotoDropzone');
+      var apexDropzoneTitle = document.getElementById('apexDropzoneTitle');
+      var apexDropzoneSub = document.getElementById('apexDropzoneSub');
+      var apexPhotoGallery = document.getElementById('apexPhotoGallery');
+      var apexReviewScanStatus = document.getElementById('apexReviewScanStatus');
+      var apexReviewVolumeSummary = document.getElementById('apexReviewVolumeSummary');
+      var apexReviewAdjustLoadBtn = document.getElementById('apexReviewAdjustLoadBtn');
+      var apexReviewLoadGrid = document.getElementById('apexReviewLoadGrid');
+      var apexDetectedItemsList = document.getElementById('apexDetectedItemsList');
+      var apexCustomItemInput = document.getElementById('apexCustomItemInput');
+      var apexAddCustomItemBtn = document.getElementById('apexAddCustomItemBtn');
+      var apexFollowupList = document.getElementById('apexFollowupList');
       var apexLocationVisionPill = document.getElementById('apexLocationVisionPill');
       var apexChooseManualBtn = document.getElementById('apexChooseManualBtn');
       var apexSwitchModeBtn = document.getElementById('apexSwitchModeBtn');
       var apexStepperList = document.getElementById('apexStepperList');
       var apexStepPill = document.getElementById('apexStepPill');
-      var apexRemovePhotoBtn = document.getElementById('apexRemovePhotoBtn');
       var apexSuccessDriveNote = document.getElementById('apexSuccessDriveNote');
       var apexNotesInput = document.getElementById('apexNotesInput');
       var apexLocationInput = document.getElementById('apexLocationInput');
@@ -4228,12 +4237,8 @@
         });
       }
 
-      function processDualResPhoto(fileOrBlob, filename) {
-        var safeName = filename || (fileOrBlob && fileOrBlob.name) || 'junk-pile.jpg';
-        if (apexPhotoPreviewWrap) apexPhotoPreviewWrap.hidden = false;
-        if (apexPhotoName) apexPhotoName.textContent = safeName;
-        if (apexPhotoMeta) apexPhotoMeta.textContent = 'Preparing dual-resolution upload...';
-
+      function processDualResPhotoEntry(fileOrBlob) {
+        var safeName = (fileOrBlob && fileOrBlob.name) || 'junk-pile.jpg';
         return readBlobAsDataUrl(fileOrBlob).then(function (origDataUrl) {
           return new Promise(function (resolve, reject) {
             var img = new Image();
@@ -4241,26 +4246,28 @@
               var w = img.naturalWidth || img.width || 1024;
               var h = img.naturalHeight || img.height || 768;
 
-              // (a) Scaled-down AI Vision JPEG (max 1024px, < 350 KB)
+              // (a) Scaled-down AI Vision JPEG (max 1024px, < 250 KB)
               var scale = Math.min(1, 1024 / Math.max(w, h));
               var vw = Math.max(1, Math.round(w * scale));
               var vh = Math.max(1, Math.round(h * scale));
               var vCanvas = document.createElement('canvas');
               vCanvas.width = vw;
               vCanvas.height = vh;
-              vCanvas.getContext('2d').drawImage(img, 0, 0, vw, vh);
-              var q = 0.8;
+              var vCtx = vCanvas.getContext('2d');
+              vCtx.fillStyle = '#FFFFFF';
+              vCtx.fillRect(0, 0, vw, vh);
+              vCtx.drawImage(img, 0, 0, vw, vh);
+              var q = 0.78;
               var visionUrl = vCanvas.toDataURL('image/jpeg', q);
-              while (visionUrl.length * 0.75 > 350000 && q > 0.45) {
-                q -= 0.1;
+              while (visionUrl.length * 0.75 > 250000 && q > 0.42) {
+                q -= 0.08;
                 visionUrl = vCanvas.toDataURL('image/jpeg', q);
               }
 
-              // (b) Full-resolution original-dimension JPEG (0.92 quality on #FFFFFF canvas) for universal Windows Photos viewing
+              // (b) Full-resolution original-dimension JPEG (0.92 on #FFFFFF) + optional original .webp
               var origMime = (fileOrBlob.type || 'image/jpeg').toLowerCase();
               var isWebp = origMime === 'image/webp' || /\.webp$/i.test(safeName);
               var baseName = safeName.replace(/\.[^.]+$/, '') || 'junk-pile';
-              var jpgFilename = baseName + '.jpg';
 
               var fCanvas = document.createElement('canvas');
               fCanvas.width = w;
@@ -4271,110 +4278,120 @@
               fCtx.drawImage(img, 0, 0, w, h);
               var fq = 0.92;
               var fullUrl = fCanvas.toDataURL('image/jpeg', fq);
-              var maxJpgBytes = isWebp ? 3.2 * 1024 * 1024 : 4.5 * 1024 * 1024;
-              while (fullUrl.length * 0.75 > maxJpgBytes && fq > 0.55) {
+              var maxJpgBytes = isWebp ? 1.8 * 1024 * 1024 : 2.4 * 1024 * 1024;
+              while (fullUrl.length * 0.75 > maxJpgBytes && fq > 0.52) {
                 fq -= 0.1;
                 fullUrl = fCanvas.toDataURL('image/jpeg', fq);
               }
 
-              apexState.aiVisionBase64 = visionUrl.replace(/^data:[^;]+;base64,/i, '');
-              apexState.fullResBase64 = fullUrl.replace(/^data:[^;]+;base64,/i, '');
-              apexState.fullResMime = 'image/jpeg';
-              apexState.photoFilename = jpgFilename;
-              apexState.originalWebpBase64 = isWebp ? origDataUrl.replace(/^data:[^;]+;base64,/i, '') : '';
-              apexState.originalWebpFilename = isWebp ? (baseName + '.webp') : '';
-              var fullKb = Math.round((apexState.fullResBase64.length * 0.75) / 1024);
-              var visKb = Math.round((apexState.aiVisionBase64.length * 0.75) / 1024);
-              apexState.photoSummary = w + 'x' + h + ' (' + fullKb + ' KB .jpg' + (isWebp ? ' + .webp' : '') + ' / ' + visKb + ' KB AI Vision)';
-
-              if (apexPhotoPreviewImg) apexPhotoPreviewImg.src = visionUrl;
-              if (apexPhotoMeta) apexPhotoMeta.textContent = 'Ready: ' + w + '\u00D7' + h + ' full-res .jpg (' + fullKb + ' KB' + (isWebp ? ' + original .webp' : '') + ') \u2022 ' + vw + '\u00D7' + vh + ' AI Vision (' + visKb + ' KB)';
-              apexState.mode = 'photo';
-              apexState.manualOverride = false;
-              apexState.visionMeta = null;
-              apexState.visionData = null;
-              analyzeApexPhotoWithVision();
-              renderApexView('location');
-              resolve();
+              var aiB64 = visionUrl.replace(/^data:[^;]+;base64,/i, '');
+              var fullB64 = fullUrl.replace(/^data:[^;]+;base64,/i, '');
+              var webpB64 = isWebp ? origDataUrl.replace(/^data:[^;]+;base64,/i, '') : '';
+              var fullKb = Math.round((fullB64.length * 0.75) / 1024);
+              resolve({
+                previewUrl: visionUrl,
+                aiVisionBase64: aiB64,
+                fullResJpgBase64: fullB64,
+                originalWebpBase64: webpB64,
+                filename: baseName + '.jpg',
+                webpFilename: isWebp ? (baseName + '.webp') : '',
+                dimensionsLabel: w + '\u00D7' + h + ' (' + fullKb + ' KB)'
+              });
             };
             img.onerror = reject;
             img.src = origDataUrl;
           });
-        }).catch(function () {
-          setApexErr(apexStepErr, 'Could not read that image file. Please try a JPEG, PNG, or WebP photo.');
         });
       }
 
-      function generateSampleGaragePilePhoto() {
-        var c = document.createElement('canvas');
-        c.width = 1200;
-        c.height = 800;
-        var ctx = c.getContext('2d');
-        // Garage concrete backdrop & floor
-        ctx.fillStyle = '#CBD5E1';
-        ctx.fillRect(0, 0, 1200, 520);
-        ctx.fillStyle = '#94A3B8';
-        ctx.fillRect(0, 520, 1200, 280);
-        // Old white refrigerator on left
-        ctx.fillStyle = '#F8FAFC';
-        ctx.fillRect(110, 180, 210, 410);
-        ctx.strokeStyle = '#64748B';
-        ctx.lineWidth = 4;
-        ctx.strokeRect(110, 180, 210, 410);
-        ctx.beginPath(); ctx.moveTo(110, 325); ctx.lineTo(320, 325); ctx.stroke();
-        ctx.fillStyle = '#475569';
-        ctx.fillRect(292, 230, 10, 62);
-        ctx.fillRect(292, 355, 10, 88);
-        // Leaning mattress
-        ctx.save();
-        ctx.translate(380, 220);
-        ctx.rotate(-0.08);
-        ctx.fillStyle = '#FEF3C7';
-        ctx.fillRect(0, 0, 190, 360);
-        ctx.strokeStyle = '#D97706';
-        ctx.strokeRect(0, 0, 190, 360);
-        ctx.restore();
-        // Stacked cardboard moving boxes
-        var boxes = [[580, 390, 180, 190], [740, 420, 190, 170], [630, 240, 165, 150], [920, 450, 160, 140]];
-        boxes.forEach(function (b) {
-          ctx.fillStyle = '#B45309';
-          ctx.fillRect(b[0], b[1], b[2], b[3]);
-          ctx.strokeStyle = '#78350F';
-          ctx.strokeRect(b[0], b[1], b[2], b[3]);
-          ctx.fillStyle = '#FDE68A';
-          ctx.fillRect(b[0] + b[2] * 0.44, b[1], b[2] * 0.12, b[3]);
-        });
-        // Broken wood furniture & dark trash bags
-        ctx.fillStyle = '#1E293B';
-        ctx.beginPath(); ctx.ellipse(540, 585, 85, 65, 0, 0, Math.PI * 2); ctx.fill();
-        ctx.beginPath(); ctx.ellipse(880, 595, 95, 68, 0, 0, Math.PI * 2); ctx.fill();
-        // Label stamp
-        ctx.fillStyle = 'rgba(15,23,42,0.78)';
-        ctx.fillRect(24, 24, 510, 48);
-        ctx.fillStyle = '#F8FAFC';
-        ctx.font = 'bold 22px system-ui, sans-serif';
-        ctx.fillText('SAMPLE GARAGE PILE: FRIDGE + MATTRESS + BOXES', 40, 56);
-        return new Promise(function (resolve) {
-          c.toBlob(function (blob) { resolve(blob); }, 'image/jpeg', 0.9);
-        });
+      function renderApexPhotoGallery() {
+        var count = apexState.photos.length;
+        if (apexDropzoneTitle) {
+          apexDropzoneTitle.textContent = count === 0
+            ? 'Snap or Upload 1\u20133 Photos'
+            : count < 3
+            ? 'Add Another Angle (' + count + '/3)'
+            : '3/3 Angles Ready (Remove one to replace)';
+        }
+        if (apexDropzoneSub) {
+          apexDropzoneSub.textContent = count > 0
+            ? 'Click Continue below for AI item review & follow-up questions'
+            : 'JPEG, PNG, WebP \u2022 Full-res .jpg archived to Drive';
+        }
+        if (apexPhotoGallery) {
+          apexPhotoGallery.innerHTML = '';
+          apexPhotoGallery.hidden = count === 0;
+          apexState.photos.forEach(function (ph, idx) {
+            var card = document.createElement('div');
+            card.className = 'apex-photo-thumb';
+            var im = document.createElement('img');
+            im.src = ph.previewUrl;
+            im.alt = 'Angle ' + (idx + 1) + ' preview';
+            var meta = document.createElement('span');
+            meta.className = 'apex-photo-thumb-meta';
+            meta.textContent = 'Angle ' + (idx + 1) + ' \u2022 ' + ph.dimensionsLabel;
+            var rm = document.createElement('button');
+            rm.type = 'button';
+            rm.className = 'apex-photo-thumb-rm';
+            rm.setAttribute('aria-label', 'Remove angle ' + (idx + 1));
+            rm.textContent = '\u00D7';
+            rm.addEventListener('click', function () {
+              apexState.photos.splice(idx, 1);
+              apexState.visionData = null;
+              apexState.visionMeta = null;
+              renderApexPhotoGallery();
+              renderApexView('method');
+            });
+            card.appendChild(im);
+            card.appendChild(meta);
+            card.appendChild(rm);
+            apexPhotoGallery.appendChild(card);
+          });
+        }
+        if (apexState.view === 'method' && apexNav) {
+          apexNav.hidden = count === 0;
+        }
+      }
+
+      function handleApexPhotoFiles(fileList) {
+        if (!fileList || !fileList.length) return;
+        setApexErr(apexStepErr, '');
+        var remaining = Math.max(0, 3 - apexState.photos.length);
+        if (remaining === 0) {
+          setApexErr(apexStepErr, 'Maximum 3 angle photos reached. Remove one to add another.');
+          return;
+        }
+        var batch = Array.prototype.slice.call(fileList, 0, remaining);
+        Promise.all(batch.map(processDualResPhotoEntry))
+          .then(function (entries) {
+            entries.forEach(function (e) { if (e && apexState.photos.length < 3) apexState.photos.push(e); });
+            apexState.mode = 'photo';
+            apexState.visionData = null;
+            apexState.visionMeta = null;
+            renderApexPhotoGallery();
+            renderApexView('method');
+          })
+          .catch(function () {
+            setApexErr(apexStepErr, 'Could not read one of the selected images. Use JPEG, PNG, or WebP.');
+          });
       }
 
       if (apexPhotoInput) {
         apexPhotoInput.addEventListener('change', function () {
-          var f = apexPhotoInput.files && apexPhotoInput.files[0];
-          if (f) processDualResPhoto(f, f.name);
+          handleApexPhotoFiles(apexPhotoInput.files);
+          apexPhotoInput.value = '';
         });
       }
-      if (apexSamplePhotoBtn) {
-        apexSamplePhotoBtn.addEventListener('click', function () {
-          setApexErr(apexStepErr, '');
-          generateSampleGaragePilePhoto().then(function (blob) {
-            if (blob) processDualResPhoto(blob, 'sample-phoenix-garage-pile.jpg');
-          });
+      if (apexPhotoDropzone) {
+        apexPhotoDropzone.addEventListener('dragover', function (e) { e.preventDefault(); });
+        apexPhotoDropzone.addEventListener('drop', function (e) {
+          e.preventDefault();
+          if (e.dataTransfer && e.dataTransfer.files) handleApexPhotoFiles(e.dataTransfer.files);
         });
       }
+
       function setApexVisionPills(text, isDone, show) {
-        [apexVisionScanStatus, apexLocationVisionPill].forEach(function (el) {
+        [apexReviewScanStatus, apexLocationVisionPill].forEach(function (el) {
           if (!el) return;
           el.hidden = !show;
           el.classList.toggle('is-done', Boolean(isDone));
@@ -4386,29 +4403,141 @@
         Object.keys(APEX_LOAD_META).forEach(function (k) {
           var meta = APEX_LOAD_META[k];
           var price = findLiveItemPrice('apex-haul', meta.pat, meta.fallback);
-          var el = apexModal.querySelector('[data-apex-tier-price="' + k + '"]');
-          if (el) el.textContent = meta.yds + ' \u2022 $' + Math.round(price);
+          apexModal.querySelectorAll('[data-apex-tier-price="' + k + '"]').forEach(function (el) {
+            el.textContent = meta.yds + ' \u2022 $' + Math.round(price);
+          });
         });
       }
 
-      function analyzeApexPhotoWithVision() {
-        if (!apexState.aiVisionBase64) return;
+      function applyCustomItemSignals(txt) {
+        var low = String(txt || '').toLowerCase();
+        if (/\b(paint|fuel|gas|oil|asbestos|chemical|propane|battery|batteries|hazard|solvent|bleach)\b/i.test(low)) {
+          apexState.hazardFlag = true;
+        }
+        if (/\b(fridge|refrigerator|freezer|ac unit|air conditioner)\b/i.test(low) && apexState.specialty.indexOf('Refrigerator / Freon') === -1) {
+          apexState.specialty.push('Refrigerator / Freon');
+        }
+        if (/\b(mattress|box spring)\b/i.test(low) && apexState.specialty.indexOf('Mattress') === -1) {
+          apexState.specialty.push('Mattress');
+        }
+        if (/\b(crt|tube tv|monitor|e-waste)\b/i.test(low) && apexState.specialty.indexOf('CRT TV / E-Waste') === -1) {
+          apexState.specialty.push('CRT TV / E-Waste');
+        }
+        if (/\b(concrete|tile|shingle|brick|dirt|rock|paver)\b/i.test(low) && apexState.specialty.indexOf('Heavy Debris') === -1) {
+          apexState.specialty.push('Heavy Debris');
+        }
+        if (/\b(basement|upstairs|2nd floor|3rd floor|stairs|attic)\b/i.test(low)) {
+          apexState.access = 'Inside Carry / Stairs';
+        }
+        syncApexCardSelections();
+      }
+
+      function renderApexDetectedItems() {
+        if (!apexDetectedItemsList) return;
+        apexDetectedItemsList.innerHTML = '';
+        if (!apexState.detectedItems.length) {
+          var empty = document.createElement('span');
+          empty.className = 'apex-q-hint';
+          empty.textContent = apexInsightPending ? 'Scanning photos for individual items...' : 'No items listed yet — add any items below.';
+          apexDetectedItemsList.appendChild(empty);
+          return;
+        }
+        apexState.detectedItems.forEach(function (it, idx) {
+          var chip = document.createElement('span');
+          chip.className = 'apex-item-chip' + (it.isCustom ? ' is-custom' : '');
+          chip.appendChild(document.createTextNode(it.label));
+          var rm = document.createElement('button');
+          rm.type = 'button';
+          rm.setAttribute('aria-label', 'Remove ' + it.label);
+          rm.textContent = '\u00D7';
+          rm.addEventListener('click', function () {
+            apexState.detectedItems.splice(idx, 1);
+            renderApexDetectedItems();
+          });
+          chip.appendChild(rm);
+          apexDetectedItemsList.appendChild(chip);
+        });
+      }
+
+      function renderApexFollowups() {
+        if (!apexFollowupList) return;
+        apexFollowupList.innerHTML = '';
+        var list = apexState.followups.length ? apexState.followups : APEX_DEFAULT_FOLLOWUPS.map(function (q) {
+          return { question: q.question, options: q.options.slice(), answer: '' };
+        });
+        if (!apexState.followups.length) apexState.followups = list;
+        list.forEach(function (qObj) {
+          var card = document.createElement('div');
+          card.className = 'apex-followup-card';
+          var p = document.createElement('p');
+          p.className = 'apex-followup-q';
+          p.textContent = qObj.question;
+          var optsWrap = document.createElement('div');
+          optsWrap.className = 'apex-followup-opts';
+          (qObj.options || ['Yes', 'No', 'Not sure']).forEach(function (opt) {
+            var b = document.createElement('button');
+            b.type = 'button';
+            b.className = 'apex-followup-opt' + (qObj.answer === opt ? ' is-selected' : '');
+            b.textContent = opt;
+            b.addEventListener('click', function () {
+              qObj.answer = opt;
+              if (/curbside|driveway/i.test(opt)) apexState.access = 'Curbside / Driveway Ready';
+              else if (/upstairs|stairs|basement/i.test(opt)) apexState.access = 'Inside Carry / Stairs';
+              else if (/garage|ground/i.test(opt)) apexState.access = 'Standard Ground / Garage';
+              if (/paint|chemical|hazard/i.test(opt)) apexState.hazardFlag = true;
+              syncApexCardSelections();
+              renderApexFollowups();
+            });
+            optsWrap.appendChild(b);
+          });
+          card.appendChild(p);
+          card.appendChild(optsWrap);
+          apexFollowupList.appendChild(card);
+        });
+      }
+
+      function addCustomApexItem() {
+        var val = apexCustomItemInput ? apexCustomItemInput.value.trim() : '';
+        if (!val) return;
+        apexState.detectedItems.push({ label: val, isCustom: true });
+        if (apexCustomItemInput) apexCustomItemInput.value = '';
+        applyCustomItemSignals(val);
+        renderApexDetectedItems();
+      }
+      if (apexAddCustomItemBtn) apexAddCustomItemBtn.addEventListener('click', addCustomApexItem);
+      if (apexCustomItemInput) {
+        apexCustomItemInput.addEventListener('keydown', function (e) {
+          if (e.key === 'Enter') { e.preventDefault(); addCustomApexItem(); }
+        });
+      }
+      if (apexReviewAdjustLoadBtn && apexReviewLoadGrid) {
+        apexReviewAdjustLoadBtn.addEventListener('click', function () {
+          apexReviewLoadGrid.hidden = !apexReviewLoadGrid.hidden;
+          apexState.manualOverride = !apexReviewLoadGrid.hidden;
+          syncApexTierPrices();
+        });
+      }
+
+      function analyzeApexPhotosWithVision() {
+        if (!apexState.photos.length) return;
         var seq = ++apexRequestSeq;
         apexInsightPending = true;
-        setApexVisionPills('AI Vision analyzing junk pile in background...', false, true);
+        setApexVisionPills('AI Vision analyzing ' + apexState.photos.length + ' photo' + (apexState.photos.length > 1 ? 's' : '') + '...', false, true);
+        if (apexReviewVolumeSummary) apexReviewVolumeSummary.textContent = 'Detecting truck-load volume, cubic yards & visible items...';
+        renderApexDetectedItems();
+        renderApexFollowups();
 
         var controller = typeof AbortController !== 'undefined' ? new AbortController() : null;
-        var timer = controller ? setTimeout(function () { controller.abort(); }, 22000) : null;
+        var timer = controller ? setTimeout(function () { controller.abort(); }, 25000) : null;
 
         fetch(APEX_API_BASE + '/quote', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
           body: JSON.stringify({
             clientId: 'apex-haul',
-            prompt: 'Inspect the uploaded Phoenix junk pile photo immediately. Estimate truck-load tier (Single-Item, Quarter-Truck, Half-Truck, Three-Quarter Truck, or Full 16-ft Box Truck), truckLoadPercent, estimatedCubicYards, photoConfidence, and any visible specialty items (Refrigerator / Freon, Mattress, CRT TV / E-Waste, Heavy Debris).',
+            prompt: 'Inspect all ' + apexState.photos.length + ' uploaded Phoenix junk pile angle photo(s) together (avoid double-counting items across angles). Return detectedItems[], 2-3 practical clarifyingQuestions with quick-tap options, recommendedLoadTier, truckLoadPercent, estimatedCubicYards, photoConfidence, and detectedSpecialtyItems[].',
             zip: apexState.location || '85004',
-            imageBase64: apexState.aiVisionBase64,
-            imageMimeType: 'image/jpeg'
+            images: apexState.photos.map(function (p) { return { imageBase64: p.aiVisionBase64, imageMimeType: 'image/jpeg' }; })
           }),
           signal: controller ? controller.signal : undefined
         })
@@ -4425,36 +4554,37 @@
                 detectedSpecialtyItems: Array.isArray(data.detectedSpecialtyItems) ? data.detectedSpecialtyItems : [],
                 photoConfidence: data.photoConfidence || 'Medium'
               };
-              if (apexState.mode === 'photo' && data.recommendedLoadTier && APEX_LOAD_META[data.recommendedLoadTier]) {
+              if (!apexState.manualOverride && data.recommendedLoadTier && APEX_LOAD_META[data.recommendedLoadTier]) {
                 apexState.loadTier = data.recommendedLoadTier;
               }
-              if (Array.isArray(data.detectedSpecialtyItems)) {
-                data.detectedSpecialtyItems.forEach(function (item) {
-                  var norm = /fridge|refrigerator|freon/i.test(item) ? 'Refrigerator / Freon'
-                    : /mattress/i.test(item) ? 'Mattress'
-                    : /crt|tv|e-waste/i.test(item) ? 'CRT TV / E-Waste'
-                    : /concrete|tile|shingle|heavy/i.test(item) ? 'Heavy Debris' : '';
-                  if (norm && apexState.specialty.indexOf(norm) === -1) apexState.specialty.push(norm);
+              if (Array.isArray(data.detectedItems) && data.detectedItems.length) {
+                var customs = apexState.detectedItems.filter(function (x) { return x.isCustom; });
+                apexState.detectedItems = data.detectedItems.map(function (lbl) { return { label: lbl, isCustom: false }; }).concat(customs);
+              }
+              if (Array.isArray(data.clarifyingQuestions) && data.clarifyingQuestions.length) {
+                apexState.followups = data.clarifyingQuestions.map(function (q) {
+                  return { question: q.question || String(q), options: Array.isArray(q.options) && q.options.length ? q.options : ['Yes', 'No', 'Not sure'], answer: '' };
                 });
+              }
+              if (Array.isArray(data.detectedSpecialtyItems)) {
+                data.detectedSpecialtyItems.forEach(function (item) { applyCustomItemSignals(item); });
               }
               syncApexCardSelections();
               apexState.quote = calculateApexHaulQuote(apexState);
-              setApexVisionPills(
-                '\u2713 AI Vision detected: ' + apexState.loadTier +
-                  (apexState.visionMeta.estimatedCubicYards ? ' (' + apexState.visionMeta.estimatedCubicYards + ')' : '') +
-                  (apexState.specialty.length ? ' + ' + apexState.specialty.join(', ') : ''),
-                true,
-                true
-              );
+              var volLabel = apexState.loadTier + ' (' + (apexState.visionMeta.estimatedCubicYards || apexState.quote.loadMeta.yds) + ' \u2022 ' + apexState.visionMeta.photoConfidence + ' Confidence)';
+              setApexVisionPills('\u2713 AI Vision complete: ' + volLabel, true, true);
+              if (apexReviewVolumeSummary) apexReviewVolumeSummary.textContent = 'Estimated Load: ' + (apexState.visionMeta.truckLoadPercent || apexState.quote.loadMeta.pct) + ' \u2022 ' + (apexState.visionMeta.estimatedCubicYards || apexState.quote.loadMeta.yds);
+              renderApexDetectedItems();
+              renderApexFollowups();
               if (apexState.view === 'quote') renderApexQuoteScreen(apexState.quote, data);
             } else {
-              setApexVisionPills('Photo saved — rough estimate ready on next step.', false, true);
+              setApexVisionPills('Photos saved — review items & adjust load below.', false, true);
             }
           })
           .catch(function () {
             if (seq !== apexRequestSeq) return;
             apexInsightPending = false;
-            setApexVisionPills('Photo saved — rough estimate ready on next step.', false, true);
+            setApexVisionPills('Photos saved — review items & adjust load below.', false, true);
           })
           .finally(function () { if (timer) clearTimeout(timer); });
       }
@@ -4477,23 +4607,6 @@
             apexState.mode = 'photo';
             renderApexView('method');
           }
-        });
-      }
-
-      if (apexRemovePhotoBtn) {
-        apexRemovePhotoBtn.addEventListener('click', function () {
-          apexState.aiVisionBase64 = '';
-          apexState.fullResBase64 = '';
-          apexState.photoFilename = '';
-          apexState.originalWebpBase64 = '';
-          apexState.originalWebpFilename = '';
-          apexState.photoSummary = '';
-          apexState.visionMeta = null;
-          apexState.visionData = null;
-          if (apexPhotoInput) apexPhotoInput.value = '';
-          if (apexPhotoPreviewWrap) apexPhotoPreviewWrap.hidden = true;
-          setApexVisionPills('', false, false);
-          renderApexView('method');
         });
       }
 
@@ -4615,6 +4728,9 @@
 
       function buildApexScopeAlerts(state, quote) {
         var alerts = [];
+        if (state.hazardFlag) {
+          alerts.push('**Hazardous Materials:** Paint, fuel, or chemicals cannot be hauled under standard Phoenix pricing.');
+        }
         if ((state.specialty || []).indexOf('Refrigerator / Freon') !== -1) {
           alerts.push('**Freon Handling:** Empty fridge/freezer before pickup for certified refrigerant disposal.');
         }
@@ -4649,6 +4765,11 @@
           b.classList.toggle('is-selected', on);
           b.setAttribute('aria-pressed', on ? 'true' : 'false');
         });
+        apexModal.querySelectorAll('[data-apex-single="access"]').forEach(function (b) {
+          var on = b.getAttribute('data-value') === apexState.access;
+          b.classList.toggle('is-selected', on);
+          b.setAttribute('aria-pressed', on ? 'true' : 'false');
+        });
         apexModal.querySelectorAll('[data-apex-multi="specialty"]').forEach(function (b) {
           var on = apexState.specialty.indexOf(b.getAttribute('data-value')) !== -1;
           b.classList.toggle('is-selected', on);
@@ -4658,21 +4779,22 @@
 
       function renderApexQuoteScreen(quote, liveData) {
         var vm = apexState.visionMeta;
+        var photoCount = apexState.photos.length;
         if (apexVolumeHeadline && apexVolumeSub && apexConfidencePill) {
-          if (vm && apexState.aiVisionBase64) {
+          if (vm && photoCount) {
             apexVolumeHeadline.textContent = 'AI Vision Estimate: ' + (vm.truckLoadPercent || quote.loadMeta.pct) + ' \u2022 ' + (vm.estimatedCubicYards || quote.loadMeta.yds);
-            apexVolumeSub.textContent = 'Analyzed from "' + apexState.photoFilename + '"' + (vm.detectedSpecialtyItems && vm.detectedSpecialtyItems.length ? ' \u2022 Spotted: ' + vm.detectedSpecialtyItems.join(', ') : '');
+            apexVolumeSub.textContent = 'Analyzed from ' + photoCount + ' angle photo' + (photoCount > 1 ? 's' : '') + (vm.detectedSpecialtyItems && vm.detectedSpecialtyItems.length ? ' \u2022 Spotted: ' + vm.detectedSpecialtyItems.join(', ') : '');
             apexConfidencePill.textContent = (vm.photoConfidence || 'High') + ' Confidence';
             apexConfidencePill.classList.toggle('is-amber', vm.photoConfidence !== 'High');
-          } else if (apexState.aiVisionBase64 && apexInsightPending) {
-            apexVolumeHeadline.textContent = 'Analyzing Photo with Gemini Vision\u2026';
-            apexVolumeSub.textContent = 'Detecting truck-load percentage, cubic yards, and specialty items from "' + apexState.photoFilename + '"';
+          } else if (photoCount && apexInsightPending) {
+            apexVolumeHeadline.textContent = 'Analyzing ' + photoCount + ' Photo' + (photoCount > 1 ? 's' : '') + ' with Gemini Vision\u2026';
+            apexVolumeSub.textContent = 'Detecting truck-load percentage, cubic yards, and specialty items';
             apexConfidencePill.textContent = 'Scanning';
             apexConfidencePill.classList.add('is-amber');
           } else {
             apexVolumeHeadline.textContent = 'Estimated Volume: ' + quote.loadMeta.pct + ' \u2022 ' + quote.loadMeta.yds;
-            apexVolumeSub.textContent = apexState.aiVisionBase64 ? 'Photo attached (' + apexState.photoSummary + ')' : 'Manual selection (upload a photo on Step 1 for live Gemini Vision analysis)';
-            apexConfidencePill.textContent = apexState.aiVisionBase64 ? 'Photo Ready' : 'Manual';
+            apexVolumeSub.textContent = photoCount ? photoCount + ' angle photo' + (photoCount > 1 ? 's' : '') + ' attached for Drive archiving' : 'Manual selection (upload photos on Step 1 for live Gemini Vision analysis)';
+            apexConfidencePill.textContent = photoCount ? 'Photos Ready' : 'Manual';
             apexConfidencePill.classList.remove('is-amber');
           }
         }
@@ -4680,14 +4802,14 @@
         if (apexSwitchModeBtn) {
           apexSwitchModeBtn.textContent = apexState.mode === 'photo'
             ? 'Switch to Manual Truck Size'
-            : 'Upload Photo Instead';
+            : 'Upload Photos Instead';
         }
         if (apexSummaryList) {
           var rows = [
             ['Load Size', apexState.loadTier],
             ['Specialty Items', apexState.specialty.length ? apexState.specialty.join(', ') : 'None'],
             ['Access', apexState.access],
-            ['Photo Attached', apexState.aiVisionBase64 ? apexState.photoFilename : 'None'],
+            ['Photos Attached', photoCount ? photoCount + ' angle' + (photoCount > 1 ? 's' : '') : 'None'],
             ['Location', apexState.location],
             ['Window', (apexState.dateVal || 'Flexible') + ' \u2022 ' + apexState.timeOption]
           ];
@@ -4717,7 +4839,7 @@
         var detTrace = buildApexReasoningTrace(apexState, quote);
         var liveAlerts = liveData && Array.isArray(liveData.scopeAlerts) ? liveData.scopeAlerts.slice(0, 3) : [];
         var liveTrace = liveData && Array.isArray(liveData.reasoningTrace) ? liveData.reasoningTrace.slice(0, 5) : [];
-        var alerts = (detAlerts.length === 0 && !apexState.aiVisionBase64) ? [] : (liveAlerts.length ? liveAlerts : detAlerts);
+        var alerts = (detAlerts.length === 0 && !photoCount) ? [] : (detAlerts.length ? detAlerts : liveAlerts);
         var trace = liveTrace.length >= 3 ? liveTrace : detTrace;
         var source = liveData && (alerts === liveAlerts || trace === liveTrace) ? 'Live Gemini Vision' : 'Instant Load Check';
 
@@ -4726,7 +4848,7 @@
         if (apexScopeCatcherCard) apexScopeCatcherCard.hidden = alerts.length === 0;
         if (apexInsightStatus) {
           apexInsightStatus.textContent = apexInsightPending
-            ? (apexState.aiVisionBase64 ? 'Gemini Vision is inspecting your junk pile photo\u2026' : 'AI estimator is verifying Phoenix scope\u2026')
+            ? (photoCount ? 'Gemini Vision is inspecting your photos\u2026' : 'AI estimator is verifying Phoenix scope\u2026')
             : source === 'Live Gemini Vision'
             ? 'Reviewed live by Gemini Vision AI.'
             : 'Instant Phoenix load & distance check based on your selections.';
@@ -4744,11 +4866,11 @@
           '- Selected Load Tier: ' + apexState.loadTier + ' (' + quote.loadMeta.yds + ')',
           '- Specialty Items: ' + (apexState.specialty.length ? apexState.specialty.join(', ') : 'None'),
           '- Access: ' + apexState.access,
+          apexState.detectedItems.length ? '- Confirmed Items: ' + apexState.detectedItems.map(function (x) { return x.label; }).join(', ') : '',
           '- Location: ' + apexState.location + (quote.distanceKm !== null ? ' (' + quote.distanceKm.toFixed(1) + ' km from ' + quote.baseLocation + ')' : ''),
           '- Travel Tier: ' + quote.travelTierLabel,
           apexState.notes ? '- Notes: ' + apexState.notes : '',
-          '- Deterministic Total: ' + quote.formattedTotal,
-          apexState.aiVisionBase64 ? '- Photo Attached: Inspect the uploaded junk pile photo to verify truck-load volume, cubic yards, and specialty surcharges.' : ''
+          '- Deterministic Total: ' + quote.formattedTotal
         ].filter(Boolean);
 
         var bodyObj = {
@@ -4756,9 +4878,8 @@
           prompt: promptLines.join('\n'),
           zip: apexState.location || '85004'
         };
-        if (apexState.aiVisionBase64) {
-          bodyObj.imageBase64 = apexState.aiVisionBase64;
-          bodyObj.imageMimeType = 'image/jpeg';
+        if (apexState.photos.length) {
+          bodyObj.images = apexState.photos.map(function (p) { return { imageBase64: p.aiVisionBase64, imageMimeType: 'image/jpeg' }; });
         }
 
         var controller = typeof AbortController !== 'undefined' ? new AbortController() : null;
@@ -4774,35 +4895,7 @@
           .then(function (data) {
             if (seq !== apexRequestSeq) return;
             apexInsightPending = false;
-            if (data && data.ok) {
-              if (apexState.aiVisionBase64) {
-                apexState.visionMeta = {
-                  recommendedLoadTier: data.recommendedLoadTier || '',
-                  truckLoadPercent: data.truckLoadPercent || '',
-                  estimatedCubicYards: data.estimatedCubicYards || '',
-                  detectedSpecialtyItems: Array.isArray(data.detectedSpecialtyItems) ? data.detectedSpecialtyItems : [],
-                  photoConfidence: data.photoConfidence || 'Medium'
-                };
-                if (data.recommendedLoadTier && APEX_LOAD_META[data.recommendedLoadTier]) {
-                  apexState.loadTier = data.recommendedLoadTier;
-                }
-                if (Array.isArray(data.detectedSpecialtyItems)) {
-                  data.detectedSpecialtyItems.forEach(function (item) {
-                    var norm = /fridge|refrigerator|freon/i.test(item) ? 'Refrigerator / Freon'
-                      : /mattress/i.test(item) ? 'Mattress'
-                      : /crt|tv|e-waste/i.test(item) ? 'CRT TV / E-Waste'
-                      : /concrete|tile|shingle|heavy/i.test(item) ? 'Heavy Debris' : '';
-                    if (norm && apexState.specialty.indexOf(norm) === -1) apexState.specialty.push(norm);
-                  });
-                }
-                syncApexCardSelections();
-                quote = calculateApexHaulQuote(apexState);
-                apexState.quote = quote;
-              }
-              renderApexQuoteScreen(quote, data);
-            } else {
-              renderApexQuoteScreen(quote, null);
-            }
+            renderApexQuoteScreen(quote, data && data.ok ? data : null);
           })
           .catch(function () {
             if (seq !== apexRequestSeq) return;
@@ -4862,7 +4955,7 @@
         }
 
         if (apexNav) {
-          var hideNav = isSuccess || view === 'quote' || (view === 'method' && !apexState.aiVisionBase64);
+          var hideNav = isSuccess || view === 'quote' || (view === 'method' && !apexState.photos.length);
           apexNav.hidden = hideNav;
         }
         if (apexBackBtn) apexBackBtn.hidden = idx <= 0;
@@ -4870,8 +4963,17 @@
           apexNextBtn.textContent = view === 'location' ? 'Calculate Instant Quote \u2192' : 'Continue \u2192';
         }
         if (view === 'load') syncApexTierPrices();
+        if (view === 'review') {
+          syncApexTierPrices();
+          syncApexCardSelections();
+          renderApexDetectedItems();
+          renderApexFollowups();
+          if (apexState.photos.length && !apexState.visionData && !apexInsightPending) {
+            analyzeApexPhotosWithVision();
+          }
+        }
         if (view === 'location') {
-          if (apexLocationVisionPill) apexLocationVisionPill.hidden = !(apexState.mode === 'photo' && apexState.aiVisionBase64);
+          if (apexLocationVisionPill) apexLocationVisionPill.hidden = !(apexState.mode === 'photo' && apexState.photos.length > 0);
           apexMapCtrl.ensureInit();
         }
         var b = apexModal.querySelector('.apex-guided-body');
@@ -4894,18 +4996,17 @@
         apexState.name = '';
         apexState.phone = '';
         apexState.email = '';
-        apexState.aiVisionBase64 = '';
-        apexState.fullResBase64 = '';
-        apexState.photoFilename = '';
-        apexState.originalWebpBase64 = '';
-        apexState.originalWebpFilename = '';
-        apexState.photoSummary = '';
+        apexState.photos = [];
+        apexState.detectedItems = [];
+        apexState.followups = [];
+        apexState.hazardFlag = false;
         apexState.manualOverride = false;
         apexState.visionMeta = null;
         apexState.visionData = null;
         apexState.quote = null;
         if (apexPhotoInput) apexPhotoInput.value = '';
-        if (apexPhotoPreviewWrap) apexPhotoPreviewWrap.hidden = true;
+        if (apexReviewLoadGrid) apexReviewLoadGrid.hidden = true;
+        renderApexPhotoGallery();
         setApexVisionPills('', false, false);
         if (apexSuccessDriveNote) apexSuccessDriveNote.hidden = true;
         if (apexNotesInput) apexNotesInput.value = '';
@@ -4977,7 +5078,7 @@
             apexState.quote = quote;
             syncInsightDetails(apexReasoningDetails);
             renderApexView('quote');
-            if (apexState.mode === 'photo' && apexState.aiVisionBase64 && apexState.visionData && !apexInsightPending) {
+            if (apexState.mode === 'photo' && apexState.photos.length && apexState.visionData && !apexInsightPending) {
               renderApexQuoteScreen(quote, apexState.visionData);
             } else if (!apexInsightPending) {
               requestApexAiReview(quote);
@@ -5009,13 +5110,21 @@
           var locWithTz = apexState.location +
             (q.distanceKm !== null ? ' [' + q.distanceKm.toFixed(1) + ' km from ' + q.baseLocation + ']' : '') +
             (tz ? ' (' + tz + ')' : '');
+          var itemsSummary = apexState.detectedItems.length
+            ? ' | Items: ' + apexState.detectedItems.map(function (x) { return x.label; }).join(', ')
+            : '';
+          var qaSummary = apexState.followups
+            .filter(function (q) { return q.answer; })
+            .map(function (q) { return q.question + ' -> ' + q.answer; })
+            .join('; ');
           var summaryText = '[DEMO: Apex Haul & Junk Removal] ' +
             apexState.loadTier + ' (' + q.loadMeta.yds + ') | ' +
             'Specialty: ' + (apexState.specialty.length ? apexState.specialty.join(', ') : 'None') + ' | ' +
-            'Access: ' + apexState.access +
+            'Access: ' + apexState.access + itemsSummary +
             (apexState.notes ? ' | Notes: ' + apexState.notes : '');
           var aiNotesStr = [
             apexState.visionMeta ? 'AI Vision: ' + (apexState.visionMeta.truckLoadPercent || q.loadMeta.pct) + ' / ' + (apexState.visionMeta.estimatedCubicYards || q.loadMeta.yds) + ' (' + apexState.visionMeta.photoConfidence + ' Confidence)' : '',
+            qaSummary ? 'Follow-Up Q&A: ' + qaSummary : '',
             'AI Scope Check (' + apexLastInsight.source + '): ' + (apexLastInsight.alerts.length ? apexLastInsight.alerts.join(' | ') : 'No compliance flags'),
             'How the AI Scoped This: ' + apexLastInsight.trace.join(' | ')
           ].filter(Boolean).join(' || ');
@@ -5034,15 +5143,24 @@
             preferredWindow: apexState.dateVal + ' \u2022 ' + apexState.timeOption + (tz ? ' (' + tz + ')' : ''),
             aiNotes: aiNotesStr
           };
-          if (apexState.fullResBase64) {
-            payload.imageBase64 = String(apexState.fullResBase64).replace(/^data:[^;]+;base64,/i, '').replace(/\s+/g, '');
+          if (apexState.photos.length) {
+            payload.images = apexState.photos.map(function (p, i) {
+              return {
+                imageBase64: p.fullResJpgBase64,
+                imageMimeType: 'image/jpeg',
+                imageFilename: 'angle-' + (i + 1) + '-pile.jpg',
+                originalWebpBase64: p.originalWebpBase64 || '',
+                originalWebpFilename: p.originalWebpBase64 ? ('angle-' + (i + 1) + '-original.webp') : ''
+              };
+            });
+            payload.imageBase64 = apexState.photos[0].fullResJpgBase64;
             payload.imageMimeType = 'image/jpeg';
-            payload.imageFilename = apexState.photoFilename || 'lead-photo.jpg';
-            payload.driveFolderPath = APEX_DRIVE_PATH;
-            if (apexState.originalWebpBase64) {
-              payload.originalWebpBase64 = String(apexState.originalWebpBase64).replace(/^data:[^;]+;base64,/i, '').replace(/\s+/g, '');
-              payload.originalWebpFilename = apexState.originalWebpFilename || 'lead-original.webp';
+            payload.imageFilename = apexState.photos[0].filename || 'angle-1-pile.jpg';
+            if (apexState.photos[0].originalWebpBase64) {
+              payload.originalWebpBase64 = apexState.photos[0].originalWebpBase64;
+              payload.originalWebpFilename = apexState.photos[0].webpFilename || 'angle-1-original.webp';
             }
+            payload.driveFolderPath = APEX_DRIVE_PATH;
           }
 
           fetch(APEX_API_BASE + '/book', {

@@ -341,23 +341,21 @@ function doPost(e) {
     const timestamp = Utilities.formatDate(new Date(), tz, "yyyy-MM-dd HH:mm:ss");
     const dateStamp = Utilities.formatDate(new Date(), tz, "yyyy-MM-dd");
 
-    // v0.162.0 / v0.166.0: File uploaded lead photo + Lead-Summary.txt into Google Drive per-lead subfolder
-    let photoBlob = null;
+    // v0.169.0: File 1-3 uploaded angle photos (angle-1-pile.jpg, etc. + optional .webp) + Lead-Summary.txt
+    const rawImagesList = Array.isArray(payload.images) && payload.images.length
+      ? payload.images.slice(0, 3)
+      : imageBase64
+      ? [{ imageBase64: imageBase64, imageMimeType: imageMimeType, imageFilename: imageFilename, originalWebpBase64: originalWebpBase64, originalWebpFilename: originalWebpFilename }]
+      : [];
+    const photoBlobs = [];
     let driveFolderUrl = "";
     let driveWarning = "";
-    if (imageBase64) {
+    if (rawImagesList.length) {
       try {
-        const cleanB64 = imageBase64.replace(/^data:[^;]+;base64,/i, "").replace(/\s+/g, "");
-        const bytes = Utilities.base64Decode(cleanB64);
         const sanitizeFolderPart = function (v) {
           return String(v || "").replace(/[\\/:*?"<>|]+/g, "-").replace(/\s+/g, " ").trim().slice(0, 60);
         };
-        const leadFilePrefix = (sanitizeFolderPart(name).replace(/\s+/g, "-") || "Client-Lead").slice(0, 40);
-        const isJpeg = imageMimeType.toLowerCase() === "image/jpeg";
-        const safeFileName = isJpeg
-          ? leadFilePrefix + "-pile.jpg"
-          : (leadFilePrefix + "-" + (imageFilename.replace(/[^a-zA-Z0-9._-]/g, "_") || "pile.jpg"));
-        photoBlob = Utilities.newBlob(bytes, imageMimeType || "image/jpeg", safeFileName);
+        const leadFilePrefix = (sanitizeFolderPart(name).replace(/\s+/g, "-") || "Client-Lead").slice(0, 32);
 
         const overrideFolderId = (props.getProperty("APEX_LEAD_PHOTOS_FOLDER_ID") || "").trim();
         let rootPhotosFolder = null;
@@ -385,17 +383,27 @@ function doPost(e) {
           (sanitizeFolderPart(name) || "Client Lead") +
           (grandTotal ? " (" + sanitizeFolderPart(grandTotal) + ")" : "");
         const leadFolder = rootPhotosFolder.createFolder(subName);
-        leadFolder.createFile(photoBlob);
 
-        if (originalWebpBase64) {
-          try {
-            const cleanWebpB64 = originalWebpBase64.replace(/^data:[^;]+;base64,/i, "").replace(/\s+/g, "");
-            const webpBytes = Utilities.base64Decode(cleanWebpB64);
-            const webpName = leadFilePrefix + "-original.webp";
-            const webpBlob = Utilities.newBlob(webpBytes, "image/webp", webpName);
-            leadFolder.createFile(webpBlob);
-          } catch (webpErr) {
-            driveWarning = (driveWarning ? driveWarning + " | " : "") + "WebP archive skipped: " + String(webpErr && webpErr.message ? webpErr.message : webpErr);
+        for (let idx = 0; idx < rawImagesList.length; idx++) {
+          const item = rawImagesList[idx];
+          const b64 = String(item.imageBase64 || "").replace(/^data:[^;]+;base64,/i, "").replace(/\s+/g, "");
+          if (!b64) continue;
+          const mime = String(item.imageMimeType || "image/jpeg").trim();
+          const bytes = Utilities.base64Decode(b64);
+          const angleTag = rawImagesList.length > 1 ? "angle-" + (idx + 1) + "-pile.jpg" : leadFilePrefix + "-pile.jpg";
+          const blob = Utilities.newBlob(bytes, mime, angleTag);
+          leadFolder.createFile(blob);
+          photoBlobs.push(blob);
+
+          const webpB64 = String(item.originalWebpBase64 || "").replace(/^data:[^;]+;base64,/i, "").replace(/\s+/g, "");
+          if (webpB64) {
+            try {
+              const webpBytes = Utilities.base64Decode(webpB64);
+              const webpName = rawImagesList.length > 1 ? "angle-" + (idx + 1) + "-original.webp" : leadFilePrefix + "-original.webp";
+              leadFolder.createFile(Utilities.newBlob(webpBytes, "image/webp", webpName));
+            } catch (webpErr) {
+              driveWarning = (driveWarning ? driveWarning + " | " : "") + "WebP #" + (idx + 1) + " skipped: " + String(webpErr && webpErr.message ? webpErr.message : webpErr);
+            }
           }
         }
 
@@ -405,6 +413,7 @@ function doPost(e) {
           "Name: " + (name || "N/A"),
           "Phone: " + (phone || "N/A"),
           "Email: " + (email || "N/A"),
+          "Photos Filed: " + photoBlobs.length,
           "Location / Timezone: " + (zip || "N/A"),
           pinnedCoords ? "Pinned Coords: " + pinnedCoords : "",
           "Preferred Window: " + (preferredWindow || "N/A"),
@@ -416,11 +425,11 @@ function doPost(e) {
           "",
           "AI Notes / Guidance:",
           aiNotes || "N/A",
-        ].filter(function (line, idx) { return line !== "" || idx >= 10; }).join("\n");
+        ].filter(function (line, idx) { return line !== "" || idx >= 11; }).join("\n");
         leadFolder.createFile("Lead-Summary.txt", txtContent, MimeType.PLAIN_TEXT);
 
         driveFolderUrl = leadFolder.getUrl();
-        summary = (summary ? summary + "\n" : "") + "Drive Photo Folder: " + driveFolderUrl;
+        summary = (summary ? summary + "\n" : "") + "Drive Photo Folder (" + photoBlobs.length + " photo" + (photoBlobs.length === 1 ? "" : "s") + "): " + driveFolderUrl;
 
         try {
           leadFolder.setSharing(DriveApp.Access.ANYONE_WITH_LINK, DriveApp.Permission.VIEW);
@@ -600,14 +609,46 @@ function doPost(e) {
           }]);
         }
 
-        if (photoBlob) {
+        if (photoBlobs.length >= 2) {
+          // Send multi-angle album via sendMediaGroup, then follow with HTML lead card + inline buttons
+          const mediaArr = [];
+          const mgPayload = { chat_id: chatId };
+          for (let m = 0; m < photoBlobs.length; m++) {
+            const key = "photo" + m;
+            mgPayload[key] = photoBlobs[m];
+            const entry = { type: "photo", media: "attach://" + key };
+            if (m === 0) entry.caption = "📸 " + (name || "Client") + " — " + photoBlobs.length + " angles (" + (grandTotal || "Estimate") + ")";
+            mediaArr.push(entry);
+          }
+          mgPayload.media = JSON.stringify(mediaArr);
+          UrlFetchApp.fetch("https://api.telegram.org/bot" + encodeURIComponent(botToken) + "/sendMediaGroup", {
+            method: "post",
+            payload: mgPayload,
+            muteHttpExceptions: true,
+          });
+          // Send full HTML card + inline buttons right after the album
+          const tgBody = {
+            chat_id: chatId,
+            text: fullHtmlText,
+            parse_mode: "HTML",
+            disable_web_page_preview: true,
+          };
+          if (inlineRows.length) tgBody.reply_markup = { inline_keyboard: inlineRows };
+          const tgResp = UrlFetchApp.fetch("https://api.telegram.org/bot" + encodeURIComponent(botToken) + "/sendMessage", {
+            method: "post",
+            contentType: "application/json",
+            payload: JSON.stringify(tgBody),
+            muteHttpExceptions: true,
+          });
+          telegramSent = tgResp.getResponseCode() >= 200 && tgResp.getResponseCode() < 300;
+        } else if (photoBlobs.length === 1) {
           let caption = fullHtmlText;
           if (caption.length > 1000) {
             caption = caption.slice(0, 960).replace(/<[^>]*$/, "") + "\n…<i>(full details in Drive/Sheet)</i>";
           }
           const photoPayload = {
             chat_id: chatId,
-            photo: photoBlob,
+            photo: photoBlobs[0],
             caption: caption,
             parse_mode: "HTML",
           };
