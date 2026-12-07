@@ -331,10 +331,32 @@ function doPost(e) {
       });
     }
 
+    const isDemoLead =
+      String(payload.leadType || "").toLowerCase() === "demo" ||
+      /^\[DEMO:/i.test(summary);
+    const targetSheetName = isDemoLead ? "demo_leads" : LEADS_SHEET_NAME;
+
     const ss = SpreadsheetApp.getActiveSpreadsheet();
-    const leadsSheet = ss.getSheetByName(LEADS_SHEET_NAME);
-    if (!leadsSheet) {
-      return jsonResponse({ ok: false, error: "Sheet not found: " + LEADS_SHEET_NAME });
+    let targetSheet = ss.getSheetByName(targetSheetName);
+    if (!targetSheet) {
+      if (isDemoLead) {
+        targetSheet = ss.insertSheet(targetSheetName);
+        targetSheet.appendRow([
+          "Timestamp",
+          "Name",
+          "Phone",
+          "Email",
+          "Location / Timezone",
+          "Items / Photo Summary",
+          "Estimated Price Range",
+          "Preferred Call Window (Local & PHT)",
+          "Status",
+          "AI Notes / Guidance Given",
+          "Photo Folder Link",
+        ]);
+      } else {
+        return jsonResponse({ ok: false, error: "Sheet not found: " + targetSheetName });
+      }
     }
 
     const tz = Session.getScriptTimeZone() || "UTC";
@@ -429,7 +451,6 @@ function doPost(e) {
         leadFolder.createFile("Lead-Summary.txt", txtContent, MimeType.PLAIN_TEXT);
 
         driveFolderUrl = leadFolder.getUrl();
-        summary = (summary ? summary + "\n" : "") + "Drive Photo Folder (" + photoBlobs.length + " photo" + (photoBlobs.length === 1 ? "" : "s") + "): " + driveFolderUrl;
 
         try {
           leadFolder.setSharing(DriveApp.Access.ANYONE_WITH_LINK, DriveApp.Permission.VIEW);
@@ -455,9 +476,12 @@ function doPost(e) {
       "New Lead",
       escapeFormula_(aiNotes),
     ];
+    if (isDemoLead) {
+      rowValues.push(driveFolderUrl || "");
+    }
 
-    leadsSheet.appendRow(rowValues);
-    const appendedRow = leadsSheet.getLastRow();
+    targetSheet.appendRow(rowValues);
+    const appendedRow = targetSheet.getLastRow();
 
     // 1. Gmail Alert
     let emailSent = false;
@@ -519,9 +543,6 @@ function doPost(e) {
     // 2. Optional Dual-Bot HTML Telegram Lead Card (never fails the Sheet write; demos never leak to agency bot)
     let telegramSent = false;
     try {
-      const isDemoLead =
-        String(payload.leadType || "").toLowerCase() === "demo" ||
-        /^\[DEMO:/i.test(summary);
       const botToken = (
         props.getProperty(isDemoLead ? "DEMO_TELEGRAM_BOT_TOKEN" : "TELEGRAM_BOT_TOKEN") || ""
       ).trim();
@@ -690,6 +711,7 @@ function doPost(e) {
 
     return jsonResponse({
       ok: true,
+      targetSheet: targetSheetName,
       row: appendedRow,
       driveFolderUrl: driveFolderUrl,
       driveWarning: driveWarning,
