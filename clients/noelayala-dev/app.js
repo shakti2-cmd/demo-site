@@ -879,6 +879,95 @@
     }
 
     // -----------------------------------------------------------------------
+    // Shared Full-Modal Dispatch Lock Overlay (all 5 quote modals)
+    // -----------------------------------------------------------------------
+    var activeDispatchCount = 0;
+    function modalDispatchBeforeUnload(e) {
+      e.preventDefault();
+      e.returnValue = '';
+      return '';
+    }
+
+    function setModalDispatching(dialogEl, isBusy, opts) {
+      if (!dialogEl) return;
+      var wasBusy = dialogEl.dataset.dispatching === 'true';
+      if (dialogEl._dispatchStageTimer) {
+        clearTimeout(dialogEl._dispatchStageTimer);
+        dialogEl._dispatchStageTimer = null;
+      }
+
+      if (!dialogEl._dispatchGuardsBound) {
+        dialogEl._dispatchGuardsBound = true;
+        dialogEl.addEventListener('cancel', function (ev) {
+          if (dialogEl.dataset.dispatching === 'true') {
+            ev.preventDefault();
+          }
+        });
+      }
+
+      var overlay = dialogEl.querySelector(':scope > .modal-dispatch-overlay');
+      if (!overlay && isBusy) {
+        overlay = document.createElement('div');
+        overlay.className = 'modal-dispatch-overlay';
+        overlay.setAttribute('role', 'status');
+        overlay.setAttribute('aria-live', 'assertive');
+        overlay.setAttribute('aria-busy', 'true');
+        overlay.hidden = true;
+        var card = document.createElement('div');
+        card.className = 'modal-dispatch-card';
+        var spin = document.createElement('div');
+        spin.className = 'modal-dispatch-spinner';
+        spin.setAttribute('aria-hidden', 'true');
+        var h = document.createElement('p');
+        h.className = 'modal-dispatch-title';
+        var sub = document.createElement('p');
+        sub.className = 'modal-dispatch-sub';
+        card.appendChild(spin);
+        card.appendChild(h);
+        card.appendChild(sub);
+        overlay.appendChild(card);
+        dialogEl.appendChild(overlay);
+      }
+
+      if (isBusy) {
+        if (!wasBusy) {
+          dialogEl.dataset.dispatching = 'true';
+          activeDispatchCount++;
+          if (activeDispatchCount === 1) {
+            window.addEventListener('beforeunload', modalDispatchBeforeUnload);
+          }
+        }
+        if (overlay) {
+          var titleEl = overlay.querySelector('.modal-dispatch-title');
+          var subEl = overlay.querySelector('.modal-dispatch-sub');
+          if (titleEl) titleEl.textContent = (opts && opts.title) || 'Sending your request...';
+          if (subEl) subEl.textContent = (opts && opts.subtitle) || "Please don't refresh or close this window \u2014 this only takes a few seconds.";
+          overlay.setAttribute('aria-busy', 'true');
+          overlay.hidden = false;
+          if (opts && opts.stageSubtitle && subEl) {
+            dialogEl._dispatchStageTimer = setTimeout(function () {
+              if (dialogEl.dataset.dispatching === 'true' && subEl) {
+                subEl.textContent = opts.stageSubtitle;
+              }
+            }, opts.stageDelayMs || 2500);
+          }
+        }
+      } else {
+        if (wasBusy) {
+          delete dialogEl.dataset.dispatching;
+          activeDispatchCount = Math.max(0, activeDispatchCount - 1);
+          if (activeDispatchCount === 0) {
+            window.removeEventListener('beforeunload', modalDispatchBeforeUnload);
+          }
+        }
+        if (overlay) {
+          overlay.setAttribute('aria-busy', 'false');
+          overlay.hidden = true;
+        }
+      }
+    }
+
+    // -----------------------------------------------------------------------
     // 2-Step AI Quote & Booking Modal (https://api.noelayala.dev)
     // -----------------------------------------------------------------------
     var aiQuoteModal = document.getElementById('aiQuoteModal');
@@ -2012,6 +2101,11 @@
             aiNotes: aiNotesParts.join(' || ')
           };
 
+          setModalDispatching(aiQuoteModal, true, {
+            title: 'Sending your proposal request...',
+            subtitle: "Please don't refresh or close this window \u2014 this only takes a few seconds."
+          });
+
           fetch(AI_API_BASE + '/book', {
             method: 'POST',
             headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
@@ -2038,6 +2132,7 @@
               setErr(step5Err, 'Connection issue while sending request. Please try again or email support@noelayala.dev.');
             })
             .finally(function () {
+              setModalDispatching(aiQuoteModal, false);
               if (bookThinkingPanel) bookThinkingPanel.hidden = true;
               if (bookBtn) bookBtn.disabled = false;
               if (step5BackBtn) step5BackBtn.disabled = false;
@@ -2801,6 +2896,11 @@
         sjAiNotesParts.push('How the AI Scoped This: ' + sjLastInsight.trace.join(' | '));
         sjAiNotesParts.push("Disclaimer: This is a preliminary estimate, not a confirmed appointment or final invoice. Final pricing and availability will be verified by SJ's Mobile Notary Services.");
 
+        setModalDispatching(sjModal, true, {
+          title: 'Sending your appointment request...',
+          subtitle: "Please don't refresh or close this window \u2014 this only takes a few seconds."
+        });
+
         fetch(SJ_API_BASE + '/book', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
@@ -2848,6 +2948,7 @@
             setSjErr(sjQuoteActionErr, 'Connection issue while sending request. Please try again.');
           })
           .finally(function () {
+            setModalDispatching(sjModal, false);
             if (sjBookThinking) sjBookThinking.hidden = true;
             if (sjRequestApptBtn) sjRequestApptBtn.disabled = false;
             if (sjSpeakNotaryBtn) sjSpeakNotaryBtn.disabled = false;
@@ -3567,6 +3668,11 @@
 
           var phtWindow = formatNiceDate(mmState.dateVal) + ' \u2022 ' + mmState.timeOption + (tz ? ' (' + tz + ')' : '');
 
+          setModalDispatching(mmModal, true, {
+            title: 'Sending your cleaning request...',
+            subtitle: "Please don't refresh or close this window \u2014 this only takes a few seconds."
+          });
+
           fetch(MM_API_BASE + '/book', {
             method: 'POST',
             headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
@@ -3606,6 +3712,7 @@
               setMmErr(mmQuoteActionErr, 'Connection issue while sending request. Please try again.');
             })
             .finally(function () {
+              setModalDispatching(mmModal, false);
               if (mmBookThinking) mmBookThinking.hidden = true;
               mmRequestCleanBtn.disabled = false;
               if (mmQuoteBackBtn) mmQuoteBackBtn.disabled = false;
@@ -4074,6 +4181,11 @@
             'Disclaimer: Personalized Charleston real estate guidance provided by Amy FitzPatrick; consultation does not constitute legal, tax, or mortgage advice.'
           ].join(' || ');
 
+          setModalDispatching(amyModal, true, {
+            title: 'Sending your consultation request...',
+            subtitle: "Please don't refresh or close this window \u2014 this only takes a few seconds."
+          });
+
           fetch(AMY_API_BASE + '/book', {
             method: 'POST',
             headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
@@ -4108,6 +4220,7 @@
               setAmyErr('Connection issue while sending request. Please try again.');
             })
             .finally(function () {
+              setModalDispatching(amyModal, false);
               if (amyBookThinking) amyBookThinking.hidden = true;
               amyNextBtn.disabled = false;
               if (amyBackBtn) amyBackBtn.disabled = false;
@@ -5485,6 +5598,16 @@
             payload.driveFolderPath = APEX_DRIVE_PATH;
           }
 
+          var hasApexPhotos = apexState.photos.length > 0;
+          setModalDispatching(apexModal, true, {
+            title: hasApexPhotos ? 'Uploading photos & sending your request...' : 'Sending your pickup request...',
+            subtitle: hasApexPhotos
+              ? "Uploading your photos... Please don't refresh or close this window."
+              : "Please don't refresh or close this window \u2014 this only takes a few seconds.",
+            stageSubtitle: hasApexPhotos ? "Finalizing your pickup request... Please don't refresh or close this window." : '',
+            stageDelayMs: 2500
+          });
+
           fetch(APEX_API_BASE + '/book', {
             method: 'POST',
             headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
@@ -5515,6 +5638,7 @@
             })
             .catch(function () { setApexErr(apexBookErr, 'Connection issue while sending request. Please try again.'); })
             .finally(function () {
+              setModalDispatching(apexModal, false);
               if (apexBookThinking) apexBookThinking.hidden = true;
               apexRequestHaulBtn.disabled = false;
               if (apexQuoteBackBtn) apexQuoteBackBtn.disabled = false;

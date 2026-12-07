@@ -10951,3 +10951,94 @@ a {
     width: 100%;
   }
 }
+
+
+/* v0.177.0: Full-Modal Dimmed Dispatch Overlay & Brand-Tinted Rotating Spinner */
+#aiQuoteModal { --dispatch-accent: #7C3AED; }
+#sjNotaryGuidedModal { --dispatch-accent: #082642; }
+#manyMenGuidedModal { --dispatch-accent: #EA580C; }
+#amyFitzpatrickGuidedModal { --dispatch-accent: #8A7A3E; }
+#apexHaulGuidedModal { --dispatch-accent: #166534; }
+
+dialog[data-dispatching="true"] .ai-quote-close,
+dialog[data-dispatching="true"] .sj-guided-close,
+dialog[data-dispatching="true"] .mm-guided-close,
+dialog[data-dispatching="true"] .amy-guided-close,
+dialog[data-dispatching="true"] .apex-close-btn {
+  pointer-events: none;
+  opacity: 0.4;
+}
+
+.modal-dispatch-overlay {
+  position: absolute;
+  inset: 0;
+  z-index: 50;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 1.25rem;
+  background: rgba(15, 23, 42, 0.62);
+  backdrop-filter: blur(4px);
+  -webkit-backdrop-filter: blur(4px);
+  border-radius: inherit;
+  cursor: wait;
+}
+.modal-dispatch-overlay[hidden] {
+  display: none !important;
+}
+.modal-dispatch-card {
+  width: 100%;
+  max-width: 340px;
+  padding: 1.55rem 1.4rem;
+  border-radius: 16px;
+  background: #FFFFFF;
+  color: #0F172A;
+  border: 1px solid rgba(15, 23, 42, 0.08);
+  box-shadow: 0 20px 44px rgba(15, 23, 42, 0.28);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 0.7rem;
+}
+html:not([data-theme="light"]) #aiQuoteModal .modal-dispatch-card {
+  background: #111827;
+  color: #F8FAFC;
+  border-color: rgba(255, 255, 255, 0.14);
+}
+.modal-dispatch-spinner {
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  border: 4px solid rgba(148, 163, 184, 0.28);
+  border-top-color: var(--dispatch-accent, #7C3AED);
+  animation: modalDispatchSpin 0.82s linear infinite;
+}
+.modal-dispatch-title {
+  margin: 0;
+  font-size: 1rem;
+  font-weight: 800;
+  line-height: 1.3;
+  color: inherit;
+}
+.modal-dispatch-sub {
+  margin: 0;
+  font-size: 0.83rem;
+  line-height: 1.45;
+  color: #475569;
+}
+html:not([data-theme="light"]) #aiQuoteModal .modal-dispatch-sub {
+  color: #CBD5E1;
+}
+@keyframes modalDispatchSpin {
+  to { transform: rotate(360deg); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .modal-dispatch-spinner {
+    animation: modalDispatchPulse 1.6s ease-in-out infinite;
+  }
+  @keyframes modalDispatchPulse {
+    0%, 100% { opacity: 0.45; }
+    50% { opacity: 1; }
+  }
+}
