@@ -492,6 +492,7 @@ function doPost(e) {
       if (notifyEmail) {
         const subject = "New AI Quote Lead: " + (name || phone || email) + (estimateRange ? " (" + estimateRange + ")" : "");
         const telHref = buildTelHref_(phone);
+        const formattedNotes = formatAiNotesForEmail_(aiNotes);
         const plainBody = [
           "New AI Quote Engine Lead (noelayala.dev)",
           "----------------------------------------",
@@ -504,9 +505,10 @@ function doPost(e) {
           "Grand Total: " + (grandTotal || "N/A"),
           "Preferred Window: " + (preferredWindow || "N/A"),
           "Items / Mini-Receipt:\n" + (summary || "N/A"),
-          "AI Notes Given: " + (aiNotes || "N/A"),
-          "Row: #" + appendedRow,
-        ].join("\n");
+          driveFolderUrl ? "Photo Folder: " + driveFolderUrl : "",
+          "AI Notes Given:\n" + formattedNotes.plain,
+          "Sheet Row: " + targetSheetName + " #" + appendedRow,
+        ].filter(Boolean).join("\n");
 
         const phoneHtml = phone
           ? '<a href="' + escapeHtml_(telHref) + '">' + escapeHtml_(phone) + "</a>"
@@ -514,11 +516,19 @@ function doPost(e) {
         const emailHtml = email
           ? '<a href="mailto:' + escapeHtml_(email) + '">' + escapeHtml_(email) + "</a>"
           : "N/A";
+        const photoFolderRowHtml = driveFolderUrl
+          ? rowHtml_(
+              "Photo Folder",
+              '<a href="' +
+                escapeHtml_(driveFolderUrl) +
+                '" style="display:inline-block;padding:6px 12px;background:#166534;color:#ffffff;text-decoration:none;border-radius:6px;font-weight:700;font-size:13px;">Open Photo Folder in Drive &nearr;</a>'
+            )
+          : "";
 
         const htmlBody =
           '<div style="font-family:Arial,sans-serif;line-height:1.5;color:#111827;">' +
           '<h2 style="margin:0 0 12px;color:#0f172a;">New AI Quote Lead — noelayala.dev</h2>' +
-          '<table style="border-collapse:collapse;width:100%;max-width:560px;">' +
+          '<table style="border-collapse:collapse;width:100%;max-width:600px;">' +
           rowHtml_("Timestamp", escapeHtml_(timestamp)) +
           rowHtml_("Name", escapeHtml_(name || "N/A")) +
           rowHtml_("Phone", phoneHtml) +
@@ -528,8 +538,9 @@ function doPost(e) {
           rowHtml_("Grand Total", '<strong style="color:#6d28d9;font-size:15px;">' + escapeHtml_(grandTotal || "N/A") + "</strong>") +
           rowHtml_("Preferred Window", escapeHtml_(preferredWindow || "N/A")) +
           rowHtml_("Summary / Mini-Receipt", escapeHtml_(summary || "N/A").replace(/\r?\n/g, "<br>")) +
-          rowHtml_("AI Notes Given", escapeHtml_(aiNotes || "N/A")) +
-          rowHtml_("Sheet Row", "#" + appendedRow) +
+          photoFolderRowHtml +
+          rowHtml_("AI Notes Given", formattedNotes.html) +
+          rowHtml_("Sheet Row", escapeHtml_(targetSheetName) + " #" + appendedRow) +
           "</table>" +
           "</div>";
 
@@ -783,6 +794,91 @@ function escapeHtml_(str) {
     .replace(/</g, "&lt;")
     .replace(/>/g, "&gt;")
     .replace(/"/g, "&quot;");
+}
+
+function formatAiNotesForEmail_(rawNotes) {
+  const text = String(rawNotes || "").trim();
+  if (!text) return { html: "N/A", plain: "N/A" };
+  if (text.indexOf("||") === -1 && text.indexOf("|") === -1) {
+    return {
+      html: escapeHtml_(text).replace(/\r?\n/g, "<br>"),
+      plain: text,
+    };
+  }
+
+  function formatInlineBold_(str) {
+    return escapeHtml_(str).replace(/\*\*([^*]+)\*\*/g, "<strong>$1</strong>");
+  }
+
+  const sections = text
+    .split("||")
+    .map(function (s) { return s.trim(); })
+    .filter(function (s) {
+      if (!s) return false;
+      return !/^(Package|Grand Total|Itemized)\s*:/i.test(s);
+    });
+
+  if (!sections.length) {
+    return { html: escapeHtml_(text).replace(/\r?\n/g, "<br>"), plain: text };
+  }
+
+  const htmlParts = [];
+  const plainParts = [];
+
+  for (let i = 0; i < sections.length; i++) {
+    const sec = sections[i];
+    const m = sec.match(/^([^:]{1,80}):\s*([\s\S]*)$/);
+    const label = m ? m[1].trim() : "";
+    const body = m ? m[2].trim() : sec;
+    const items = body
+      .split("|")
+      .map(function (it) { return it.trim(); })
+      .filter(Boolean);
+
+    const isScopeCatcher = /scope\s*(&|and)?\s*(compliance|prep|market|goal)?\s*(catcher|check)/i.test(label);
+    const hasScopeWarning =
+      isScopeCatcher &&
+      items.length > 0 &&
+      !/^no\s+(contradictions|compliance\s+issues|prep\s+flags|market\s+conflicts)\s+flagged/i.test(items[0]);
+
+    const boxStyle = hasScopeWarning
+      ? "background:#fffbeb;border:1px solid #f59e0b;border-left:4px solid #d97706;border-radius:6px;padding:8px 10px;margin:8px 0;"
+      : "margin:0 0 8px 0;";
+    const headingStyle = hasScopeWarning
+      ? "font-weight:700;color:#92400e;font-size:13px;margin-bottom:3px;"
+      : "font-weight:700;color:#0f172a;font-size:13px;margin-bottom:2px;";
+
+    let secHtml = '<div style="' + boxStyle + '">';
+    if (label) {
+      secHtml += '<div style="' + headingStyle + '">' + escapeHtml_(label) + "</div>";
+    }
+    if (items.length > 1) {
+      secHtml += '<ul style="margin:3px 0 0 18px;padding:0;">';
+      for (let j = 0; j < items.length; j++) {
+        secHtml += '<li style="margin:2px 0;font-size:13px;color:#334155;">' + formatInlineBold_(items[j]) + "</li>";
+      }
+      secHtml += "</ul>";
+    } else if (items.length === 1) {
+      secHtml += '<div style="font-size:13px;color:#334155;">' + formatInlineBold_(items[0]) + "</div>";
+    }
+    secHtml += "</div>";
+    htmlParts.push(secHtml);
+
+    if (label) {
+      if (items.length > 1) {
+        plainParts.push(label + ":\n" + items.map(function (it) { return "  - " + it; }).join("\n"));
+      } else {
+        plainParts.push(label + ": " + (items[0] || ""));
+      }
+    } else {
+      plainParts.push(items.length > 1 ? items.map(function (it) { return "  - " + it; }).join("\n") : body);
+    }
+  }
+
+  return {
+    html: htmlParts.join(""),
+    plain: plainParts.join("\n\n"),
+  };
 }
 
 function rowHtml_(label, valueHtml) {
