@@ -360,8 +360,9 @@ function doPost(e) {
     }
 
     const tz = Session.getScriptTimeZone() || "UTC";
-    const timestamp = Utilities.formatDate(new Date(), tz, "yyyy-MM-dd HH:mm:ss");
-    const dateStamp = Utilities.formatDate(new Date(), tz, "yyyy-MM-dd");
+    const now = new Date();
+    const timestamp = Utilities.formatDate(now, tz, "yyyy-MM-dd HH:mm:ss");
+    const dateStamp = Utilities.formatDate(now, tz, "yyyy-MM-dd HH-mm");
 
     // v0.169.0: File 1-3 uploaded angle photos (angle-1-pile.jpg, etc. + optional .webp) + Lead-Summary.txt
     const rawImagesList = Array.isArray(payload.images) && payload.images.length
@@ -521,7 +522,7 @@ function doPost(e) {
               "Photo Folder",
               '<a href="' +
                 escapeHtml_(driveFolderUrl) +
-                '" style="display:inline-block;padding:6px 12px;background:#166534;color:#ffffff;text-decoration:none;border-radius:6px;font-weight:700;font-size:13px;">Open Photo Folder in Drive &nearr;</a>'
+                '" style="display:inline-block;padding:6px 12px;background:#166534;color:#ffffff;text-decoration:none;border-radius:6px;font-weight:700;font-size:13px;">Open Photo Folder in Drive</a>'
             )
           : "";
 
