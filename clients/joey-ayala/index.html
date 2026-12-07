@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="robots" content="noindex, nofollow" />
+  <title>Joey Ayala — Website Preview Placeholder</title>
+  <link rel="icon" type="image/svg+xml" href="./favicon.svg" />
+  <link rel="stylesheet" href="../../_shared/demo-shell.css?v=1.0.0" />
+  <link rel="stylesheet" href="./styles.css?v=1.0.0" />
+</head>
+<body data-preview-mode="client">
+  <aside id="proposalPreviewBar" class="proposal-bar" role="region" aria-label="Proposal preview controls">
+    <div class="container proposal-bar-inner">
+      <div class="proposal-bar-meta">
+        <button id="bookCallBarBtn" class="proposal-badge-btn" type="button">Book a Call</button>
+        <span class="proposal-text">Prepared for <strong class="proposal-client-name">Joey Ayala</strong> <span class="proposal-version">v1.0.0</span></span>
+      </div>
+    </div>
+  </aside>
+
+  <header class="site-header">
+    <div class="container nav-wrap">
+      <a class="brand" href="#top" aria-label="Joey Ayala Home">
+        <img class="brand-logo" src="./assets/logo.webp" alt="Joey Ayala signature logo" />
+      </a>
+      <nav class="nav-links" aria-label="Primary">
+        <a href="#overview">Overview</a>
+        <a href="#highlights">Highlights</a>
+        <a href="#contact" class="btn btn-primary">Get in Touch</a>
+      </nav>
+    </div>
+  </header>
+
+  <main id="top">
+    <section class="hero">
+      <div class="container hero-inner">
+        <p class="eyebrow">Website Proposal &bull; Preview Placeholder</p>
+        <img class="hero-signature" src="./assets/logo.webp" alt="Joey Ayala" />
+        <h1>Official Website Experience — Coming Soon.</h1>
+        <p class="lead">
+          This placeholder is staged for <strong>Joey Ayala</strong> while brand direction, copy, media, and section layouts are finalized. Use the preview drawer on the right to test color palettes and typography pairings.
+        </p>
+        <div class="hero-actions">
+          <button id="heroBookBtn" class="btn btn-primary" type="button">Schedule Review Call</button>
+          <a class="btn btn-secondary" href="#overview">View Planned Sections</a>
+        </div>
+      </div>
+    </section>
+
+    <section id="overview" class="section">
+      <div class="container">
+        <div class="section-head">
+          <p class="eyebrow">Planned Structure</p>
+          <h2>Placeholder Sections Ready for Content</h2>
+        </div>
+        <div class="card-grid">
+          <article class="card">
+            <span class="card-tag">01 / Hero &amp; Story</span>
+            <h3>Brand Positioning</h3>
+            <p>Full-bleed signature header, concise value statement, and primary call-to-action tailored to Joey Ayala's audience.</p>
+          </article>
+          <article class="card">
+            <span class="card-tag">02 / Featured Work</span>
+            <h3>Portfolio &amp; Offerings</h3>
+            <p>Dedicated showcase area for featured projects, services, releases, or appearances with fast-loading WebP media.</p>
+          </article>
+          <article class="card">
+            <span class="card-tag">03 / Inquiries</span>
+            <h3>Direct Booking &amp; Contact</h3>
+            <p>Streamlined inquiry flow, social links, and calendar or email routing configured on zero-cost static infrastructure.</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section id="highlights" class="section section-alt">
+      <div class="container">
+        <div class="placeholder-banner" id="contact">
+          <div>
+            <p class="eyebrow">Next Step</p>
+            <h2>Ready to drop in copy, photos, and inspiration?</h2>
+            <p class="muted">Add notes to <code>_brief/brief.md</code> and drop reference assets into <code>_brief/inspiration/</code> or <code>_brief/existing-site/</code> to build out the full custom demo.</p>
+          </div>
+          <button id="bannerBookBtn" class="btn btn-primary" type="button">Book a Call</button>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <div class="footer-top">
+        <div class="footer-brand">
+          <img class="footer-logo" src="./assets/logo.webp" alt="Joey Ayala" />
+          <p class="footer-meta">&copy; <span id="yearNow">2026</span> Joey Ayala. Website preview placeholder.</p>
+        </div>
+        <div class="footer-links">
+          <a href="./terms.html">Terms of Service</a>
+          <a href="./privacy.html">Privacy Policy</a>
+          <button id="openCookiePrefsBtn" class="footer-pref-btn" type="button">Cookie &amp; Cache Preferences</button>
+        </div>
+      </div>
+      <p class="footer-disclaimer">
+        Preview Disclaimer: This is an unpublished design placeholder prepared for Joey Ayala. Final copy, imagery, contact details, and legal disclosures will be updated prior to launch.
+      </p>
+    </div>
+  </footer>
+
+  <!-- Floating Brand-Color & Font Previewer Drawer -->
+  <aside id="brandCustomizerDrawer" class="customizer-drawer" aria-label="Brand color and font previewer">
+    <button id="customizerToggle" class="customizer-toggle" type="button" aria-expanded="false" aria-controls="customizerPanel">
+      Theme
+    </button>
+    <div id="customizerPanel" class="customizer-panel" hidden>
+      <div class="customizer-header">
+        <strong>Brand Previewer</strong>
+        <button id="customizerClose" type="button" aria-label="Close previewer">&times;</button>
+      </div>
+      <div class="customizer-group">
+        <span class="customizer-label">Color Palette</span>
+        <div class="preset-list" id="colorPresetList"></div>
+      </div>
+      <div class="customizer-group">
+        <span class="customizer-label">Font Pairing</span>
+        <div class="preset-list" id="fontPresetList"></div>
+      </div>
+    </div>
+  </aside>
+
+  <!-- Client-Mode Load Disclaimer Modal -->
+  <dialog id="demoDisclaimerModal" class="modal-dialog" aria-labelledby="disclaimerTitle">
+    <div class="modal-card">
+      <p class="eyebrow">Private Preview</p>
+      <h2 id="disclaimerTitle">Website Placeholder for Joey Ayala</h2>
+      <p>
+        This page is an early website preview placeholder prepared exclusively for <strong>Joey Ayala</strong>. Content, layout, colors, and typography are customizable and not yet live to the public.
+      </p>
+      <div class="modal-actions">
+        <button id="closeDisclaimerBtn" class="btn btn-primary" type="button">Continue to Preview</button>
+      </div>
+    </div>
+  </dialog>
+
+  <!-- Google Calendar Booking Modal -->
+  <dialog id="calendarBookingModal" class="modal-dialog modal-calendar" aria-labelledby="calendarTitle">
+    <div class="modal-card">
+      <div class="modal-head">
+        <h2 id="calendarTitle">Book a Strategy &amp; Preview Call</h2>
+        <button id="closeCalendarBtn" class="modal-close" type="button" aria-label="Close booking modal">&times;</button>
+      </div>
+      <iframe
+        class="calendar-iframe"
+        src="https://calendar.google.com/calendar/appointments/schedules/AcZssZ0?gv=true"
+        title="Book a Call"
+        loading="lazy"></iframe>
+      <p class="calendar-fallback">
+        Prefer opening in a new tab? <a href="https://calendar.app.google/Q2oPX485GmtjhGrF7" target="_blank" rel="noopener noreferrer">Open Google Calendar Appointment Schedule &rarr;</a>
+      </p>
+    </div>
+  </dialog>
+
+  <!-- Cookie & Local Cache Consent Banner -->
+  <div id="cookieConsentBanner" class="cookie-banner" role="region" aria-label="Cookie and cache consent" hidden>
+    <div class="container cookie-inner">
+      <p>
+        This preview uses browser storage (<code>sessionStorage</code> / <code>localStorage</code>) solely to remember your theme preview selection and consent choice. No third-party ad trackers are loaded.
+      </p>
+      <div class="cookie-actions">
+        <button id="cookieEssentialBtn" class="btn btn-secondary" type="button">Essential Only</button>
+        <button id="cookieAcceptBtn" class="btn btn-primary" type="button">Accept Preferences</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="./app.js?v=1.0.0" defer></script>
+</body>
+</html>
