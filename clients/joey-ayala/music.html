@@ -1,0 +1,299 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="robots" content="noindex, nofollow" />
+  <title>Music — Joey Ayala</title>
+  <meta name="description" content="Albums, recordings, and collaborations across decades by Joey Ayala." />
+  <link rel="icon" type="image/svg+xml" href="./favicon.svg" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400&family=Inter:wght@400;500;600&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="../../_shared/demo-shell.css?v=2.0.0" />
+  <link rel="stylesheet" href="./styles.css?v=2.0.0" />
+</head>
+<body data-preview-mode="client">
+  <aside id="proposalPreviewBar" class="proposal-bar" role="region" aria-label="Proposal preview controls">
+    <div class="container proposal-bar-inner">
+      <div class="proposal-bar-meta">
+        <button id="bookCallBarBtn" class="proposal-badge-btn" type="button">Book a Call</button>
+        <span class="proposal-text">Prepared for <strong class="proposal-client-name">Joey Ayala</strong> <span class="proposal-version">v2.0.0</span></span>
+      </div>
+    </div>
+  </aside>
+
+  <header class="site-header">
+    <div class="container nav-wrap">
+      <a class="brand" href="./index.html" aria-label="Joey Ayala Home">
+        <img class="brand-logo" src="./assets/logo/logo.webp" alt="Joey Ayala signature logo" />
+      </a>
+      <button id="mobileMenuBtn" class="menu-toggle" type="button" aria-expanded="false" aria-controls="primaryNav" aria-label="Toggle navigation menu">Menu</button>
+      <nav id="primaryNav" class="nav-links" aria-label="Primary">
+        <a href="./index.html">Home</a>
+        <a href="./about.html">About</a>
+        <a href="./music.html" aria-current="page">Music</a>
+        <a href="./gallery.html">Gallery</a>
+        <a href="./events.html">Events</a>
+        <a href="./journal.html">Journal</a>
+        <a href="./contact.html">Contact</a>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <section class="page-hero">
+      <div class="container">
+        <nav class="breadcrumbs" aria-label="Breadcrumb">
+          <a href="./index.html">Home</a><span>/</span><span>Music</span>
+        </nav>
+        <h1>Music</h1>
+        <p class="subtitle">Albums, recordings, and collaborations across decades.</p>
+      </div>
+    </section>
+
+    <!-- Featured Album -->
+    <section class="section reveal">
+      <div class="container">
+        <div class="featured-album-box">
+          <div class="album-cover-square">
+            <img src="./assets/albums/placeholder-album-artwork-01.svg" alt="Featured album artwork placeholder" />
+          </div>
+          <div>
+            <p class="eyebrow">Featured Album</p>
+            <h2>[Featured Album Title Placeholder]</h2>
+            <p class="muted" style="margin-bottom:0.65rem;">[Release Format Placeholder] &bull; [Release Year Pending]</p>
+            <p class="muted">
+              Verified album description, production credits, and licensed audio preview will replace this neutral placeholder slot.
+            </p>
+
+            <div class="audio-player" data-audio-src="">
+              <div class="audio-controls">
+                <button class="audio-play-btn" type="button" data-audio-play aria-label="Play or pause featured track">&#9654;</button>
+                <span class="audio-time" data-audio-current>0:00</span>
+                <input class="audio-progress" type="range" min="0" max="100" value="0" data-audio-progress aria-label="Track progress" />
+                <span class="audio-time" data-audio-duration>--:--</span>
+                <input class="audio-volume" type="range" min="0" max="1" step="0.05" value="0.85" data-audio-volume aria-label="Volume" />
+              </div>
+              <p class="audio-status" data-audio-status>Audio preview pending — attach licensed file in <code>assets/audio/</code>.</p>
+            </div>
+
+            <div class="hero-actions" style="justify-content:flex-start;">
+              <button class="btn btn-primary" type="button" data-open-album
+                data-album-title="[Featured Album Title Placeholder]"
+                data-album-meta="Studio Album Placeholder • Release Year Pending"
+                data-album-desc="Verified liner notes, instrumentation, and release credits will be populated from official Joey Ayala archives."
+                data-album-cover="./assets/albums/placeholder-album-artwork-01.svg"
+                data-album-tracks="[Track 01 Placeholder]|--:--,[Track 02 Placeholder]|--:--,[Track 03 Placeholder]|--:--,[Track 04 Placeholder]|--:--">
+                Listen Now
+              </button>
+              <button class="btn btn-ghost" type="button" data-open-album
+                data-album-title="[Featured Album Title Placeholder]"
+                data-album-meta="Studio Album Placeholder • Release Year Pending"
+                data-album-desc="Verified liner notes, instrumentation, and release credits will be populated from official Joey Ayala archives."
+                data-album-cover="./assets/albums/placeholder-album-artwork-01.svg"
+                data-album-tracks="[Track 01 Placeholder]|--:--,[Track 02 Placeholder]|--:--,[Track 03 Placeholder]|--:--,[Track 04 Placeholder]|--:--">
+                View Album &rarr;
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Discography Grid -->
+    <section id="discography" class="section section-deep reveal">
+      <div class="container">
+        <div class="section-head">
+          <div>
+            <p class="eyebrow">Discography</p>
+            <h2>All Releases</h2>
+          </div>
+          <div style="display:flex;gap:0.75rem;flex-wrap:wrap;">
+            <select id="albumCategoryFilter" class="filter-select" aria-label="Filter releases by category">
+              <option value="all">All Albums</option>
+              <option value="studio">Studio Recordings</option>
+              <option value="collaboration">Collaborations</option>
+              <option value="archive">Archival / Live</option>
+            </select>
+            <select id="albumYearFilter" class="filter-select" aria-label="Filter releases by era">
+              <option value="all">All Years</option>
+              <option value="tbd-1">Era Slot 01 (TBD)</option>
+              <option value="tbd-2">Era Slot 02 (TBD)</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="grid-4">
+          <button class="album-card" type="button" data-album-card data-album-category="studio" data-album-year="tbd-1" data-open-album
+            data-album-title="[Album Release 01 Placeholder]"
+            data-album-meta="Studio Recording • Year Pending"
+            data-album-desc="Verified release notes, musicians, and recording details will be inserted here."
+            data-album-cover="./assets/albums/placeholder-album-artwork-01.svg"
+            data-album-tracks="[Track 01 Placeholder]|--:--,[Track 02 Placeholder]|--:--,[Track 03 Placeholder]|--:--">
+            <div class="album-cover-square">
+              <img src="./assets/albums/placeholder-album-artwork-01.svg" alt="Album 01 artwork placeholder" loading="lazy" />
+            </div>
+            <div class="album-card-title">[Album Release 01]</div>
+            <div class="album-card-meta">Year Pending &bull; View Album &rarr;</div>
+          </button>
+
+          <button class="album-card" type="button" data-album-card data-album-category="studio" data-album-year="tbd-1" data-open-album
+            data-album-title="[Album Release 02 Placeholder]"
+            data-album-meta="Studio Recording • Year Pending"
+            data-album-desc="Verified release notes, musicians, and recording details will be inserted here."
+            data-album-cover="./assets/albums/placeholder-album-artwork-02.svg"
+            data-album-tracks="[Track 01 Placeholder]|--:--,[Track 02 Placeholder]|--:--,[Track 03 Placeholder]|--:--">
+            <div class="album-cover-square">
+              <img src="./assets/albums/placeholder-album-artwork-02.svg" alt="Album 02 artwork placeholder" loading="lazy" />
+            </div>
+            <div class="album-card-title">[Album Release 02]</div>
+            <div class="album-card-meta">Year Pending &bull; View Album &rarr;</div>
+          </button>
+
+          <button class="album-card" type="button" data-album-card data-album-category="collaboration" data-album-year="tbd-2" data-open-album
+            data-album-title="[Collaboration Release 03 Placeholder]"
+            data-album-meta="Collaboration • Year Pending"
+            data-album-desc="Verified release notes, collaborators, and recording details will be inserted here."
+            data-album-cover="./assets/albums/placeholder-album-artwork-03.svg"
+            data-album-tracks="[Track 01 Placeholder]|--:--,[Track 02 Placeholder]|--:--,[Track 03 Placeholder]|--:--">
+            <div class="album-cover-square">
+              <img src="./assets/albums/placeholder-album-artwork-03.svg" alt="Album 03 artwork placeholder" loading="lazy" />
+            </div>
+            <div class="album-card-title">[Album Release 03]</div>
+            <div class="album-card-meta">Year Pending &bull; View Album &rarr;</div>
+          </button>
+
+          <button class="album-card" type="button" data-album-card data-album-category="archive" data-album-year="tbd-2" data-open-album
+            data-album-title="[Archival Release 04 Placeholder]"
+            data-album-meta="Archival / Live • Year Pending"
+            data-album-desc="Verified archival recording notes and track details will be inserted here."
+            data-album-cover="./assets/albums/placeholder-album-artwork-04.svg"
+            data-album-tracks="[Track 01 Placeholder]|--:--,[Track 02 Placeholder]|--:--,[Track 03 Placeholder]|--:--">
+            <div class="album-cover-square">
+              <img src="./assets/albums/placeholder-album-artwork-04.svg" alt="Album 04 artwork placeholder" loading="lazy" />
+            </div>
+            <div class="album-card-title">[Album Release 04]</div>
+            <div class="album-card-meta">Year Pending &bull; View Album &rarr;</div>
+          </button>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Album Detail Modal -->
+  <dialog id="albumDetailModal" class="modal-dialog modal-wide" aria-labelledby="albumModalTitle">
+    <div class="modal-card">
+      <div class="modal-head">
+        <div>
+          <p class="eyebrow" id="albumModalMeta" style="margin-bottom:0.25rem;">Album Detail</p>
+          <h2 id="albumModalTitle" style="margin:0;">[Album Title Placeholder]</h2>
+        </div>
+        <button id="closeAlbumModal" class="modal-close" type="button" aria-label="Close album details">&times;</button>
+      </div>
+      <div class="grid-2" style="align-items:start;">
+        <div class="album-cover-square">
+          <img id="albumModalCover" src="./assets/albums/placeholder-album-artwork-01.svg" alt="Album cover placeholder" />
+        </div>
+        <div>
+          <p id="albumModalDesc" class="muted" style="margin-top:0;"></p>
+          <h3 style="font-size:1.2rem;margin-top:1.25rem;">Track Listing (Placeholder)</h3>
+          <ul id="albumModalTracks" style="list-style:none;padding:0;margin:0;"></ul>
+        </div>
+      </div>
+    </div>
+  </dialog>
+
+  <footer class="site-footer">
+    <div class="container">
+      <div class="footer-grid">
+        <div>
+          <img class="footer-logo" src="./assets/logo/logo.webp" alt="Joey Ayala signature logo" />
+          <p class="muted" style="font-size:0.86rem;max-width:34ch;">
+            Singer-songwriter, culture worker, and advocate for Philippine indigenous music and creative expression.
+          </p>
+        </div>
+        <div class="footer-col">
+          <h4>Explore</h4>
+          <ul>
+            <li><a href="./index.html">Home</a></li>
+            <li><a href="./about.html">About</a></li>
+            <li><a href="./music.html">Music</a></li>
+            <li><a href="./gallery.html">Gallery</a></li>
+          </ul>
+        </div>
+        <div class="footer-col">
+          <h4>Archive &amp; Inquiries</h4>
+          <ul>
+            <li><a href="./events.html">Events</a></li>
+            <li><a href="./journal.html">Journal</a></li>
+            <li><a href="./contact.html">Contact</a></li>
+          </ul>
+        </div>
+        <div class="footer-col">
+          <h4>Connect</h4>
+          <ul>
+            <li><a href="./contact.html">Booking &amp; Press Inquiries</a></li>
+            <li><span class="muted" style="font-size:0.84rem;">[Official Email Placeholder]</span></li>
+            <li><span class="muted" style="font-size:0.84rem;">[Official Social Links Pending]</span></li>
+          </ul>
+        </div>
+      </div>
+      <div class="footer-bottom">
+        <p class="footer-meta">&copy; <span data-year-now>2026</span> Joey Ayala. All rights reserved.</p>
+        <div class="footer-links">
+          <a href="./terms.html">Terms of Service</a>
+          <a href="./privacy.html">Privacy Policy</a>
+          <button id="openCookiePrefsBtn" class="footer-pref-btn" type="button">Cookie &amp; Cache Preferences</button>
+        </div>
+      </div>
+      <p class="footer-disclaimer">
+        Website Redesign Preview: Album titles, cover slots, and audio tracks are neutral placeholders. No copyrighted or fabricated audio is included.
+      </p>
+    </div>
+  </footer>
+
+  <aside id="brandCustomizerDrawer" class="customizer-drawer" aria-label="Brand color and font previewer">
+    <button id="customizerToggle" class="customizer-toggle" type="button" aria-expanded="false" aria-controls="customizerPanel">Theme</button>
+    <div id="customizerPanel" class="customizer-panel" hidden>
+      <div class="customizer-header">
+        <strong>Archive Previewer</strong>
+        <button id="customizerClose" type="button" aria-label="Close previewer">&times;</button>
+      </div>
+      <div class="customizer-group">
+        <span class="customizer-label">Color Palette</span>
+        <div class="preset-list" id="colorPresetList"></div>
+      </div>
+      <div class="customizer-group">
+        <span class="customizer-label">Font Pairing</span>
+        <div class="preset-list" id="fontPresetList"></div>
+      </div>
+    </div>
+  </aside>
+
+  <dialog id="calendarBookingModal" class="modal-dialog modal-wide" aria-labelledby="calendarTitle">
+    <div class="modal-card">
+      <div class="modal-head">
+        <h2 id="calendarTitle" style="margin:0;">Book a Design Review Call</h2>
+        <button id="closeCalendarBtn" class="modal-close" type="button" aria-label="Close booking modal">&times;</button>
+      </div>
+      <iframe class="calendar-iframe" src="https://calendar.google.com/calendar/appointments/schedules/AcZssZ0?gv=true" title="Book a Call" loading="lazy"></iframe>
+      <p class="calendar-fallback">
+        Prefer opening in a new tab? <a href="https://calendar.app.google/Q2oPX485GmtjhGrF7" target="_blank" rel="noopener noreferrer">Open Google Calendar Appointment Schedule &rarr;</a>
+      </p>
+    </div>
+  </dialog>
+
+  <div id="cookieConsentBanner" class="cookie-banner" role="region" aria-label="Cookie and cache consent" hidden>
+    <div class="container cookie-inner">
+      <p>This preview uses local browser storage solely to remember your theme preview selection and consent choice.</p>
+      <div class="cookie-actions">
+        <button id="cookieEssentialBtn" class="btn btn-secondary" type="button">Essential Only</button>
+        <button id="cookieAcceptBtn" class="btn btn-primary" type="button">Accept Preferences</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="./app.js?v=2.0.0" defer></script>
+</body>
+</html>

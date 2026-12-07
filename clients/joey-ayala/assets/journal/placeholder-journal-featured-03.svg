@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="620" viewBox="0 0 1000 620" role="img" aria-label="Interview / Story Image">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#141414"/>
+      <stop offset="55%" stop-color="#0b0b0b"/>
+      <stop offset="100%" stop-color="#17130e"/>
+    </linearGradient>
+    <pattern id="weave" width="32" height="32" patternUnits="userSpaceOnUse">
+      <path d="M0 16 L16 0 L32 16 L16 32 Z" fill="none" stroke="#b99a62" stroke-opacity="0.06" stroke-width="1"/>
+    </pattern>
+  </defs>
+  <rect width="1000" height="620" fill="url(#bg)"/>
+  <rect width="1000" height="620" fill="url(#weave)"/>
+  <rect x="18" y="18" width="964" height="584" fill="none" stroke="#b99a62" stroke-opacity="0.24" stroke-width="1"/>
+  <line x1="472" y1="274" x2="528" y2="274" stroke="#b99a62" stroke-opacity="0.6" stroke-width="1"/>
+  <text x="500" y="300" text-anchor="middle" fill="#b99a62" font-family="system-ui, -apple-system, sans-serif" font-size="13" letter-spacing="3">JOURNAL PLACEHOLDER 03</text>
+  <text x="500" y="330" text-anchor="middle" fill="#e8e5df" font-family="Georgia, serif" font-size="22" letter-spacing="0.5">Interview / Story Image</text>
+  <text x="500" y="358" text-anchor="middle" fill="#8a857d" font-family="system-ui, -apple-system, sans-serif" font-size="12" letter-spacing="1">Replace with verified editorial photo (1000 x 620)</text>
+</svg>

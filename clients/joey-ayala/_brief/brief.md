@@ -10,8 +10,8 @@ When generating the live demo site, images copied from `_brief/` to `clients/<de
 - **Core Offer & Key Services:** 
   - Primary offer / headline hook: 
   - Top 3–6 services: 
-- **Brand Colors & Theme Preference:** Dark canvas recommended (white signature logo in `_brief/logo.png`) — primary hex `#______` / accent `#______`
-- **Logo Filename (placed in `_brief/`):** `logo.png` (compressed to `assets/logo.webp`, 86 KB)
+- **Brand Colors & Theme Preference:** Pure Black `#050505`, Deep Black `#0A0A0A`, Charcoal `#151515`, Soft White `#E8E5DF`, Muted Gold `#B99A62`, Warm Bronze `#8C7049`
+- **Logo Filename (placed in `_brief/`):** `logo.png` (compressed to `assets/logo/logo.webp`, 86 KB)
 - **Reference Screenshots & Competitor URLs (placed in `_brief/`):** 
   - Screenshot files in `_brief/`: 
   - Competitor / inspiration URLs: 

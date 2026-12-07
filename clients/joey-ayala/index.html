@@ -4,97 +4,259 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="robots" content="noindex, nofollow" />
-  <title>Joey Ayala — Website Preview Placeholder</title>
+  <title>Joey Ayala — Music. Culture. People.</title>
+  <meta name="description" content="Official digital archive and portfolio redesign proposal for Joey Ayala — singer-songwriter, culture worker, and advocate for Philippine indigenous music and creative expression." />
+  <meta property="og:title" content="Joey Ayala — Official Website Redesign Preview" />
+  <meta property="og:description" content="Music, biography, photography archive, performances, and journal of Joey Ayala." />
+  <meta property="og:type" content="website" />
   <link rel="icon" type="image/svg+xml" href="./favicon.svg" />
-  <link rel="stylesheet" href="../../_shared/demo-shell.css?v=1.0.0" />
-  <link rel="stylesheet" href="./styles.css?v=1.0.0" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400&family=Inter:wght@400;500;600&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="../../_shared/demo-shell.css?v=2.0.0" />
+  <link rel="stylesheet" href="./styles.css?v=2.0.0" />
 </head>
 <body data-preview-mode="client">
   <aside id="proposalPreviewBar" class="proposal-bar" role="region" aria-label="Proposal preview controls">
     <div class="container proposal-bar-inner">
       <div class="proposal-bar-meta">
         <button id="bookCallBarBtn" class="proposal-badge-btn" type="button">Book a Call</button>
-        <span class="proposal-text">Prepared for <strong class="proposal-client-name">Joey Ayala</strong> <span class="proposal-version">v1.0.0</span></span>
+        <span class="proposal-text">Prepared for <strong class="proposal-client-name">Joey Ayala</strong> <span class="proposal-version">v2.0.0</span></span>
       </div>
     </div>
   </aside>
 
   <header class="site-header">
     <div class="container nav-wrap">
-      <a class="brand" href="#top" aria-label="Joey Ayala Home">
-        <img class="brand-logo" src="./assets/logo.webp" alt="Joey Ayala signature logo" />
+      <a class="brand" href="./index.html" aria-label="Joey Ayala Home">
+        <img class="brand-logo" src="./assets/logo/logo.webp" alt="Joey Ayala signature logo" />
       </a>
-      <nav class="nav-links" aria-label="Primary">
-        <a href="#overview">Overview</a>
-        <a href="#highlights">Highlights</a>
-        <a href="#contact" class="btn btn-primary">Get in Touch</a>
+      <button id="mobileMenuBtn" class="menu-toggle" type="button" aria-expanded="false" aria-controls="primaryNav" aria-label="Toggle navigation menu">Menu</button>
+      <nav id="primaryNav" class="nav-links" aria-label="Primary">
+        <a href="./index.html" aria-current="page">Home</a>
+        <a href="./about.html">About</a>
+        <a href="./music.html">Music</a>
+        <a href="./gallery.html">Gallery</a>
+        <a href="./events.html">Events</a>
+        <a href="./journal.html">Journal</a>
+        <a href="./contact.html">Contact</a>
       </nav>
     </div>
   </header>
 
   <main id="top">
-    <section class="hero">
-      <div class="container hero-inner">
-        <p class="eyebrow">Website Proposal &bull; Preview Placeholder</p>
-        <img class="hero-signature" src="./assets/logo.webp" alt="Joey Ayala" />
-        <h1>Official Website Experience — Coming Soon.</h1>
-        <p class="lead">
-          This placeholder is staged for <strong>Joey Ayala</strong> while brand direction, copy, media, and section layouts are finalized. Use the preview drawer on the right to test color palettes and typography pairings.
-        </p>
-        <div class="hero-actions">
-          <button id="heroBookBtn" class="btn btn-primary" type="button">Schedule Review Call</button>
-          <a class="btn btn-secondary" href="#overview">View Planned Sections</a>
+    <!-- Hero Section -->
+    <section class="hero-home">
+      <div class="hero-weave" aria-hidden="true"></div>
+      <div class="container hero-grid">
+        <div class="hero-portrait-wrap">
+          <img src="./assets/portraits/placeholder-hero-portrait.svg" alt="Joey Ayala hero portrait placeholder" />
+        </div>
+        <div class="hero-content">
+          <h1 class="sr-only">JOEY AYALA</h1>
+          <img class="hero-signature" src="./assets/logo/logo.webp" alt="Joey Ayala handwritten signature" />
+          <p class="hero-tagline">Music &bull; Culture &bull; People</p>
+          <p class="hero-desc">
+            Singer-songwriter, culture worker, and advocate for Philippine indigenous music and creative expression.
+          </p>
+          <div class="hero-actions">
+            <a class="btn btn-primary" href="./music.html">&#9654; Listen to Music</a>
+            <a class="btn btn-secondary" href="./about.html">About Joey &rarr;</a>
+          </div>
         </div>
       </div>
+      <a class="hero-scroll" href="#featured-music" aria-label="Scroll to Featured Music">&#8964;</a>
     </section>
 
-    <section id="overview" class="section">
+    <!-- Featured Music -->
+    <section id="featured-music" class="section reveal">
       <div class="container">
         <div class="section-head">
-          <p class="eyebrow">Planned Structure</p>
-          <h2>Placeholder Sections Ready for Content</h2>
+          <div>
+            <p class="eyebrow">Featured Music</p>
+            <h2>Selected Recording</h2>
+          </div>
+          <a class="btn btn-ghost" href="./music.html">Explore Full Discography &rarr;</a>
         </div>
-        <div class="card-grid">
-          <article class="card">
-            <span class="card-tag">01 / Hero &amp; Story</span>
-            <h3>Brand Positioning</h3>
-            <p>Full-bleed signature header, concise value statement, and primary call-to-action tailored to Joey Ayala's audience.</p>
+
+        <div class="featured-album-box">
+          <div class="album-cover-square">
+            <img src="./assets/albums/placeholder-album-artwork-01.svg" alt="Featured album artwork placeholder" />
+          </div>
+          <div>
+            <p class="eyebrow">Featured Release &bull; Placeholder</p>
+            <h3>[Featured Album / Track Title Placeholder]</h3>
+            <p class="muted" style="margin-bottom:0.5rem;">Joey Ayala &bull; [Release Year TBD]</p>
+            <p class="muted">
+              Verified album title, release notes, and licensed audio preview will be inserted here once official recordings are supplied.
+            </p>
+
+            <div class="audio-player" data-audio-src="">
+              <div class="audio-controls">
+                <button class="audio-play-btn" type="button" data-audio-play aria-label="Play or pause track">&#9654;</button>
+                <span class="audio-time" data-audio-current>0:00</span>
+                <input class="audio-progress" type="range" min="0" max="100" value="0" data-audio-progress aria-label="Track progress" />
+                <span class="audio-time" data-audio-duration>--:--</span>
+                <input class="audio-volume" type="range" min="0" max="1" step="0.05" value="0.85" data-audio-volume aria-label="Volume" />
+              </div>
+              <p class="audio-status" data-audio-status>Ready for official audio file in <code>assets/audio/</code>.</p>
+            </div>
+
+            <div class="hero-actions" style="justify-content:flex-start;">
+              <a class="btn btn-primary" href="./music.html">Listen on Music Page</a>
+              <a class="btn btn-secondary" href="./music.html#discography">View Discography &rarr;</a>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Latest Updates -->
+    <section class="section section-deep reveal">
+      <div class="container">
+        <div class="section-head">
+          <div>
+            <p class="eyebrow">Latest Updates</p>
+            <h2>Performances, Journal &amp; Announcements</h2>
+          </div>
+          <a class="btn btn-ghost" href="./journal.html">All Journal Entries &rarr;</a>
+        </div>
+
+        <div class="grid-3">
+          <article class="editorial-card">
+            <div class="editorial-card-media">
+              <img src="./assets/events/placeholder-event-photo-01.svg" alt="Upcoming performance placeholder" loading="lazy" />
+            </div>
+            <div class="editorial-card-body">
+              <span class="card-meta">Upcoming Performance &bull; Date TBD</span>
+              <h3>[Upcoming Performance Title Placeholder]</h3>
+              <p>Confirmed dates, venues, and cultural engagement details will appear here once officially announced.</p>
+              <a class="card-link" href="./events.html">Read More &rarr;</a>
+            </div>
           </article>
-          <article class="card">
-            <span class="card-tag">02 / Featured Work</span>
-            <h3>Portfolio &amp; Offerings</h3>
-            <p>Dedicated showcase area for featured projects, services, releases, or appearances with fast-loading WebP media.</p>
+
+          <article class="editorial-card">
+            <div class="editorial-card-media">
+              <img src="./assets/journal/placeholder-journal-featured-01.svg" alt="Journal reflection placeholder" loading="lazy" />
+            </div>
+            <div class="editorial-card-body">
+              <span class="card-meta">Journal &bull; Publication Date TBD</span>
+              <h3>[Journal Essay Title Placeholder]</h3>
+              <p>Reflections on songwriting, Philippine indigenous instruments, and creative community work.</p>
+              <a class="card-link" href="./journal.html">Read More &rarr;</a>
+            </div>
           </article>
-          <article class="card">
-            <span class="card-tag">03 / Inquiries</span>
-            <h3>Direct Booking &amp; Contact</h3>
-            <p>Streamlined inquiry flow, social links, and calendar or email routing configured on zero-cost static infrastructure.</p>
+
+          <article class="editorial-card">
+            <div class="editorial-card-media">
+              <img src="./assets/journal/placeholder-journal-featured-02.svg" alt="Announcement placeholder" loading="lazy" />
+            </div>
+            <div class="editorial-card-body">
+              <span class="card-meta">Announcement &bull; Date TBD</span>
+              <h3>[Official Announcement Placeholder]</h3>
+              <p>News on archival releases, workshops, collaborations, and public talks from Joey Ayala.</p>
+              <a class="card-link" href="./journal.html">Read More &rarr;</a>
+            </div>
           </article>
         </div>
       </div>
     </section>
 
-    <section id="highlights" class="section section-alt">
+    <!-- About Preview -->
+    <section class="section reveal">
+      <div class="container grid-2" style="align-items:center;">
+        <div class="editorial-card-media" style="aspect-ratio:5/4;border:1px solid var(--border);">
+          <img src="./assets/portraits/placeholder-about-portrait.svg" alt="Joey Ayala portrait placeholder" loading="lazy" />
+        </div>
+        <div>
+          <p class="eyebrow">About the Artist</p>
+          <h2>A Filipino Musician and Culture Worker</h2>
+          <p class="muted" style="margin-bottom:1.25rem;">
+            Joey Ayala is a singer-songwriter, culture worker, and advocate for Philippine indigenous music and creative expression.
+          </p>
+          <p class="muted" style="margin-bottom:1.75rem;">
+            [Verified Biography Preview Placeholder — Detailed career overview and verified biographical copy from official archives will be placed here.]
+          </p>
+          <a class="btn btn-secondary" href="./about.html">Learn More &rarr;</a>
+        </div>
+      </div>
+    </section>
+
+    <!-- Gallery Preview -->
+    <section class="section section-deep reveal">
       <div class="container">
-        <div class="placeholder-banner" id="contact">
+        <div class="section-head">
           <div>
-            <p class="eyebrow">Next Step</p>
-            <h2>Ready to drop in copy, photos, and inspiration?</h2>
-            <p class="muted">Add notes to <code>_brief/brief.md</code> and drop reference assets into <code>_brief/inspiration/</code> or <code>_brief/existing-site/</code> to build out the full custom demo.</p>
+            <p class="eyebrow">Visual Archive</p>
+            <h2>Selected Photographs</h2>
           </div>
-          <button id="bannerBookBtn" class="btn btn-primary" type="button">Book a Call</button>
+          <a class="btn btn-secondary" href="./gallery.html">View Gallery &rarr;</a>
+        </div>
+
+        <div class="gallery-grid">
+          <a class="gallery-item is-wide" href="./gallery.html">
+            <img src="./assets/gallery/placeholder-gallery-performance-01.svg" alt="Performance photograph placeholder" loading="lazy" />
+            <div class="gallery-caption">
+              <strong>[Performance Archive 01]</strong>
+              <span>Performances &bull; Placeholder</span>
+            </div>
+          </a>
+          <a class="gallery-item" href="./gallery.html">
+            <img src="./assets/gallery/placeholder-gallery-portrait-01.svg" alt="Portrait study placeholder" loading="lazy" />
+            <div class="gallery-caption">
+              <strong>[Portrait Study 01]</strong>
+              <span>Portraits &bull; Placeholder</span>
+            </div>
+          </a>
+          <a class="gallery-item" href="./gallery.html">
+            <img src="./assets/gallery/placeholder-gallery-instruments-01.svg" alt="Instruments archive placeholder" loading="lazy" />
+            <div class="gallery-caption">
+              <strong>[Instruments Archive 01]</strong>
+              <span>Instruments &bull; Placeholder</span>
+            </div>
+          </a>
         </div>
       </div>
     </section>
   </main>
 
   <footer class="site-footer">
-    <div class="container footer-inner">
-      <div class="footer-top">
-        <div class="footer-brand">
-          <img class="footer-logo" src="./assets/logo.webp" alt="Joey Ayala" />
-          <p class="footer-meta">&copy; <span id="yearNow">2026</span> Joey Ayala. Website preview placeholder.</p>
+    <div class="container">
+      <div class="footer-grid">
+        <div>
+          <img class="footer-logo" src="./assets/logo/logo.webp" alt="Joey Ayala signature logo" />
+          <p class="muted" style="font-size:0.86rem;max-width:34ch;">
+            Singer-songwriter, culture worker, and advocate for Philippine indigenous music and creative expression.
+          </p>
         </div>
+        <div class="footer-col">
+          <h4>Explore</h4>
+          <ul>
+            <li><a href="./index.html">Home</a></li>
+            <li><a href="./about.html">About</a></li>
+            <li><a href="./music.html">Music</a></li>
+            <li><a href="./gallery.html">Gallery</a></li>
+          </ul>
+        </div>
+        <div class="footer-col">
+          <h4>Archive &amp; Inquiries</h4>
+          <ul>
+            <li><a href="./events.html">Events</a></li>
+            <li><a href="./journal.html">Journal</a></li>
+            <li><a href="./contact.html">Contact</a></li>
+          </ul>
+        </div>
+        <div class="footer-col">
+          <h4>Connect</h4>
+          <ul>
+            <li><a href="./contact.html">Booking &amp; Press Inquiries</a></li>
+            <li><span class="muted" style="font-size:0.84rem;">[Official Email Placeholder]</span></li>
+            <li><span class="muted" style="font-size:0.84rem;">[Official Social Links Pending]</span></li>
+          </ul>
+        </div>
+      </div>
+      <div class="footer-bottom">
+        <p class="footer-meta">&copy; <span data-year-now>2026</span> Joey Ayala. All rights reserved.</p>
         <div class="footer-links">
           <a href="./terms.html">Terms of Service</a>
           <a href="./privacy.html">Privacy Policy</a>
@@ -102,19 +264,17 @@
         </div>
       </div>
       <p class="footer-disclaimer">
-        Preview Disclaimer: This is an unpublished design placeholder prepared for Joey Ayala. Final copy, imagery, contact details, and legal disclosures will be updated prior to launch.
+        Website Redesign Preview: Placeholder photographs, neutral archive labels, and unverified content slots are used strictly for layout demonstration. Verified photography, recordings, and biographical details will replace all placeholders prior to publication.
       </p>
     </div>
   </footer>
 
-  <!-- Floating Brand-Color & Font Previewer Drawer -->
+  <!-- Brand-Color & Font Previewer Drawer -->
   <aside id="brandCustomizerDrawer" class="customizer-drawer" aria-label="Brand color and font previewer">
-    <button id="customizerToggle" class="customizer-toggle" type="button" aria-expanded="false" aria-controls="customizerPanel">
-      Theme
-    </button>
+    <button id="customizerToggle" class="customizer-toggle" type="button" aria-expanded="false" aria-controls="customizerPanel">Theme</button>
     <div id="customizerPanel" class="customizer-panel" hidden>
       <div class="customizer-header">
-        <strong>Brand Previewer</strong>
+        <strong>Archive Previewer</strong>
         <button id="customizerClose" type="button" aria-label="Close previewer">&times;</button>
       </div>
       <div class="customizer-group">
@@ -131,40 +291,36 @@
   <!-- Client-Mode Load Disclaimer Modal -->
   <dialog id="demoDisclaimerModal" class="modal-dialog" aria-labelledby="disclaimerTitle">
     <div class="modal-card">
-      <p class="eyebrow">Private Preview</p>
-      <h2 id="disclaimerTitle">Website Placeholder for Joey Ayala</h2>
-      <p>
-        This page is an early website preview placeholder prepared exclusively for <strong>Joey Ayala</strong>. Content, layout, colors, and typography are customizable and not yet live to the public.
+      <p class="eyebrow">Private Redesign Preview</p>
+      <h2 id="disclaimerTitle">Joey Ayala Official Website Concept</h2>
+      <p class="muted">
+        This multi-page preview demonstrates the dark editorial architecture, navigation, audio player, gallery lightbox, and archive layout for <strong>Joey Ayala</strong>. All non-supplied photographs, recordings, dates, and text slots use neutral placeholders ready for verified official assets.
       </p>
-      <div class="modal-actions">
-        <button id="closeDisclaimerBtn" class="btn btn-primary" type="button">Continue to Preview</button>
+      <div class="hero-actions" style="justify-content:flex-start;margin-top:1.25rem;">
+        <button id="closeDisclaimerBtn" class="btn btn-primary" type="button">Enter Preview</button>
       </div>
     </div>
   </dialog>
 
   <!-- Google Calendar Booking Modal -->
-  <dialog id="calendarBookingModal" class="modal-dialog modal-calendar" aria-labelledby="calendarTitle">
+  <dialog id="calendarBookingModal" class="modal-dialog modal-wide" aria-labelledby="calendarTitle">
     <div class="modal-card">
       <div class="modal-head">
-        <h2 id="calendarTitle">Book a Strategy &amp; Preview Call</h2>
+        <h2 id="calendarTitle" style="margin:0;">Book a Design Review Call</h2>
         <button id="closeCalendarBtn" class="modal-close" type="button" aria-label="Close booking modal">&times;</button>
       </div>
-      <iframe
-        class="calendar-iframe"
-        src="https://calendar.google.com/calendar/appointments/schedules/AcZssZ0?gv=true"
-        title="Book a Call"
-        loading="lazy"></iframe>
+      <iframe class="calendar-iframe" src="https://calendar.google.com/calendar/appointments/schedules/AcZssZ0?gv=true" title="Book a Call" loading="lazy"></iframe>
       <p class="calendar-fallback">
         Prefer opening in a new tab? <a href="https://calendar.app.google/Q2oPX485GmtjhGrF7" target="_blank" rel="noopener noreferrer">Open Google Calendar Appointment Schedule &rarr;</a>
       </p>
     </div>
   </dialog>
 
-  <!-- Cookie & Local Cache Consent Banner -->
+  <!-- Cookie & Cache Consent Banner -->
   <div id="cookieConsentBanner" class="cookie-banner" role="region" aria-label="Cookie and cache consent" hidden>
     <div class="container cookie-inner">
       <p>
-        This preview uses browser storage (<code>sessionStorage</code> / <code>localStorage</code>) solely to remember your theme preview selection and consent choice. No third-party ad trackers are loaded.
+        This preview uses local browser storage (<code>sessionStorage</code> / <code>localStorage</code>) solely to remember your theme preview choice and consent preference. No third-party ad trackers are loaded.
       </p>
       <div class="cookie-actions">
         <button id="cookieEssentialBtn" class="btn btn-secondary" type="button">Essential Only</button>
@@ -173,6 +329,6 @@
     </div>
   </div>
 
-  <script src="./app.js?v=1.0.0" defer></script>
+  <script src="./app.js?v=2.0.0" defer></script>
 </body>
 </html>

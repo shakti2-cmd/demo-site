@@ -1,0 +1,214 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="robots" content="noindex, nofollow" />
+  <title>Contact — Joey Ayala</title>
+  <meta name="description" content="Official booking, performance, press, and general inquiries for Joey Ayala." />
+  <link rel="icon" type="image/svg+xml" href="./favicon.svg" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400&family=Inter:wght@400;500;600&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="../../_shared/demo-shell.css?v=2.0.0" />
+  <link rel="stylesheet" href="./styles.css?v=2.0.0" />
+</head>
+<body data-preview-mode="client">
+  <aside id="proposalPreviewBar" class="proposal-bar" role="region" aria-label="Proposal preview controls">
+    <div class="container proposal-bar-inner">
+      <div class="proposal-bar-meta">
+        <button id="bookCallBarBtn" class="proposal-badge-btn" type="button">Book a Call</button>
+        <span class="proposal-text">Prepared for <strong class="proposal-client-name">Joey Ayala</strong> <span class="proposal-version">v2.0.0</span></span>
+      </div>
+    </div>
+  </aside>
+
+  <header class="site-header">
+    <div class="container nav-wrap">
+      <a class="brand" href="./index.html" aria-label="Joey Ayala Home">
+        <img class="brand-logo" src="./assets/logo/logo.webp" alt="Joey Ayala signature logo" />
+      </a>
+      <button id="mobileMenuBtn" class="menu-toggle" type="button" aria-expanded="false" aria-controls="primaryNav" aria-label="Toggle navigation menu">Menu</button>
+      <nav id="primaryNav" class="nav-links" aria-label="Primary">
+        <a href="./index.html">Home</a>
+        <a href="./about.html">About</a>
+        <a href="./music.html">Music</a>
+        <a href="./gallery.html">Gallery</a>
+        <a href="./events.html">Events</a>
+        <a href="./journal.html">Journal</a>
+        <a href="./contact.html" aria-current="page">Contact</a>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <section class="page-hero">
+      <div class="container">
+        <nav class="breadcrumbs" aria-label="Breadcrumb">
+          <a href="./index.html">Home</a><span>/</span><span>Contact</span>
+        </nav>
+        <h1>Contact</h1>
+        <p class="subtitle">For performances, workshops, cultural engagements, press, and general correspondence.</p>
+      </div>
+    </section>
+
+    <section class="section reveal">
+      <div class="container grid-2" style="align-items:start;">
+        <div>
+          <span class="placeholder-note">Verified Contact Details Pending</span>
+          <h2>Inquiries &amp; Correspondence</h2>
+          <p class="muted" style="margin-bottom:2rem;">
+            Please use the inquiry form to share details about upcoming performances, cultural workshops, media interviews, or archival requests.
+          </p>
+
+          <div style="display:grid;gap:1.25rem;">
+            <div style="padding:1.35rem;background:var(--bg-deep);border:1px solid var(--border);">
+              <p class="eyebrow" style="margin-bottom:0.35rem;">Booking &amp; Performances</p>
+              <p style="margin:0 0 0.25rem;color:var(--text);">[Booking Contact / Management Placeholder]</p>
+              <p class="muted" style="margin:0;font-size:0.86rem;">Email: [booking email placeholder — to be confirmed]</p>
+            </div>
+
+            <div style="padding:1.35rem;background:var(--bg-deep);border:1px solid var(--border);">
+              <p class="eyebrow" style="margin-bottom:0.35rem;">General &amp; Press Inquiries</p>
+              <p style="margin:0 0 0.25rem;color:var(--text);">[General Inquiries Placeholder]</p>
+              <p class="muted" style="margin:0;font-size:0.86rem;">Email: [general email placeholder — to be confirmed]</p>
+            </div>
+
+            <div style="padding:1.35rem;background:var(--bg-deep);border:1px solid var(--border);">
+              <p class="eyebrow" style="margin-bottom:0.35rem;">Official Channels</p>
+              <p class="muted" style="margin:0;font-size:0.86rem;">Verified social media links (YouTube, Facebook, Instagram, Streaming) will be linked here once confirmed.</p>
+            </div>
+          </div>
+        </div>
+
+        <form id="contactForm" class="contact-form" novalidate>
+          <h3 style="margin-bottom:0.25rem;">Send a Message</h3>
+          <p class="muted" style="margin:0 0 0.5rem;font-size:0.86rem;">Protected with honeypot spam filtering and ready for Cloudflare Turnstile + static form routing at launch.</p>
+
+          <!-- Honeypot field for bot filtering -->
+          <div class="hp-field" aria-hidden="true">
+            <label for="websiteHp">Website</label>
+            <input id="websiteHp" name="website" type="text" tabindex="-1" autocomplete="off" />
+          </div>
+
+          <div class="field">
+            <label for="contactName">Name</label>
+            <input id="contactName" name="name" type="text" required placeholder="Your full name" />
+          </div>
+
+          <div class="field">
+            <label for="contactEmail">Email</label>
+            <input id="contactEmail" name="email" type="email" required placeholder="you@example.com" />
+          </div>
+
+          <div class="field">
+            <label for="contactSubject">Subject</label>
+            <input id="contactSubject" name="subject" type="text" required placeholder="Booking, Workshop, Press, or General Inquiry" />
+          </div>
+
+          <div class="field">
+            <label for="contactMessage">Message</label>
+            <textarea id="contactMessage" name="message" rows="5" required placeholder="Share your inquiry, proposed dates, or questions..."></textarea>
+          </div>
+
+          <div id="contactFormFeedback" class="form-feedback" role="status" aria-live="polite"></div>
+
+          <button class="btn btn-primary" type="submit">Send Inquiry &rarr;</button>
+        </form>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container">
+      <div class="footer-grid">
+        <div>
+          <img class="footer-logo" src="./assets/logo/logo.webp" alt="Joey Ayala signature logo" />
+          <p class="muted" style="font-size:0.86rem;max-width:34ch;">
+            Singer-songwriter, culture worker, and advocate for Philippine indigenous music and creative expression.
+          </p>
+        </div>
+        <div class="footer-col">
+          <h4>Explore</h4>
+          <ul>
+            <li><a href="./index.html">Home</a></li>
+            <li><a href="./about.html">About</a></li>
+            <li><a href="./music.html">Music</a></li>
+            <li><a href="./gallery.html">Gallery</a></li>
+          </ul>
+        </div>
+        <div class="footer-col">
+          <h4>Archive &amp; Inquiries</h4>
+          <ul>
+            <li><a href="./events.html">Events</a></li>
+            <li><a href="./journal.html">Journal</a></li>
+            <li><a href="./contact.html">Contact</a></li>
+          </ul>
+        </div>
+        <div class="footer-col">
+          <h4>Connect</h4>
+          <ul>
+            <li><a href="./contact.html">Booking &amp; Press Inquiries</a></li>
+            <li><span class="muted" style="font-size:0.84rem;">[Official Email Placeholder]</span></li>
+            <li><span class="muted" style="font-size:0.84rem;">[Official Social Links Pending]</span></li>
+          </ul>
+        </div>
+      </div>
+      <div class="footer-bottom">
+        <p class="footer-meta">&copy; <span data-year-now>2026</span> Joey Ayala. All rights reserved.</p>
+        <div class="footer-links">
+          <a href="./terms.html">Terms of Service</a>
+          <a href="./privacy.html">Privacy Policy</a>
+          <button id="openCookiePrefsBtn" class="footer-pref-btn" type="button">Cookie &amp; Cache Preferences</button>
+        </div>
+      </div>
+      <p class="footer-disclaimer">
+        Website Redesign Preview: Contact email addresses and social links are placeholders until confirmed by Joey Ayala's team.
+      </p>
+    </div>
+  </footer>
+
+  <aside id="brandCustomizerDrawer" class="customizer-drawer" aria-label="Brand color and font previewer">
+    <button id="customizerToggle" class="customizer-toggle" type="button" aria-expanded="false" aria-controls="customizerPanel">Theme</button>
+    <div id="customizerPanel" class="customizer-panel" hidden>
+      <div class="customizer-header">
+        <strong>Archive Previewer</strong>
+        <button id="customizerClose" type="button" aria-label="Close previewer">&times;</button>
+      </div>
+      <div class="customizer-group">
+        <span class="customizer-label">Color Palette</span>
+        <div class="preset-list" id="colorPresetList"></div>
+      </div>
+      <div class="customizer-group">
+        <span class="customizer-label">Font Pairing</span>
+        <div class="preset-list" id="fontPresetList"></div>
+      </div>
+    </div>
+  </aside>
+
+  <dialog id="calendarBookingModal" class="modal-dialog modal-wide" aria-labelledby="calendarTitle">
+    <div class="modal-card">
+      <div class="modal-head">
+        <h2 id="calendarTitle" style="margin:0;">Book a Design Review Call</h2>
+        <button id="closeCalendarBtn" class="modal-close" type="button" aria-label="Close booking modal">&times;</button>
+      </div>
+      <iframe class="calendar-iframe" src="https://calendar.google.com/calendar/appointments/schedules/AcZssZ0?gv=true" title="Book a Call" loading="lazy"></iframe>
+      <p class="calendar-fallback">
+        Prefer opening in a new tab? <a href="https://calendar.app.google/Q2oPX485GmtjhGrF7" target="_blank" rel="noopener noreferrer">Open Google Calendar Appointment Schedule &rarr;</a>
+      </p>
+    </div>
+  </dialog>
+
+  <div id="cookieConsentBanner" class="cookie-banner" role="region" aria-label="Cookie and cache consent" hidden>
+    <div class="container cookie-inner">
+      <p>This preview uses local browser storage solely to remember your theme preview selection and consent choice.</p>
+      <div class="cookie-actions">
+        <button id="cookieEssentialBtn" class="btn btn-secondary" type="button">Essential Only</button>
+        <button id="cookieAcceptBtn" class="btn btn-primary" type="button">Accept Preferences</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="./app.js?v=2.0.0" defer></script>
+</body>
+</html>
