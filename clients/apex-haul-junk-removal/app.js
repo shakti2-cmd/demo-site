@@ -1,13 +1,14 @@
-/* Apex Haul & Junk Removal — Interactive Storefront & Demo Shell v2.0.0 */
+/* Apex Haul Junk Removal — Interactive Storefront & Demo Shell v3.0.0 */
 (function () {
   var COLOR_PRESETS = [
     {
-      id: 'apex-forest',
-      name: 'Apex Forest & Amber',
-      primary: '#166534',
-      dark: '#14532D',
-      soft: '#DCFCE7',
-      accent: '#D97706',
+      id: 'apex-brand',
+      name: 'Apex Navy, Forest & Lime',
+      primary: '#146B3A',
+      dark: '#0F532D',
+      soft: '#E6F6EC',
+      bright: '#78D329',
+      accent: '#F59A23',
       accentSoft: '#FCD34D'
     },
     {
@@ -16,15 +17,17 @@
       primary: '#9A3412',
       dark: '#7C2D12',
       soft: '#FFEDD5',
+      bright: '#38BDF8',
       accent: '#0284C7',
       accentSoft: '#7DD3FC'
     },
     {
       id: 'valley-navy',
-      name: 'Valley Navy & Gold',
+      name: 'Valley Royal & Gold',
       primary: '#1E3A8A',
-      dark: '#1E293B',
+      dark: '#172554',
       soft: '#DBEAFE',
+      bright: '#FACC15',
       accent: '#D97706',
       accentSoft: '#FCD34D'
     },
@@ -34,6 +37,7 @@
       primary: '#0F766E',
       dark: '#115E59',
       soft: '#CCFBF1',
+      bright: '#84CC16',
       accent: '#65A30D',
       accentSoft: '#BEF264'
     },
@@ -41,8 +45,9 @@
       id: 'iron-slate',
       name: 'Heavy Slate & Safety Orange',
       primary: '#334155',
-      dark: '#0F172A',
+      dark: '#1E293B',
       soft: '#E2E8F0',
+      bright: '#FB923C',
       accent: '#EA580C',
       accentSoft: '#FDBA74'
     }
@@ -69,16 +74,13 @@
     }
   ];
 
-  var activeColorId = COLOR_PRESETS[0].id;
-  var activeFontId = FONT_PRESETS[0].id;
-
   function applyColor(id) {
     var p = COLOR_PRESETS.find(function (x) { return x.id === id; }) || COLOR_PRESETS[0];
-    activeColorId = p.id;
     var root = document.documentElement.style;
     root.setProperty('--brand-primary', p.primary);
     root.setProperty('--brand-primary-dark', p.dark);
     root.setProperty('--brand-primary-soft', p.soft);
+    root.setProperty('--brand-bright', p.bright);
     root.setProperty('--brand-accent', p.accent);
     root.setProperty('--brand-accent-soft', p.accentSoft);
     root.setProperty('--shell-accent', p.accent);
@@ -96,7 +98,6 @@
 
   function applyFont(id) {
     var f = FONT_PRESETS.find(function (x) { return x.id === id; }) || FONT_PRESETS[0];
-    activeFontId = f.id;
     var root = document.documentElement.style;
     root.setProperty('--font-heading', f.heading);
     root.setProperty('--font-body', f.body);
@@ -130,11 +131,11 @@
   }
 
   document.addEventListener('DOMContentLoaded', function () {
-    // Footer copyright year
+    // Footer year
     var yearEl = document.getElementById('footerYear');
     if (yearEl) yearEl.textContent = String(new Date().getFullYear());
 
-    // Mobile nav drawer
+    // Mobile navigation drawer
     var navBtn = document.getElementById('mobileNavBtn');
     var nav = document.getElementById('mainNav');
     if (navBtn && nav) {
@@ -186,31 +187,61 @@
               obs.unobserve(entry.target);
             }
           });
-        }, { threshold: 0.08, rootMargin: '0px 0px -30px 0px' });
+        }, { threshold: 0.08, rootMargin: '0px 0px -24px 0px' });
         revealEls.forEach(function (el) { revealObserver.observe(el); });
       }
     }
 
-    // Quick Load Calculator (synced 1:1 with demo_apex-haul rates; floored at $0)
+    // Interactive Estimate Calculator (Base + Specialty Add-Ons + Travel Zone, floored at $0)
     var loadSel = document.getElementById('quickLoadSelect');
+    var zoneSel = document.getElementById('travelZoneSelect');
     var totalEl = document.getElementById('quickTotalDisplay');
+    var baseLabelEl = document.getElementById('breakdownBaseLabel');
+    var baseValEl = document.getElementById('breakdownBaseVal');
+    var addonValEl = document.getElementById('breakdownAddonVal');
+    var zoneLabelEl = document.getElementById('breakdownZoneLabel');
+    var zoneValEl = document.getElementById('breakdownZoneVal');
     var addonCbs = document.querySelectorAll('[data-addon-amt]');
+
+    function formatSignedDollars(n) {
+      if (n < 0) return '−$' + Math.abs(n).toLocaleString('en-US');
+      if (n > 0) return '+$' + n.toLocaleString('en-US');
+      return '$0';
+    }
 
     function updateQuickTotal() {
       if (!loadSel || !totalEl) return;
-      var total = Number(loadSel.value || 0);
+      var base = Number(loadSel.value || 0);
+      var selectedOpt = loadSel.options[loadSel.selectedIndex];
+      var baseLabel = selectedOpt ? (selectedOpt.getAttribute('data-label') || 'Truck Load') : 'Truck Load';
+
+      var addons = 0;
       addonCbs.forEach(function (cb) {
-        if (cb.checked) total += Number(cb.getAttribute('data-addon-amt') || 0);
+        if (cb.checked) addons += Number(cb.getAttribute('data-addon-amt') || 0);
       });
-      total = Math.max(0, total);
-      totalEl.textContent = '$' + total.toLocaleString('en-US');
+
+      var isCustomZone = zoneSel && zoneSel.value === 'custom';
+      var travel = (!zoneSel || isCustomZone) ? 0 : Number(zoneSel.value || 0);
+      var zoneOpt = zoneSel ? zoneSel.options[zoneSel.selectedIndex] : null;
+      var zoneLabel = zoneOpt ? (zoneOpt.getAttribute('data-zone-label') || 'Travel Zone') : 'Phoenix Metro (0–30 km)';
+
+      var total = Math.max(0, base + addons + travel);
+
+      if (baseLabelEl) baseLabelEl.textContent = 'Base Load (' + baseLabel + ')';
+      if (baseValEl) baseValEl.textContent = '$' + base.toLocaleString('en-US');
+      if (addonValEl) addonValEl.textContent = formatSignedDollars(addons);
+      if (zoneLabelEl) zoneLabelEl.textContent = 'Travel (' + zoneLabel + ')';
+      if (zoneValEl) zoneValEl.textContent = isCustomZone ? 'Custom' : formatSignedDollars(travel);
+
+      totalEl.textContent = '$' + total.toLocaleString('en-US') + (isCustomZone ? '+' : '');
     }
 
     if (loadSel) loadSel.addEventListener('change', updateQuickTotal);
+    if (zoneSel) zoneSel.addEventListener('change', updateQuickTotal);
     addonCbs.forEach(function (cb) { cb.addEventListener('change', updateQuickTotal); });
     updateQuickTotal();
 
-    // Pricing tier buttons -> select load in calculator & scroll
+    // Pricing tier buttons -> select load in calculator & scroll smoothly
     document.querySelectorAll('[data-select-load]').forEach(function (btn) {
       btn.addEventListener('click', function () {
         var val = btn.getAttribute('data-select-load');
