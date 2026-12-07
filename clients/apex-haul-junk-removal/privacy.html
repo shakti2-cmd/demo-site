@@ -5,25 +5,113 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Privacy Policy — Apex Haul &amp; Junk Removal</title>
   <meta name="robots" content="noindex, nofollow" />
-  <link rel="icon" type="image/svg+xml" href="./favicon.svg?v=1.0.0" />
-  <link rel="stylesheet" href="../../_shared/demo-shell.css?v=1.0.0" />
-  <link rel="stylesheet" href="./styles.css?v=1.0.0" />
+  <link rel="icon" type="image/svg+xml" href="./favicon.svg?v=2.0.0" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" />
+  <link rel="stylesheet" href="../../_shared/demo-shell.css?v=2.0.0" />
+  <link rel="stylesheet" href="./styles.css?v=2.0.0" />
 </head>
 <body data-preview-mode="client">
   <aside id="proposalPreviewBar" class="proposal-bar" role="region" aria-label="Proposal preview controls">
-    <div class="proposal-bar-inner">
-      <span class="proposal-label">
-        <a href="https://calendar.app.google/Q2oPX485GmtjhGrF7" target="_blank" rel="noopener noreferrer" class="proposal-badge-btn">Book a Call</a>
-        <span>Prepared for <strong>Apex Haul &amp; Junk Removal</strong> <span class="proposal-version">v1.0.0</span></span>
-      </span>
+    <div class="container proposal-bar-inner">
+      <div class="proposal-bar-meta">
+        <button id="bookCallBarBtn" type="button" class="proposal-badge-btn">Book a Call</button>
+        <span class="proposal-text">Prepared for <strong class="proposal-client-name">Apex Haul &amp; Junk Removal</strong> <span class="proposal-version">v2.0.0</span></span>
+      </div>
     </div>
   </aside>
+
+  <header class="site-header">
+    <div class="container header-inner">
+      <a href="./index.html" class="brand-link" aria-label="Apex Haul &amp; Junk Removal Home">
+        <img src="./assets/logo.svg?v=2.0.0" alt="Apex Haul &amp; Junk Removal" width="210" height="46" />
+      </a>
+      <div class="header-actions">
+        <a href="./index.html" class="btn btn-outline">&larr; Back to Preview</a>
+      </div>
+    </div>
+  </header>
+
   <main class="container legal-main">
-    <p><a href="./index.html">&larr; Back to Apex Haul Preview</a></p>
+    <a class="legal-back" href="./index.html">&larr; Back to Apex Haul Preview</a>
     <h1>Privacy Policy &amp; US State Notice</h1>
-    <p>This concept preview for <strong>Apex Haul &amp; Junk Removal</strong> does not sell personal information or load third-party advertising trackers. Any contact details or junk-pile photos submitted through an estimate flow are used solely to prepare a hauling estimate and coordinate dispatch.</p>
-    <h2>Local Storage</h2>
-    <p>Theme preview preferences and cookie banner choices are stored locally in your browser via <code>sessionStorage</code> and <code>localStorage</code>.</p>
+    <p>This concept preview for <strong>Apex Haul &amp; Junk Removal</strong> does not sell personal information or load third-party advertising trackers. Any contact details or junk-pile photos submitted through a live estimate flow are used solely to prepare a hauling estimate and coordinate Phoenix dispatch.</p>
+    <h2>Browser Cache &amp; Local Storage</h2>
+    <p>Theme preview selections (brand palette and font pairing) and cookie banner preferences are stored locally in your browser via <code>sessionStorage</code> and <code>localStorage</code>. You can update your preference anytime using the <strong>Cookie &amp; Cache Preferences</strong> link in the footer.</p>
+    <h2>US State Privacy Rights (CCPA/CPRA &amp; State Equivalents)</h2>
+    <p>Residents of applicable US states may request access to, correction of, or deletion of any personal information submitted to a live production site. No personal data is collected or transmitted by this static preview page.</p>
   </main>
+
+  <footer class="site-footer">
+    <div class="container footer-main-grid">
+      <div class="footer-brand-col">
+        <a class="footer-brand" href="./index.html" aria-label="Apex Haul &amp; Junk Removal Home">
+          <span class="footer-logo-badge">
+            <img src="./assets/logo.svg?v=2.0.0" alt="Apex Haul &amp; Junk Removal" width="180" height="39" loading="lazy" />
+          </span>
+        </a>
+        <p class="footer-brand-desc">Fast, upfront truck-load junk removal, appliance hauling, and cleanouts across Downtown Phoenix, Scottsdale, Tempe, Mesa, Chandler, and the Valley.</p>
+      </div>
+      <div class="footer-col">
+        <h3 class="footer-col-title">Quick Links</h3>
+        <nav class="footer-nav-list" aria-label="Footer navigation">
+          <a href="./index.html#top">Home</a>
+          <a href="./index.html#services">Services</a>
+          <a href="./index.html#pricing">Load Pricing</a>
+          <a href="./index.html#estimate">Quick Calculator</a>
+          <a href="./index.html#faq">FAQ</a>
+        </nav>
+      </div>
+      <div class="footer-col">
+        <h3 class="footer-col-title">Phoenix Dispatch &amp; Hours</h3>
+        <ul class="footer-contact-list">
+          <li><a href="tel:+16025550194"><span>(602) 555-0194</span></a></li>
+          <li><a href="mailto:dispatch@apexhaul-demo.example"><span>dispatch@apexhaul-demo.example</span></a></li>
+          <li class="footer-contact-static"><span>Downtown Phoenix, AZ 85004 &bull; Mon&ndash;Sat 7:00 AM &ndash; 7:00 PM</span></li>
+        </ul>
+      </div>
+    </div>
+    <div class="footer-legal-bar">
+      <div class="container footer-inner">
+        <p class="footer-copyright">&copy; <span id="footerYear">2026</span> Apex Haul &amp; Junk Removal (Concept Demo Preview).</p>
+        <div class="footer-links" aria-label="Legal and preferences">
+          <a href="./terms.html">Terms of Service</a>
+          <a href="./privacy.html" aria-current="page">Privacy Policy</a>
+          <button type="button" class="footer-pref-btn js-open-cookie-prefs">Cookie &amp; Cache Preferences</button>
+        </div>
+      </div>
+      <div class="container">
+        <p class="footer-disclaimer">Placeholder showcase site for demonstration purposes. Final junk removal pricing is confirmed on-site prior to loading; hazardous waste (liquid paint, fuel, propane, asbestos, medical waste) is not accepted.</p>
+      </div>
+    </div>
+  </footer>
+
+  <dialog id="calendarBookingModal" class="calendar-modal" aria-labelledby="calendarModalTitle">
+    <div class="calendar-modal-box">
+      <div class="calendar-modal-head">
+        <h2 id="calendarModalTitle">Book a Call</h2>
+        <div class="calendar-modal-actions">
+          <a class="calendar-newtab-link" href="https://calendar.app.google/Q2oPX485GmtjhGrF7" target="_blank" rel="noopener noreferrer">Open in New Tab &#8599;</a>
+          <button id="closeCalendarModalBtn" class="calendar-modal-close" type="button" aria-label="Close booking calendar">&times;</button>
+        </div>
+      </div>
+      <div class="calendar-modal-body">
+        <iframe id="calendarIframe" data-src="https://calendar.google.com/calendar/appointments/schedules/AcZssZ2XO7GI3LntbHEulO68_33mlqqtU74pimPQ8VeTuUrTK0xz6ShaPnKzOOGsl75nATmoC44oPDFs?gv=true" title="Book a Call with Noel Ayala" width="100%" height="620" loading="lazy"></iframe>
+      </div>
+    </div>
+  </dialog>
+
+  <aside id="cookieConsentBanner" class="cookie-banner" role="region" aria-label="Cookie and local cache consent" hidden>
+    <div class="container cookie-inner">
+      <p>This preview uses essential browser cache and local storage to remember your style choices and privacy preferences. See our <a href="./privacy.html">Privacy Policy</a>.</p>
+      <div class="cookie-actions">
+        <button id="cookieEssentialBtn" class="cookie-btn cookie-btn-outline" type="button">Essential Cache Only</button>
+        <button id="cookieAcceptBtn" class="cookie-btn cookie-btn-solid" type="button">Accept All</button>
+      </div>
+    </div>
+  </aside>
+
+  <script src="./app.js?v=2.0.0"></script>
 </body>
 </html>
