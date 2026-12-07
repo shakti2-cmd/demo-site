@@ -619,7 +619,7 @@ a {
    ========================================================================== */
 .work-grid {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 26px;
 }
 
@@ -3822,13 +3822,18 @@ a {
 
 /* Responsive Breakpoints (1440px -> 980px -> 768px -> 390px) */
 @media (max-width: 1060px) {
-  .work-grid,
   .rate-grid {
     grid-template-columns: 1fr;
   }
 
   .work-desktop-frame {
     width: 88%;
+  }
+}
+
+@media (max-width: 767px) {
+  .work-grid {
+    grid-template-columns: 1fr;
   }
 }
 
@@ -6864,17 +6869,7 @@ a {
   gap: 0.45rem;
 }
 
-/* v0.163.0: Apex Haul & Junk Removal Showcase Card & #apexHaulGuidedModal */
-.work-thumb-visual--apex {
-  background: #0F172A;
-  padding: 0.35rem;
-}
-.work-thumb-visual--apex img {
-  width: 100%;
-  height: auto;
-  border-radius: 6px;
-  display: block;
-}
+/* v0.163.0: #apexHaulGuidedModal */
 
 .apex-guided-modal {
   position: fixed;
