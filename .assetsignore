@@ -19,3 +19,7 @@ clients/*/_brief/inspiration/**
 */lead-photos/**
 clients/*/lead-photos
 clients/*/lead-photos/**
+.clasp.json
+**/.clasp.json
+.clasprc.json
+**/.clasprc.json

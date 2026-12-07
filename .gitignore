@@ -3,3 +3,5 @@ clients/**/_brief/**/*.mp4
 *.gsheet
 *.gdoc
 *.gslides
+.clasp.json
+.clasprc.json
