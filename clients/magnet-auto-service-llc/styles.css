@@ -790,13 +790,13 @@ select:focus-visible {
   width: 100%;
   height: 100%;
   object-fit: cover;
-  opacity: 0.42;
+  opacity: 0.95;
 }
 .why-overlay {
   position: absolute;
   inset: 0;
   z-index: 1;
-  background: linear-gradient(180deg, rgba(23, 25, 29, 0.85) 0%, rgba(23, 25, 29, 0.92) 100%);
+  background: rgba(23, 25, 29, 0.20);
 }
 .why-inner {
   position: relative;
@@ -814,6 +814,7 @@ select:focus-visible {
   font-style: italic;
   font-size: clamp(1.9rem, 3.3vw, 2.5rem);
   color: var(--white);
+  text-shadow: 0 2px 8px rgba(0, 0, 0, 0.85), 0 1px 2px rgba(0, 0, 0, 0.95);
 }
 .why-grid {
   display: grid;
@@ -851,26 +852,40 @@ select:focus-visible {
   font-size: 0.82rem;
   letter-spacing: 0.14em;
   color: var(--brand-yellow);
+  text-shadow: 0 2px 8px rgba(0, 0, 0, 0.85), 0 1px 2px rgba(0, 0, 0, 0.95);
 }
 .why-col h3 {
   font-size: 1.15rem;
   margin-bottom: 6px;
+  text-shadow: 0 2px 8px rgba(0, 0, 0, 0.85), 0 1px 2px rgba(0, 0, 0, 0.95);
 }
 .why-col p:last-child {
   margin: 0;
   font-size: 0.92rem;
-  color: #D5D8DF;
+  color: #F3F4F6;
+  text-shadow: 0 2px 8px rgba(0, 0, 0, 0.85), 0 1px 2px rgba(0, 0, 0, 0.95);
 }
 
 /* Section 07: Appointment Scheduling */
 .appointment-section {
+  position: relative;
   padding: 58px 0;
-  background: linear-gradient(135deg, var(--brand-red) 0%, var(--brand-red-dark) 100%);
+  background: var(--brand-red-dark) url("./assets/bg1.webp?v=1.0.1") center / cover no-repeat;
   color: var(--white);
   border-top: 4px solid var(--brand-yellow);
   border-bottom: 4px solid var(--brand-yellow);
+  overflow: hidden;
+}
+.appointment-section::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: rgba(23, 25, 29, 0.42);
+  pointer-events: none;
 }
 .appointment-wrap {
+  position: relative;
+  z-index: 1;
   display: grid;
   grid-template-columns: 0.9fr 1.6fr;
   gap: 28px;
@@ -1109,11 +1124,11 @@ select:focus-visible {
   border-bottom: 1px solid rgba(255, 255, 255, 0.12);
 }
 .footer-brand img {
-  height: 46px;
+  height: 54px;
   width: auto;
-  background: var(--white);
-  padding: 4px 10px;
-  border-radius: 6px;
+  background: transparent;
+  padding: 0;
+  border-radius: 0;
 }
 .footer-nav {
   display: flex;
@@ -1304,6 +1319,18 @@ select:focus-visible {
   .hero {
     min-height: 490px;
     padding: 42px 0 52px;
+  }
+  .hero::before {
+    display: none;
+  }
+  .customizer-drawer {
+    top: auto;
+    bottom: 72px;
+    transform: none;
+  }
+  .customizer-toggle {
+    padding: 8px 10px;
+    font-size: 0.72rem;
   }
   .hero-bg img {
     object-position: 68% center;
