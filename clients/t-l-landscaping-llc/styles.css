@@ -410,8 +410,8 @@ footer {
   height: 48px;
   pointer-events: none;
   z-index: 3;
-  -webkit-mask-image: url("./assets/edge-rough-divider.webp?v=1.1.1");
-  mask-image: url("./assets/edge-rough-divider.webp?v=1.1.1");
+  -webkit-mask-image: url("./assets/edge-rough-divider.webp?v=1.1.2");
+  mask-image: url("./assets/edge-rough-divider.webp?v=1.1.2");
   -webkit-mask-size: 100% 100%;
   mask-size: 100% 100%;
   -webkit-mask-repeat: no-repeat;
@@ -420,7 +420,7 @@ footer {
 
 .rough-edge-to-paper {
   background-color: var(--parchment);
-  background-image: url("./assets/paper-cream.webp?v=1.1.1");
+  background-image: url("./assets/paper-cream.webp?v=1.1.2");
   background-repeat: no-repeat;
   background-size: cover;
   background-position: center bottom;
@@ -432,7 +432,7 @@ footer {
 
 .rough-edge-to-cream {
   background-color: var(--cream);
-  background-image: linear-gradient(rgba(252, 250, 244, 0.56), rgba(252, 250, 244, 0.56)), url("./assets/paper-cream.webp?v=1.1.1");
+  background-image: linear-gradient(rgba(252, 250, 244, 0.56), rgba(252, 250, 244, 0.56)), url("./assets/paper-cream.webp?v=1.1.2");
   background-repeat: no-repeat;
   background-size: cover;
   background-position: center bottom;
@@ -448,8 +448,8 @@ footer {
   pointer-events: none;
   z-index: 3;
   background-color: var(--forest-deep);
-  -webkit-mask-image: url("./assets/grass-edge.webp?v=1.1.1");
-  mask-image: url("./assets/grass-edge.webp?v=1.1.1");
+  -webkit-mask-image: url("./assets/grass-edge.webp?v=1.1.2");
+  mask-image: url("./assets/grass-edge.webp?v=1.1.2");
   -webkit-mask-size: 100% 100%;
   mask-size: 100% 100%;
   -webkit-mask-repeat: no-repeat;
@@ -487,7 +487,7 @@ footer {
 /* Section 03 — About / Brand Introduction */
 .about-section {
   background-color: var(--parchment);
-  background-image: url("./assets/paper-cream.webp?v=1.1.1");
+  background-image: url("./assets/paper-cream.webp?v=1.1.2");
   background-repeat: no-repeat;
   background-size: cover;
   background-position: center;
@@ -526,8 +526,8 @@ footer {
   position: relative;
   width: 100%;
   overflow: hidden;
-  -webkit-mask-image: url("./assets/brush-mask-photo.webp?v=1.1.1");
-  mask-image: url("./assets/brush-mask-photo.webp?v=1.1.1");
+  -webkit-mask-image: url("./assets/brush-mask-photo.webp?v=1.1.2");
+  mask-image: url("./assets/brush-mask-photo.webp?v=1.1.2");
   -webkit-mask-size: 100% 100%;
   mask-size: 100% 100%;
   -webkit-mask-repeat: no-repeat;
@@ -579,7 +579,7 @@ footer {
   content: "";
   position: absolute;
   inset: 0;
-  background-image: url("./assets/paper-cream.webp?v=1.1.1");
+  background-image: url("./assets/paper-cream.webp?v=1.1.2");
   background-repeat: no-repeat;
   background-size: cover;
   background-position: center;
@@ -713,7 +713,7 @@ footer {
 /* Section 05 — Project Gallery */
 .gallery-section {
   background-color: var(--cream);
-  background-image: linear-gradient(rgba(252, 250, 244, 0.56), rgba(252, 250, 244, 0.56)), url("./assets/paper-cream.webp?v=1.1.1");
+  background-image: linear-gradient(rgba(252, 250, 244, 0.56), rgba(252, 250, 244, 0.56)), url("./assets/paper-cream.webp?v=1.1.2");
   background-repeat: no-repeat;
   background-size: cover;
   background-position: center;
@@ -863,7 +863,7 @@ footer {
 /* Section 06 — Special Offer & Contact Form */
 .offer-contact-section {
   background-color: var(--parchment);
-  background-image: url("./assets/paper-cream.webp?v=1.1.1");
+  background-image: url("./assets/paper-cream.webp?v=1.1.2");
   background-repeat: no-repeat;
   background-size: cover;
   background-position: center;
@@ -1334,7 +1334,7 @@ footer {
 .legal-page {
   padding: 2.8rem 0 3.8rem;
   background-color: var(--parchment);
-  background-image: url("./assets/paper-cream.webp?v=1.1.1");
+  background-image: url("./assets/paper-cream.webp?v=1.1.2");
   background-repeat: no-repeat;
   background-size: cover;
   background-position: center;
