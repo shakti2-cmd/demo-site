@@ -151,17 +151,21 @@ footer {
   position: sticky;
   top: 0;
   z-index: 42;
-  transition: background-color 0.25s ease, box-shadow 0.25s ease, border-color 0.25s ease;
+  --header-progress: 0;
+  transition: background-color 0.22s ease, box-shadow 0.22s ease, border-color 0.22s ease;
 }
 
 .site-header-overlay {
   margin-bottom: -78px;
-  background: linear-gradient(180deg, rgba(16, 47, 34, 0.88) 0%, rgba(16, 47, 34, 0.35) 100%);
-  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+  background: transparent;
+  background: color-mix(in srgb, var(--forest-deep) calc(var(--header-progress, 0) * 100%), transparent);
+  border-bottom: 1px solid rgba(245, 197, 44, calc(var(--header-progress, 0) * 0.22));
+  box-shadow: 0 8px 24px rgba(0, 0, 0, calc(var(--header-progress, 0) * 0.24));
 }
 
 .site-header-solid,
-.site-header.is-scrolled {
+.site-header.is-scrolled,
+.site-header.is-menu-open {
   background: var(--forest-deep);
   border-bottom: 1px solid rgba(245, 197, 44, 0.22);
   box-shadow: 0 8px 24px rgba(0, 0, 0, 0.24);
@@ -175,6 +179,11 @@ footer {
   min-height: 78px;
 }
 
+.site-header-overlay .nav-wrap {
+  min-height: calc(78px - 12px * var(--header-progress, 0));
+  transition: min-height 0.18s ease;
+}
+
 .brand-logo-link {
   display: inline-flex;
   align-items: center;
@@ -182,9 +191,14 @@ footer {
 }
 
 .brand-logo {
-  height: 52px;
+  height: 54px;
   width: auto;
   object-fit: contain;
+}
+
+.site-header-overlay .brand-logo {
+  height: calc(54px - 8px * var(--header-progress, 0));
+  transition: height 0.18s ease;
 }
 
 .primary-nav {
@@ -291,11 +305,11 @@ footer {
 /* Section 02 — Hero Section */
 .hero-section {
   position: relative;
-  min-height: 610px;
+  min-height: 600px;
   display: flex;
   align-items: center;
   background: var(--forest-deep);
-  padding: 108px 0 76px;
+  padding: 112px 0 76px;
   overflow: hidden;
 }
 
@@ -314,13 +328,20 @@ footer {
 .hero-gradient {
   position: absolute;
   inset: 0;
-  background: linear-gradient(
-    90deg,
-    rgba(16, 47, 34, 0.92) 0%,
-    rgba(16, 47, 34, 0.82) 38%,
-    rgba(16, 47, 34, 0.52) 60%,
-    rgba(16, 47, 34, 0.18) 100%
-  );
+  background:
+    linear-gradient(
+      180deg,
+      rgba(16, 47, 34, 0.72) 0%,
+      rgba(16, 47, 34, 0.34) 18%,
+      rgba(16, 47, 34, 0) 40%
+    ),
+    linear-gradient(
+      90deg,
+      rgba(16, 47, 34, 0.92) 0%,
+      rgba(16, 47, 34, 0.82) 38%,
+      rgba(16, 47, 34, 0.52) 60%,
+      rgba(16, 47, 34, 0.18) 100%
+    );
 }
 
 .hero-content-wrap {
@@ -331,25 +352,6 @@ footer {
 .hero-copy {
   max-width: 600px;
   color: var(--cream);
-}
-
-.hero-kicker {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.75rem;
-  font-size: 0.78rem;
-  font-weight: 700;
-  letter-spacing: 0.2em;
-  text-transform: uppercase;
-  color: rgba(252, 250, 244, 0.88);
-  margin-bottom: 0.85rem;
-}
-
-.hero-kicker::after {
-  content: "";
-  width: 44px;
-  height: 1.5px;
-  background: var(--orange);
 }
 
 .hero-copy h1 {
@@ -1334,23 +1336,30 @@ footer {
   }
 
   .site-header-overlay {
-    margin-bottom: 0;
-    background: var(--forest-deep);
+    margin-bottom: -68px;
   }
 
   .hero-section {
     min-height: 500px;
-    padding: 3.4rem 0 4.5rem;
+    padding: 96px 0 4.5rem;
   }
 
   .nav-wrap {
     flex-wrap: wrap;
-    padding: 0.5rem 0;
+    padding: 0.45rem 0;
     min-height: 68px;
+  }
+
+  .site-header-overlay .nav-wrap {
+    min-height: calc(68px - 10px * var(--header-progress, 0));
   }
 
   .brand-logo {
     height: 44px;
+  }
+
+  .site-header-overlay .brand-logo {
+    height: calc(44px - 6px * var(--header-progress, 0));
   }
 
   .primary-nav {

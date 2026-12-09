@@ -36,6 +36,7 @@
   function setMobileMenu(open) {
     if (!primaryNav || !menuBtn) return;
     primaryNav.classList.toggle("is-open", open);
+    if (siteHeader) siteHeader.classList.toggle("is-menu-open", open);
     menuBtn.setAttribute("aria-expanded", String(open));
     document.body.classList.toggle("nav-locked", open);
   }
@@ -49,16 +50,29 @@
     });
   }
 
+  let scrollTicking = false;
   function handleScrollUI() {
+    scrollTicking = false;
     const y = window.scrollY || window.pageYOffset;
     if (siteHeader && siteHeader.classList.contains("site-header-overlay")) {
-      siteHeader.classList.toggle("is-scrolled", y > 40);
+      const progress = Math.min(1, Math.max(0, y / 140));
+      siteHeader.style.setProperty("--header-progress", progress.toFixed(3));
+      siteHeader.classList.toggle("is-scrolled", progress >= 0.85);
     }
     if (backToTopBtn) {
       backToTopBtn.hidden = y < 480;
     }
   }
-  window.addEventListener("scroll", handleScrollUI, { passive: true });
+  window.addEventListener(
+    "scroll",
+    () => {
+      if (!scrollTicking) {
+        scrollTicking = true;
+        window.requestAnimationFrame(handleScrollUI);
+      }
+    },
+    { passive: true }
+  );
   handleScrollUI();
 
   if (backToTopBtn) {
