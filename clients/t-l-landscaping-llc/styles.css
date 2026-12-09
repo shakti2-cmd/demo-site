@@ -400,36 +400,39 @@ footer {
   color: var(--gold);
 }
 
-/* Organic Section Transitions */
-.organic-edge {
+/* Rough Dry-Brush Section Dividers */
+.rough-edge {
   position: absolute;
   left: 0;
   right: 0;
-  width: 100%;
-  height: 36px;
-  display: block;
+  bottom: -2px;
+  height: 46px;
   pointer-events: none;
   z-index: 3;
+  -webkit-mask-image: url("./assets/edge-rough-divider.webp?v=1.1.0");
+  mask-image: url("./assets/edge-rough-divider.webp?v=1.1.0");
+  -webkit-mask-size: 100% 100%;
+  mask-size: 100% 100%;
+  -webkit-mask-repeat: no-repeat;
+  mask-repeat: no-repeat;
 }
 
-.organic-edge-bottom {
-  bottom: -1px;
+.rough-edge-to-paper {
+  background-color: var(--parchment);
+  background-image: url("./assets/paper-texture-cream.webp?v=1.1.0");
+  background-repeat: repeat;
+  background-size: 380px 380px;
 }
 
-.hero-section .organic-edge path {
-  fill: var(--parchment);
+.rough-edge-to-forest {
+  background-color: var(--forest-deep);
 }
 
-.about-section .organic-edge path {
-  fill: var(--forest-deep);
-}
-
-.services-section .organic-edge path {
-  fill: var(--cream);
-}
-
-.gallery-section .organic-edge path {
-  fill: var(--parchment);
+.rough-edge-to-cream {
+  background-color: var(--cream);
+  background-image: linear-gradient(rgba(252, 250, 244, 0.52), rgba(252, 250, 244, 0.52)), url("./assets/paper-texture-cream.webp?v=1.1.0");
+  background-repeat: repeat;
+  background-size: 380px 380px;
 }
 
 .grass-border-svg {
@@ -453,11 +456,17 @@ footer {
   padding: 4.2rem 0 4.8rem;
 }
 
-.accent-rule {
-  width: 68px;
-  height: 3px;
-  background: var(--orange);
-  margin: 0.85rem 0 1.2rem;
+.accent-brush-stroke {
+  display: block;
+  width: 150px;
+  height: auto;
+  margin: 0.8rem 0 1.25rem;
+  pointer-events: none;
+}
+
+.accent-brush-sm {
+  width: 118px;
+  margin: 0.55rem 0 0;
 }
 
 .section-eyebrow {
@@ -471,22 +480,28 @@ footer {
 
 /* Section 03 — About / Brand Introduction */
 .about-section {
-  background: var(--parchment);
-  background-image: radial-gradient(rgba(119, 118, 110, 0.08) 1px, transparent 0);
-  background-size: 22px 22px;
-  padding-bottom: 6.5rem;
+  background-color: var(--parchment);
+  background-image: url("./assets/paper-texture-cream.webp?v=1.1.0");
+  background-repeat: repeat;
+  background-size: 380px 380px;
+  padding-bottom: 7.4rem;
+  overflow: hidden;
 }
 
 .about-grid {
+  position: relative;
+  z-index: 2;
   display: grid;
-  grid-template-columns: 1fr 1.08fr;
+  grid-template-columns: 1fr 1.1fr;
   gap: 3rem;
   align-items: center;
 }
 
 .about-copy h2 {
-  font-size: clamp(1.9rem, 3.2vw, 2.65rem);
+  font-size: clamp(2.25rem, 4.1vw, 3.25rem);
   font-weight: 800;
+  line-height: 1.04;
+  letter-spacing: -0.02em;
 }
 
 .about-copy p {
@@ -499,61 +514,80 @@ footer {
   position: relative;
 }
 
-.about-organic-frame {
+.about-brush-frame {
+  position: relative;
   overflow: hidden;
-  border-radius: 36% 64% 52% 48% / 44% 38% 62% 56%;
-  border: 4px solid rgba(252, 250, 244, 0.85);
-  box-shadow: 0 18px 40px rgba(16, 47, 34, 0.16);
-  background: var(--evergreen);
+  -webkit-mask-image: url("./assets/brush-mask-photo.webp?v=1.1.0");
+  mask-image: url("./assets/brush-mask-photo.webp?v=1.1.0");
+  -webkit-mask-size: 100% 100%;
+  mask-size: 100% 100%;
+  -webkit-mask-repeat: no-repeat;
+  mask-repeat: no-repeat;
 }
 
-.about-organic-frame img {
+.about-brush-frame img {
   width: 100%;
-  aspect-ratio: 16 / 10;
+  aspect-ratio: 960 / 489;
   object-fit: cover;
   transition: transform 0.35s ease;
 }
 
-.about-organic-frame:hover img {
+.about-brush-frame:hover img {
   transform: scale(1.04);
 }
 
-.about-illustrations {
-  position: relative;
-  width: min(1180px, 92vw);
-  margin: 1.4rem auto -3.2rem;
-  display: flex;
-  justify-content: space-between;
-  align-items: flex-end;
+.sketch-corner {
+  position: absolute;
+  bottom: 24px;
+  z-index: 1;
+  height: auto;
   pointer-events: none;
-  opacity: 0.72;
+  mix-blend-mode: multiply;
+  opacity: 0.84;
 }
 
-.illus-stones {
-  width: 220px;
-  height: auto;
+.sketch-bricks {
+  left: 0;
+  width: clamp(185px, 22vw, 305px);
 }
 
-.illus-mountains {
-  width: 300px;
-  height: auto;
+.sketch-mountains {
+  right: 0;
+  width: clamp(225px, 28vw, 390px);
 }
 
 /* Section 04 — Our Services */
 .services-section {
-  background: var(--forest-deep);
-  background-image: radial-gradient(rgba(252, 250, 244, 0.04) 1px, transparent 0);
-  background-size: 20px 20px;
+  position: relative;
+  background-color: var(--forest-deep);
   color: var(--cream);
   padding-top: 3.6rem;
   padding-bottom: 5.5rem;
+  overflow: hidden;
+}
+
+.services-section::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background-image: url("./assets/paper-texture-cream.webp?v=1.1.0");
+  background-repeat: repeat;
+  background-size: 380px 380px;
+  opacity: 0.06;
+  mix-blend-mode: overlay;
+  pointer-events: none;
+}
+
+.services-section > .container {
+  position: relative;
+  z-index: 2;
 }
 
 .heading-flanked {
   display: flex;
   align-items: center;
   justify-content: center;
-  gap: 1.25rem;
+  gap: 1.15rem;
   margin-bottom: 2.5rem;
   text-align: center;
 }
@@ -564,11 +598,15 @@ footer {
   font-weight: 800;
 }
 
-.flank-line {
-  flex: 1;
-  max-width: 120px;
-  height: 2px;
-  background: var(--orange);
+.flank-brush {
+  width: clamp(64px, 11vw, 130px);
+  height: auto;
+  flex-shrink: 0;
+  pointer-events: none;
+}
+
+.flank-brush-flip {
+  transform: scaleX(-1);
 }
 
 .services-grid {
@@ -664,7 +702,10 @@ footer {
 
 /* Section 05 — Project Gallery */
 .gallery-section {
-  background: var(--cream);
+  background-color: var(--cream);
+  background-image: linear-gradient(rgba(252, 250, 244, 0.55), rgba(252, 250, 244, 0.55)), url("./assets/paper-texture-cream.webp?v=1.1.0");
+  background-repeat: repeat;
+  background-size: 380px 380px;
   padding-bottom: 5.5rem;
 }
 
@@ -809,9 +850,10 @@ footer {
 
 /* Section 06 — Special Offer & Contact Form */
 .offer-contact-section {
-  background: var(--parchment);
-  background-image: radial-gradient(rgba(119, 118, 110, 0.08) 1px, transparent 0);
-  background-size: 22px 22px;
+  background-color: var(--parchment);
+  background-image: url("./assets/paper-texture-cream.webp?v=1.1.0");
+  background-repeat: repeat;
+  background-size: 380px 380px;
   padding-bottom: 5.5rem;
 }
 
@@ -909,6 +951,10 @@ footer {
 .form-card h3 {
   font-size: 1.45rem;
   font-weight: 800;
+  margin-bottom: 0.2rem;
+}
+
+.form-card .accent-brush-sm {
   margin-bottom: 1.1rem;
 }
 
@@ -1258,7 +1304,10 @@ footer {
 
 .legal-page {
   padding: 2.8rem 0 3.8rem;
-  background: var(--parchment);
+  background-color: var(--parchment);
+  background-image: url("./assets/paper-texture-cream.webp?v=1.1.0");
+  background-repeat: repeat;
+  background-size: 380px 380px;
 }
 
 .legal-card {
@@ -1425,8 +1474,22 @@ footer {
     text-align: center;
   }
 
-  .about-illustrations {
-    display: none;
+  .about-section {
+    padding-bottom: 8.6rem;
+  }
+
+  .sketch-bricks {
+    width: 44vw;
+    max-width: 210px;
+    bottom: 22px;
+    opacity: 0.68;
+  }
+
+  .sketch-mountains {
+    width: 50vw;
+    max-width: 240px;
+    bottom: 22px;
+    opacity: 0.68;
   }
 }
 
@@ -1453,7 +1516,7 @@ footer {
     gap: 1rem 1.4rem;
   }
 
-  .flank-line {
-    max-width: 34px;
+  .flank-brush {
+    width: 48px;
   }
 }
