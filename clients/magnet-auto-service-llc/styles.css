@@ -39,10 +39,6 @@ body {
   overflow-x: clip;
 }
 
-body.nav-locked {
-  overflow: hidden;
-}
-
 img {
   display: block;
   max-width: 100%;
@@ -152,7 +148,7 @@ select:focus-visible {
 .site-header {
   position: sticky;
   top: 0;
-  z-index: 90;
+  z-index: 100;
   background: var(--white);
   border-bottom: 1px solid #E4E6EB;
   transition: box-shadow 0.2s ease;
@@ -161,6 +157,8 @@ select:focus-visible {
   box-shadow: 0 10px 26px rgba(23, 25, 29, 0.12);
 }
 .nav-wrap {
+  position: relative;
+  z-index: 101;
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -219,9 +217,14 @@ select:focus-visible {
 }
 .menu-toggle {
   display: none;
+  position: relative;
+  z-index: 102;
   align-items: center;
+  justify-content: center;
   gap: 8px;
-  padding: 8px 12px;
+  min-height: 44px;
+  min-width: 44px;
+  padding: 8px 14px;
   border: 1.5px solid var(--metallic);
   border-radius: 6px;
   background: var(--white);
@@ -229,6 +232,12 @@ select:focus-visible {
   font-weight: 700;
   font-size: 0.9rem;
   cursor: pointer;
+  flex-shrink: 0;
+  -webkit-tap-highlight-color: transparent;
+}
+.menu-toggle[aria-expanded="true"] {
+  border-color: var(--brand-red);
+  color: var(--brand-red);
 }
 .menu-bars {
   display: flex;
@@ -239,8 +248,18 @@ select:focus-visible {
 .menu-bars span {
   display: block;
   height: 2px;
-  background: var(--carbon);
+  background: currentColor;
   border-radius: 2px;
+  transition: transform 0.18s ease, opacity 0.18s ease;
+}
+.menu-toggle[aria-expanded="true"] .menu-bars span:nth-child(1) {
+  transform: translateY(6px) rotate(45deg);
+}
+.menu-toggle[aria-expanded="true"] .menu-bars span:nth-child(2) {
+  opacity: 0;
+}
+.menu-toggle[aria-expanded="true"] .menu-bars span:nth-child(3) {
+  transform: translateY(-6px) rotate(-45deg);
 }
 
 /* Section 02: Hero */
@@ -407,12 +426,14 @@ select:focus-visible {
   margin-bottom: 18px;
 }
 .services-row-bottom {
-  grid-template-columns: repeat(4, minmax(0, 1fr));
+  grid-template-columns: repeat(2, minmax(0, 1fr));
 }
 .service-card {
   position: relative;
   display: flex;
-  flex-direction: column;
+  flex-direction: row;
+  align-items: center;
+  gap: 16px;
   background: var(--white);
   border: 1px solid #DCDFE5;
   border-top: 4px solid var(--brand-red);
@@ -420,6 +441,7 @@ select:focus-visible {
   padding: 20px;
   box-shadow: 0 8px 22px rgba(23, 25, 29, 0.06);
   transition: transform 0.18s ease, box-shadow 0.18s ease, border-color 0.18s ease;
+  -webkit-tap-highlight-color: transparent;
 }
 .service-card::after {
   content: "";
@@ -437,33 +459,19 @@ select:focus-visible {
   box-shadow: 0 14px 30px rgba(23, 25, 29, 0.12);
   border-color: var(--brand-red);
 }
-.service-card-lg {
-  flex-direction: row;
-  align-items: flex-start;
-  gap: 16px;
-}
-.service-card-sm {
-  gap: 12px;
-}
 .service-badge {
   width: 68px;
   height: 68px;
   flex-shrink: 0;
-  border-radius: 10px;
-  background: #F8F9FB;
+  background: transparent;
   display: flex;
   align-items: center;
   justify-content: center;
-  padding: 4px;
-  transition: background-color 0.18s ease, transform 0.18s ease;
-}
-.service-card:hover .service-badge {
-  background: var(--brand-red);
-  transform: scale(1.04);
+  padding: 0;
 }
 .service-badge img {
-  width: 60px;
-  height: 60px;
+  width: 64px;
+  height: 64px;
   object-fit: contain;
 }
 .service-body {
@@ -1013,15 +1021,14 @@ select:focus-visible {
 }
 .contact-grid {
   display: grid;
-  grid-template-columns: 1.2fr 1fr;
+  grid-template-columns: 1fr;
   gap: 28px;
-  align-items: stretch;
 }
 .contact-cards {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 18px;
-  align-items: start;
+  align-items: stretch;
 }
 .contact-item {
   display: flex;
@@ -1080,16 +1087,16 @@ select:focus-visible {
 }
 .map-card {
   position: relative;
-  border-radius: 10px;
+  border-radius: 12px;
   overflow: hidden;
   border: 1px solid #D5D9E0;
-  min-height: 250px;
+  min-height: 340px;
   display: flex;
   flex-direction: column;
 }
 .map-card iframe {
   width: 100%;
-  height: 220px;
+  height: 300px;
   border: 0;
   flex: 1;
 }
@@ -1297,6 +1304,7 @@ select:focus-visible {
     top: 100%;
     left: 0;
     right: 0;
+    z-index: 100;
     flex-direction: column;
     align-items: stretch;
     gap: 4px;
@@ -1353,8 +1361,11 @@ select:focus-visible {
   .field-wide {
     grid-column: span 1;
   }
-  .service-card-lg {
-    flex-direction: column;
+  .map-card {
+    min-height: 290px;
+  }
+  .map-card iframe {
+    height: 250px;
   }
   .why-col {
     border-bottom: 1px solid rgba(255, 196, 0, 0.35);

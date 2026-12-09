@@ -41,21 +41,34 @@
     window.addEventListener("scroll", syncHeaderShadow, { passive: true });
   }
 
-  // Mobile navigation with body scroll lock
+  // Mobile navigation toggle with label swap, outside-tap & Escape dismissal
   const menuBtn = document.getElementById("mobileMenuBtn");
   const nav = document.getElementById("primaryNav");
+  const menuLabel = menuBtn ? menuBtn.querySelector(".menu-label") : null;
   function setMenuOpen(open) {
     if (!menuBtn || !nav) return;
     nav.classList.toggle("is-open", open);
     menuBtn.setAttribute("aria-expanded", String(open));
-    document.body.classList.toggle("nav-locked", open);
+    if (menuLabel) menuLabel.textContent = open ? "Close" : "Menu";
   }
   if (menuBtn && nav) {
-    menuBtn.addEventListener("click", () => {
+    menuBtn.addEventListener("click", (e) => {
+      e.stopPropagation();
       setMenuOpen(!nav.classList.contains("is-open"));
     });
     nav.querySelectorAll("a").forEach((link) => {
       link.addEventListener("click", () => setMenuOpen(false));
+    });
+    document.addEventListener("click", (e) => {
+      if (nav.classList.contains("is-open") && header && !header.contains(e.target)) {
+        setMenuOpen(false);
+      }
+    });
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "Escape" && nav.classList.contains("is-open")) {
+        setMenuOpen(false);
+        menuBtn.focus();
+      }
     });
     window.addEventListener("resize", () => {
       if (window.innerWidth >= 768 && nav.classList.contains("is-open")) setMenuOpen(false);
