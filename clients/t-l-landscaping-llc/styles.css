@@ -403,14 +403,15 @@ footer {
 /* Rough Dry-Brush Section Dividers */
 .rough-edge {
   position: absolute;
-  left: 0;
-  right: 0;
+  left: -3%;
+  right: -3%;
+  width: 106%;
   bottom: -2px;
-  height: 46px;
+  height: 48px;
   pointer-events: none;
   z-index: 3;
-  -webkit-mask-image: url("./assets/edge-rough-divider.webp?v=1.1.0");
-  mask-image: url("./assets/edge-rough-divider.webp?v=1.1.0");
+  -webkit-mask-image: url("./assets/edge-rough-divider.webp?v=1.1.1");
+  mask-image: url("./assets/edge-rough-divider.webp?v=1.1.1");
   -webkit-mask-size: 100% 100%;
   mask-size: 100% 100%;
   -webkit-mask-repeat: no-repeat;
@@ -419,9 +420,10 @@ footer {
 
 .rough-edge-to-paper {
   background-color: var(--parchment);
-  background-image: url("./assets/paper-texture-cream.webp?v=1.1.0");
-  background-repeat: repeat;
-  background-size: 380px 380px;
+  background-image: url("./assets/paper-cream.webp?v=1.1.1");
+  background-repeat: no-repeat;
+  background-size: cover;
+  background-position: center bottom;
 }
 
 .rough-edge-to-forest {
@@ -430,24 +432,28 @@ footer {
 
 .rough-edge-to-cream {
   background-color: var(--cream);
-  background-image: linear-gradient(rgba(252, 250, 244, 0.52), rgba(252, 250, 244, 0.52)), url("./assets/paper-texture-cream.webp?v=1.1.0");
-  background-repeat: repeat;
-  background-size: 380px 380px;
+  background-image: linear-gradient(rgba(252, 250, 244, 0.56), rgba(252, 250, 244, 0.56)), url("./assets/paper-cream.webp?v=1.1.1");
+  background-repeat: no-repeat;
+  background-size: cover;
+  background-position: center bottom;
 }
 
-.grass-border-svg {
+.grass-edge-band {
   position: absolute;
-  left: 0;
-  right: 0;
-  bottom: -1px;
-  width: 100%;
-  height: 28px;
-  display: block;
+  left: -2%;
+  right: -2%;
+  width: 104%;
+  bottom: -2px;
+  height: 44px;
   pointer-events: none;
-}
-
-.grass-border-svg path {
-  fill: var(--forest-deep);
+  z-index: 3;
+  background-color: var(--forest-deep);
+  -webkit-mask-image: url("./assets/grass-edge.webp?v=1.1.1");
+  mask-image: url("./assets/grass-edge.webp?v=1.1.1");
+  -webkit-mask-size: 100% 100%;
+  mask-size: 100% 100%;
+  -webkit-mask-repeat: no-repeat;
+  mask-repeat: no-repeat;
 }
 
 /* Shared Section Rhythm */
@@ -481,19 +487,21 @@ footer {
 /* Section 03 — About / Brand Introduction */
 .about-section {
   background-color: var(--parchment);
-  background-image: url("./assets/paper-texture-cream.webp?v=1.1.0");
-  background-repeat: repeat;
-  background-size: 380px 380px;
-  padding-bottom: 7.4rem;
+  background-image: url("./assets/paper-cream.webp?v=1.1.1");
+  background-repeat: no-repeat;
+  background-size: cover;
+  background-position: center;
+  padding-bottom: 9.5rem;
   overflow: hidden;
 }
 
 .about-grid {
   position: relative;
   z-index: 2;
+  width: min(1340px, 95vw);
   display: grid;
-  grid-template-columns: 1fr 1.1fr;
-  gap: 3rem;
+  grid-template-columns: 0.85fr 1.45fr;
+  gap: 2.5rem;
   align-items: center;
 }
 
@@ -516,9 +524,10 @@ footer {
 
 .about-brush-frame {
   position: relative;
+  width: 100%;
   overflow: hidden;
-  -webkit-mask-image: url("./assets/brush-mask-photo.webp?v=1.1.0");
-  mask-image: url("./assets/brush-mask-photo.webp?v=1.1.0");
+  -webkit-mask-image: url("./assets/brush-mask-photo.webp?v=1.1.1");
+  mask-image: url("./assets/brush-mask-photo.webp?v=1.1.1");
   -webkit-mask-size: 100% 100%;
   mask-size: 100% 100%;
   -webkit-mask-repeat: no-repeat;
@@ -570,9 +579,10 @@ footer {
   content: "";
   position: absolute;
   inset: 0;
-  background-image: url("./assets/paper-texture-cream.webp?v=1.1.0");
-  background-repeat: repeat;
-  background-size: 380px 380px;
+  background-image: url("./assets/paper-cream.webp?v=1.1.1");
+  background-repeat: no-repeat;
+  background-size: cover;
+  background-position: center;
   opacity: 0.06;
   mix-blend-mode: overlay;
   pointer-events: none;
@@ -703,10 +713,12 @@ footer {
 /* Section 05 — Project Gallery */
 .gallery-section {
   background-color: var(--cream);
-  background-image: linear-gradient(rgba(252, 250, 244, 0.55), rgba(252, 250, 244, 0.55)), url("./assets/paper-texture-cream.webp?v=1.1.0");
-  background-repeat: repeat;
-  background-size: 380px 380px;
+  background-image: linear-gradient(rgba(252, 250, 244, 0.56), rgba(252, 250, 244, 0.56)), url("./assets/paper-cream.webp?v=1.1.1");
+  background-repeat: no-repeat;
+  background-size: cover;
+  background-position: center;
   padding-bottom: 5.5rem;
+  overflow: hidden;
 }
 
 .gallery-header {
@@ -851,13 +863,17 @@ footer {
 /* Section 06 — Special Offer & Contact Form */
 .offer-contact-section {
   background-color: var(--parchment);
-  background-image: url("./assets/paper-texture-cream.webp?v=1.1.0");
-  background-repeat: repeat;
-  background-size: 380px 380px;
-  padding-bottom: 5.5rem;
+  background-image: url("./assets/paper-cream.webp?v=1.1.1");
+  background-repeat: no-repeat;
+  background-size: cover;
+  background-position: center;
+  padding-bottom: 6.5rem;
+  overflow: hidden;
 }
 
 .offer-contact-grid {
+  position: relative;
+  z-index: 2;
   display: grid;
   grid-template-columns: 1fr 1.15fr;
   gap: 2.8rem;
@@ -900,7 +916,18 @@ footer {
   margin-bottom: 1.4rem;
 }
 
+.offer-contact-row {
+  position: relative;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 1.25rem;
+}
+
 .direct-contact-list {
+  position: relative;
+  z-index: 2;
   display: grid;
   gap: 0.75rem;
 }
@@ -933,11 +960,13 @@ footer {
   flex-shrink: 0;
 }
 
-.offer-pines-svg {
-  margin-top: 1.6rem;
-  width: 220px;
+.offer-trees-art {
+  width: clamp(210px, 24vw, 310px);
   height: auto;
-  opacity: 0.55;
+  margin-left: auto;
+  pointer-events: none;
+  mix-blend-mode: multiply;
+  opacity: 0.88;
 }
 
 .form-card {
@@ -1305,9 +1334,10 @@ footer {
 .legal-page {
   padding: 2.8rem 0 3.8rem;
   background-color: var(--parchment);
-  background-image: url("./assets/paper-texture-cream.webp?v=1.1.0");
-  background-repeat: repeat;
-  background-size: 380px 380px;
+  background-image: url("./assets/paper-cream.webp?v=1.1.1");
+  background-repeat: no-repeat;
+  background-size: cover;
+  background-position: center;
 }
 
 .legal-card {
@@ -1476,6 +1506,23 @@ footer {
 
   .about-section {
     padding-bottom: 8.6rem;
+  }
+
+  .about-media-wrap {
+    width: calc(100% + 6vw);
+    margin-inline: -3vw;
+  }
+
+  .offer-contact-row {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  .offer-trees-art {
+    width: 195px;
+    margin-left: auto;
+    margin-top: -0.5rem;
+    opacity: 0.72;
   }
 
   .sketch-bricks {
