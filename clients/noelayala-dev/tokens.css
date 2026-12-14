@@ -124,15 +124,15 @@
   --img-hairline: oklch(1 0 0 / 0.1);
   --img-hairline-dark: oklch(1 0 0 / 0.1);
 
-  --accent-primary: #D46545;
-  --accent-hover: #E3795A;
-  --accent-fg: #141413;
+  --accent-primary: #B84729;
+  --accent-hover: #CF5534;
+  --accent-fg: #FAF9F5;
   --accent-text: #E68265;
   --accent-tint: rgba(212, 101, 69, 0.16);
   --accent-tint-border: rgba(212, 101, 69, 0.44);
-  --accent-on-dark: #D46545;
-  --accent-on-dark-hover: #E3795A;
-  --accent-on-dark-fg: #141413;
+  --accent-on-dark: #B84729;
+  --accent-on-dark-hover: #CF5534;
+  --accent-on-dark-fg: #FAF9F5;
 
   --status-success: #52B788;
   --status-success-bg: rgba(82, 183, 136, 0.14);

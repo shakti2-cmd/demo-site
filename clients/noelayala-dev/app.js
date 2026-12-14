@@ -280,11 +280,22 @@
       });
     }
 
-    // Restrained compositor-only scroll reveal (respects prefers-reduced-motion)
+    // Restrained compositor-only scroll reveal (respects prefers-reduced-motion + instant hash jumps)
     var revealEls = document.querySelectorAll('[data-reveal]');
     var prefersReducedMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    function revealInOrAboveViewport() {
+      var vh = window.innerHeight || 900;
+      revealEls.forEach(function (el) {
+        if (el.classList.contains('is-revealed')) return;
+        var rect = el.getBoundingClientRect();
+        if (rect.top <= vh * 1.05) {
+          el.classList.add('is-revealed');
+        }
+      });
+    }
     if (revealEls.length && 'IntersectionObserver' in window && !prefersReducedMotion) {
       root.classList.add('js-reveal');
+      revealInOrAboveViewport();
       var revealObserver = new IntersectionObserver(function (entries) {
         entries.forEach(function (entry) {
           if (entry.isIntersecting) {
@@ -292,9 +303,14 @@
             revealObserver.unobserve(entry.target);
           }
         });
-      }, { rootMargin: '0px 0px -40px 0px', threshold: 0.08 });
+      }, { rootMargin: '0px 0px -20px 0px', threshold: 0.04 });
       revealEls.forEach(function (el) {
-        revealObserver.observe(el);
+        if (!el.classList.contains('is-revealed')) {
+          revealObserver.observe(el);
+        }
+      });
+      window.addEventListener('hashchange', function () {
+        setTimeout(revealInOrAboveViewport, 60);
       });
     } else {
       revealEls.forEach(function (el) {

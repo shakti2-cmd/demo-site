@@ -1,0 +1,22 @@
+# Noel Ayala — Small & Medium Business Website Services
+
+> Independent web developer building fast, mobile-first static websites for small and medium-sized businesses in the US, Australia, and worldwide, with clear pricing and direct developer support.
+
+## Core Packages
+- **Option A — Classic Hybrid ($497 one-time + $49/mo):** 50% deposit ($248.50) to start, $248.50 before launch. Includes hosting, SSL, routine maintenance, and minor content updates (3–5 business day turnaround). No long-term contract; ownership transfers after full build payment.
+- **Option B — Zero-Upfront Subscription ($0–$99 setup + $79–$99/mo):** Managed hosting, SSL, routine maintenance, and minor updates bundled into one monthly plan. Cancel anytime without lock-in.
+- **Option C — One-and-Done Ownership ($697–$797 one-time + $0/mo required):** Full ownership of website source files and hosting account access after full payment. Client pays own hosting (~$15/mo typical) or adds an optional $39/mo care plan.
+
+## Typical Timeline & Process
+- Standard 5-page business website launches in **7–10 business days** from discovery call and content handover.
+- Three steps: 15-minute discovery call, live preview and revisions, and final launch with domain/SSL setup.
+
+## Key Pages
+- [Home & Pricing](https://noelayala.dev/): Service overview, 4 live industry demo websites, verified Upwork client quotes (4.9/5), pricing packages, comparison table, FAQ, and inquiry form.
+- [Privacy Policy](https://noelayala.dev/privacy): Data collection, Web3Forms routing, Google Calendar scheduling, and essential localStorage usage.
+- [Terms of Service](https://noelayala.dev/terms): Payment split rules, ownership terms, care-plan fair-use scope, and 30-day post-launch defect correction.
+
+## Contact & Verification
+- Email: support@noelayala.dev
+- Consultation Booking: https://calendar.app.google/Q2oPX485GmtjhGrF7
+- Verified Upwork Profile: https://www.upwork.com/freelancers/~01413f629ec474e90c?viewMode=1

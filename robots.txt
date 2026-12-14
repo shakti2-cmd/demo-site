@@ -1,3 +1,12 @@
 User-agent: *
-Disallow: /
+Allow: /clients/noelayala-dev/tokens.css
+Allow: /clients/noelayala-dev/styles.css
+Allow: /clients/noelayala-dev/app.js
+Allow: /clients/noelayala-dev/favicon.png
+Allow: /clients/noelayala-dev/apple-touch-icon.png
+Allow: /clients/noelayala-dev/assets/
+Allow: /clients/*/assets/
 Disallow: /clients/
+Disallow: /templates/
+
+Sitemap: https://noelayala.dev/sitemap.xml

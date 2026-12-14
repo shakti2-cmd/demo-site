@@ -139,6 +139,7 @@ p, li, dd {
   align-items: center;
   gap: 12px;
   min-width: 0;
+  min-height: 44px;
   flex-shrink: 0;
 }
 
@@ -1417,8 +1418,9 @@ p, li, dd {
 
 .comparison-table {
   width: 100%;
-  min-width: 760px;
-  border-collapse: collapse;
+  min-width: 660px;
+  border-collapse: separate;
+  border-spacing: 0;
   font-size: 0.9rem;
   color: var(--text-body);
 }
@@ -1457,6 +1459,7 @@ p, li, dd {
   color: var(--text-ink);
   font-weight: 600;
   border-right: 1px solid var(--border-hairline);
+  box-shadow: 4px 0 10px -6px rgba(0, 0, 0, 0.14);
 }
 
 .comparison-table tbody th {
@@ -1467,6 +1470,7 @@ p, li, dd {
   color: var(--text-ink);
   font-weight: 600;
   border-right: 1px solid var(--border-hairline);
+  box-shadow: 4px 0 10px -6px rgba(0, 0, 0, 0.14);
 }
 
 .comparison-table td.col-featured {
@@ -1522,7 +1526,7 @@ p, li, dd {
   display: block;
   font-family: var(--font-mono);
   font-size: 0.76rem;
-  color: var(--text-muted);
+  color: var(--text-body);
   margin-top: 2px;
 }
 
@@ -1892,6 +1896,13 @@ p, li, dd {
   transition: border-color var(--dur-fast) var(--ease-out);
 }
 
+.form-group select {
+  height: 46px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
 .form-group input[aria-invalid="true"],
 .form-group textarea[aria-invalid="true"] {
   border-color: var(--status-error);
@@ -2205,6 +2216,7 @@ p, li, dd {
 .footer-brand strong {
   font-weight: 600;
   color: var(--text-ink);
+  text-wrap: balance;
 }
 
 .footer-logo-wrap .brand-logo {
@@ -2341,10 +2353,35 @@ p, li, dd {
   }
 }
 
+.nav-drawer-book {
+  display: none;
+  margin-top: 8px;
+  width: 100%;
+}
+
 /* ==========================================================================
-   RESPONSIVE BREAKPOINTS (1440px -> 1060px -> 960px -> 767px -> 480px/390px)
+   RESPONSIVE BREAKPOINTS (1440px -> 1024px -> 960px -> 767px -> 480px/380px)
    ========================================================================== */
-@media (max-width: 1099px) {
+@media (max-width: 1120px) and (min-width: 961px) {
+  .brand-sub {
+    display: none;
+  }
+
+  .nav-menu {
+    gap: 14px;
+    margin-right: 8px;
+  }
+
+  .rate-grid {
+    gap: 14px;
+  }
+
+  .rate-card {
+    padding: 22px 18px 20px;
+  }
+}
+
+@media (max-width: 960px) {
   .mobile-menu-btn {
     display: inline-flex;
     align-items: center;
@@ -2387,9 +2424,7 @@ p, li, dd {
   .rate-grid {
     grid-template-columns: 1fr;
   }
-}
 
-@media (max-width: 960px) {
   .hero-grid,
   .work-feature-row,
   .work-pair-grid,
@@ -2436,6 +2471,18 @@ p, li, dd {
 @media (max-width: 767px) {
   .section {
     padding: 56px 0;
+  }
+
+  .rate-controls-row {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 12px;
+  }
+
+  .rate-estimate-btn {
+    width: 100%;
+    border-color: var(--accent-primary);
+    color: var(--accent-text);
   }
 
   .form-row {
@@ -2581,6 +2628,24 @@ p, li, dd {
 
   .work-card-actions .btn {
     width: 100%;
+  }
+}
+
+@media (max-width: 380px) {
+  .header-book-btn {
+    display: none;
+  }
+
+  .nav-drawer-book {
+    display: inline-flex;
+  }
+
+  .brand-logo {
+    height: 22px;
+  }
+
+  .brand-name-row {
+    font-size: 0.94rem;
   }
 }
 
@@ -9025,17 +9090,61 @@ html:not([data-theme="light"]) #aiQuoteModal .modal-dispatch-sub {
   border-radius: var(--radius-btn);
 }
 
+#aiQuoteModal .ai-two-col {
+  align-items: start;
+}
+
 #aiQuoteModal .ai-pkg-hero-card {
-  background: var(--bg-anchor-dark);
-  border: 1px solid var(--border-dark-strong);
+  background: var(--bg-canvas);
+  border: 1px solid var(--border-hairline);
   border-top: 3px solid var(--accent-primary);
   border-radius: var(--radius-card);
   box-shadow: none;
-  color: #FAF9F5;
+  color: var(--text-ink);
+}
+
+#aiQuoteModal .ai-pkg-pill {
+  background: var(--accent-tint);
+  color: var(--accent-text);
+  border-color: var(--accent-tint-border);
+}
+
+#aiQuoteModal .ai-pkg-name,
+#aiQuoteModal .ai-pkg-price {
+  color: var(--text-ink);
+  font-variant-numeric: tabular-nums;
+}
+
+#aiQuoteModal .ai-pkg-sub {
+  color: var(--text-body);
 }
 
 #aiQuoteModal .ai-pkg-monthly {
-  color: var(--text-on-dark-muted);
+  color: var(--text-body);
+  border-top-color: var(--border-hairline);
+  font-variant-numeric: tabular-nums;
+}
+
+#aiQuoteModal .ai-summary-row dt,
+#aiQuoteModal .ai-receipt-line-copy span,
+#aiQuoteModal .ai-pay-row span,
+#aiQuoteModal .ai-care-list,
+#aiQuoteModal .ai-prelim-bar {
+  color: var(--text-body);
+  font-size: 0.84rem;
+}
+
+#aiQuoteModal .ai-receipt-line-amt,
+#aiQuoteModal .ai-receipt-total-row strong,
+#aiQuoteModal .ai-pay-row strong,
+#aiQuoteModal .ai-care-price {
+  font-variant-numeric: tabular-nums;
+}
+
+[data-theme="dark"] #aiQuoteModal .ai-pkg-hero-card {
+  background: var(--bg-anchor-card);
+  border-color: var(--border-dark-strong);
+  border-top: 3px solid var(--accent-primary);
 }
 
 #aiQuoteModal .ai-enrich-pill {
