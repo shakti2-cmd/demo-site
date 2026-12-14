@@ -3,18 +3,11 @@
 
   var CALENDAR_FALLBACK_URL = 'https://calendar.app.google/Q2oPX485GmtjhGrF7';
   var root = document.documentElement;
-  var defaultTheme = root.getAttribute('data-default-theme') || 'dark';
-  var storageKey = 'na_theme_' + (root.getAttribute('data-site-id') || 'webservices');
+  var defaultTheme = root.getAttribute('data-default-theme') || 'light';
+  var storageKey = 'na_theme_v2_' + (root.getAttribute('data-site-id') || 'webservices');
 
   function applyTheme(theme) {
     root.setAttribute('data-theme', theme);
-    var preloadLink = document.getElementById('hero-bg-preload');
-    if (preloadLink) {
-      preloadLink.setAttribute(
-        'href',
-        theme === 'light' ? '/clients/noelayala-dev/assets/1st_section_BG_light.webp' : '/clients/noelayala-dev/assets/1st_section_BG.webp'
-      );
-    }
     var toggleBtn = document.getElementById('theme-toggle');
     if (toggleBtn) {
       var label = toggleBtn.querySelector('.theme-label');
@@ -22,6 +15,7 @@
         label.textContent = theme === 'dark' ? 'Light Mode' : 'Dark Mode';
       }
       toggleBtn.setAttribute('aria-label', 'Switch to ' + (theme === 'dark' ? 'light' : 'dark') + ' theme');
+      toggleBtn.setAttribute('aria-pressed', theme === 'dark' ? 'true' : 'false');
     }
   }
 
@@ -34,8 +28,6 @@
   document.addEventListener('DOMContentLoaded', function () {
     var activeTheme = root.getAttribute('data-theme') || defaultTheme;
     applyTheme(activeTheme);
-    var altHeroBg = new Image();
-    altHeroBg.src = activeTheme === 'light' ? '/clients/noelayala-dev/assets/1st_section_BG.webp' : '/clients/noelayala-dev/assets/1st_section_BG_light.webp';
 
     var toggleBtn = document.getElementById('theme-toggle');
     if (toggleBtn) {
@@ -288,6 +280,28 @@
       });
     }
 
+    // Restrained compositor-only scroll reveal (respects prefers-reduced-motion)
+    var revealEls = document.querySelectorAll('[data-reveal]');
+    var prefersReducedMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (revealEls.length && 'IntersectionObserver' in window && !prefersReducedMotion) {
+      root.classList.add('js-reveal');
+      var revealObserver = new IntersectionObserver(function (entries) {
+        entries.forEach(function (entry) {
+          if (entry.isIntersecting) {
+            entry.target.classList.add('is-revealed');
+            revealObserver.unobserve(entry.target);
+          }
+        });
+      }, { rootMargin: '0px 0px -40px 0px', threshold: 0.08 });
+      revealEls.forEach(function (el) {
+        revealObserver.observe(el);
+      });
+    } else {
+      revealEls.forEach(function (el) {
+        el.classList.add('is-revealed');
+      });
+    }
+
     // Contact form validation + FormSubmit AJAX handler
     var contactForm = document.getElementById('contact-form');
     var formStatus = document.getElementById('form-status');
@@ -312,6 +326,10 @@
         var emailInput = document.getElementById('email');
         var messageInput = document.getElementById('message');
 
+        [nameInput, emailInput, messageInput].forEach(function (field) {
+          if (field) field.removeAttribute('aria-invalid');
+        });
+
         var nameVal = nameInput ? nameInput.value.trim() : '';
         var emailVal = emailInput ? emailInput.value.trim() : '';
         var messageVal = messageInput ? messageInput.value.trim() : '';
@@ -319,17 +337,26 @@
 
         if (!nameVal) {
           setFormStatus('Please enter your name before sending.', 'is-error');
-          if (nameInput) nameInput.focus();
+          if (nameInput) {
+            nameInput.setAttribute('aria-invalid', 'true');
+            nameInput.focus();
+          }
           return;
         }
         if (!emailPattern.test(emailVal)) {
           setFormStatus('Please enter a valid email address so we can reply.', 'is-error');
-          if (emailInput) emailInput.focus();
+          if (emailInput) {
+            emailInput.setAttribute('aria-invalid', 'true');
+            emailInput.focus();
+          }
           return;
         }
         if (!messageVal) {
           setFormStatus('Please share a brief note about your business or website needs.', 'is-error');
-          if (messageInput) messageInput.focus();
+          if (messageInput) {
+            messageInput.setAttribute('aria-invalid', 'true');
+            messageInput.focus();
+          }
           return;
         }
 
@@ -438,9 +465,18 @@
             if (timeoutId) clearTimeout(timeoutId);
             if (submitBtn) {
               submitBtn.disabled = false;
-              if (submitLabel) submitLabel.textContent = 'Send Website Inquiry';
+              if (submitLabel) submitLabel.textContent = 'Send Inquiry';
             }
           });
+      });
+
+      ['name', 'email', 'message'].forEach(function (id) {
+        var el = document.getElementById(id);
+        if (el) {
+          el.addEventListener('input', function () {
+            el.removeAttribute('aria-invalid');
+          });
+        }
       });
     }
 

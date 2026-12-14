@@ -23,3 +23,5 @@ clients/*/lead-photos/**
 **/.clasp.json
 .clasprc.json
 **/.clasprc.json
+DESIGN.md
+**/DESIGN.md

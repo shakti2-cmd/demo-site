@@ -1,0 +1,142 @@
+/* ==========================================================================
+   noelayala.dev — Warm Editorial Studio Design Tokens
+   Compiled from DESIGN.md (Direction A: Anthropic + Retool Hybrid)
+   ========================================================================== */
+
+/* Matched metric fallback faces to minimize font-swap CLS */
+@font-face {
+  font-family: 'Source Serif 4 Fallback';
+  src: local('Georgia'), local('Times New Roman');
+  size-adjust: 102%;
+  ascent-override: 93%;
+  descent-override: 24%;
+  line-gap-override: 0%;
+}
+
+@font-face {
+  font-family: 'Source Sans 3 Fallback';
+  src: local('Segoe UI'), local('Arial'), local('Helvetica Neue');
+  size-adjust: 97%;
+  ascent-override: 95%;
+  descent-override: 26%;
+  line-gap-override: 0%;
+}
+
+:root {
+  color-scheme: light;
+
+  /* 1. Surfaces & Polarity (Light Default — Warm Ivory + Bone + Dark Showcase) */
+  --bg-canvas: #FAF9F5;
+  --bg-band-alt: #EFECE4;
+  --bg-surface: #FFFFFF;
+  --bg-surface-hover: #F5F2EA;
+  --bg-anchor-dark: #151515;
+  --bg-anchor-card: #1E1D1B;
+  --bg-anchor-hover: #272522;
+
+  /* 2. Typography Ink */
+  --text-ink: #151515;
+  --text-body: #32302D;
+  --text-muted: #5F5B55;
+  --text-on-dark: #EDEBE6;
+  --text-on-dark-muted: #B8B3AA;
+
+  /* 3. Borders & Optical Hairlines */
+  --border-hairline: #DBD6CA;
+  --border-strong: #B8B1A2;
+  --border-dark-hairline: #2F2D29;
+  --border-dark-strong: #4A4741;
+  --img-hairline: oklch(0 0 0 / 0.1);
+  --img-hairline-dark: oklch(1 0 0 / 0.1);
+
+  /* 4. Primary Action (Burnt Terracotta — WCAG AA >= 4.5:1) */
+  --accent-primary: #B44C2E;
+  --accent-hover: #943B21;
+  --accent-fg: #FFFFFF;
+  --accent-text: #A03F23;
+  --accent-tint: #F6E6E0;
+  --accent-tint-border: #E2B8AA;
+  --accent-on-dark: #E27758;
+  --accent-on-dark-hover: #EE8C6F;
+  --accent-on-dark-fg: #151515;
+
+  /* 5. Status Hues */
+  --status-success: #1E6B4B;
+  --status-success-bg: #E7F4ED;
+  --status-error: #B42318;
+  --status-error-bg: #FDECEB;
+  --star-fill: #B87A14;
+
+  /* 6. Typography Families */
+  --font-display: 'Source Serif 4', 'Source Serif 4 Fallback', Georgia, 'Times New Roman', serif;
+  --font-sans: 'Source Sans 3', 'Source Sans 3 Fallback', system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+  --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+
+  /* 7. Concentric Geometry & Layout */
+  --radius-card: 8px;
+  --radius-btn: 6px;
+  --radius-inner: 4px;
+  --container-max: 1200px;
+
+  /* 8. Compositor Motion */
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  --dur-fast: 150ms;
+  --dur-base: 220ms;
+
+  /* 9. Compatibility Aliases for Preserved Modals & Legal Pages */
+  --bg: var(--bg-canvas);
+  --surface: var(--bg-surface);
+  --surface-alt: var(--bg-band-alt);
+  --text: var(--text-ink);
+  --accent: var(--accent-primary);
+  --badge-bg: var(--accent-tint);
+  --badge-fg: var(--accent-text);
+  --pill-active-bg: var(--accent-primary);
+  --pill-active-text: var(--accent-fg);
+  --pill-active-border: var(--accent-primary);
+  --border: var(--border-strong);
+  --border-subtle: var(--border-hairline);
+  --card-shadow: none;
+  --border-width: 1px;
+}
+
+[data-theme="dark"] {
+  color-scheme: dark;
+
+  --bg-canvas: #141413;
+  --bg-band-alt: #1C1B19;
+  --bg-surface: #21201D;
+  --bg-surface-hover: #2A2825;
+  --bg-anchor-dark: #0E0E0D;
+  --bg-anchor-card: #181715;
+  --bg-anchor-hover: #22201D;
+
+  --text-ink: #F5F3EE;
+  --text-body: #DDD9D0;
+  --text-muted: #A6A095;
+  --text-on-dark: #F5F3EE;
+  --text-on-dark-muted: #A6A095;
+
+  --border-hairline: #312F2B;
+  --border-strong: #4B4842;
+  --border-dark-hairline: #2B2926;
+  --border-dark-strong: #45423C;
+  --img-hairline: oklch(1 0 0 / 0.1);
+  --img-hairline-dark: oklch(1 0 0 / 0.1);
+
+  --accent-primary: #D46545;
+  --accent-hover: #E3795A;
+  --accent-fg: #141413;
+  --accent-text: #E68265;
+  --accent-tint: rgba(212, 101, 69, 0.16);
+  --accent-tint-border: rgba(212, 101, 69, 0.44);
+  --accent-on-dark: #D46545;
+  --accent-on-dark-hover: #E3795A;
+  --accent-on-dark-fg: #141413;
+
+  --status-success: #52B788;
+  --status-success-bg: rgba(82, 183, 136, 0.14);
+  --status-error: #F28B82;
+  --status-error-bg: rgba(242, 139, 130, 0.14);
+  --star-fill: #E0A83E;
+}
