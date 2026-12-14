@@ -60,7 +60,7 @@
 
     // Active section scroll-spy highlight on top nav links
     var navLinks = document.querySelectorAll('#nav-menu .nav-link[href^="#"]');
-    if (navLinks.length && 'IntersectionObserver' in window) {
+    if (navLinks.length) {
       var sectionMap = [];
       navLinks.forEach(function (link) {
         var id = link.getAttribute('href').slice(1);
@@ -68,16 +68,37 @@
         if (target) sectionMap.push({ link: link, target: target });
       });
       if (sectionMap.length) {
-        var spyObserver = new IntersectionObserver(function (entries) {
-          entries.forEach(function (entry) {
-            if (entry.isIntersecting) {
-              sectionMap.forEach(function (item) {
-                item.link.classList.toggle('is-active', item.target === entry.target);
-              });
+        var spyTicking = false;
+        var updateScrollSpy = function () {
+          spyTicking = false;
+          if (window.scrollY < 40) {
+            sectionMap.forEach(function (item) {
+              item.link.classList.remove('is-active');
+            });
+            return;
+          }
+          var siteHeader = document.querySelector('.site-header');
+          var headerHeight = siteHeader ? siteHeader.offsetHeight : 68;
+          var triggerY = headerHeight + Math.min(140, window.innerHeight * 0.18);
+          var activeTarget = null;
+          sectionMap.forEach(function (item) {
+            if (item.target.getBoundingClientRect().top <= triggerY) {
+              activeTarget = item.target;
             }
           });
-        }, { rootMargin: '-35% 0px -55% 0px', threshold: 0 });
-        sectionMap.forEach(function (item) { spyObserver.observe(item.target); });
+          sectionMap.forEach(function (item) {
+            item.link.classList.toggle('is-active', activeTarget !== null && item.target === activeTarget);
+          });
+        };
+        var scheduleScrollSpy = function () {
+          if (!spyTicking) {
+            spyTicking = true;
+            window.requestAnimationFrame(updateScrollSpy);
+          }
+        };
+        updateScrollSpy();
+        window.addEventListener('scroll', scheduleScrollSpy, { passive: true });
+        window.addEventListener('resize', scheduleScrollSpy, { passive: true });
       }
     }
 
