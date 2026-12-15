@@ -55,8 +55,7 @@ main,
 .container > *,
 .hero-grid > *,
 .hero-proof-bar > *,
-.work-feature-row > *,
-.work-pair-grid > *,
+.work-grid > *,
 .reviews-editorial > *,
 .rate-grid > *,
 .editorial-split > *,
@@ -590,34 +589,7 @@ p, li, dd {
   text-wrap: balance;
 }
 
-.work-feature-list {
-  display: flex;
-  flex-direction: column;
-  gap: 28px;
-  margin-bottom: 28px;
-}
-
-.work-feature-row {
-  display: grid;
-  grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr);
-  gap: 0;
-  align-items: stretch;
-  background: var(--bg-anchor-card);
-  border: 1px solid var(--border-dark-hairline);
-  border-radius: var(--radius-card);
-  overflow: hidden;
-  transition: border-color var(--dur-fast) var(--ease-out);
-}
-
-.work-feature-row--reverse .work-preview-stage {
-  order: 2;
-}
-
-.work-feature-row--reverse .work-row-body {
-  order: 1;
-}
-
-.work-pair-grid {
+.work-grid {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 28px;
@@ -630,6 +602,7 @@ p, li, dd {
   overflow: hidden;
   display: flex;
   flex-direction: column;
+  height: 100%;
   transition: border-color var(--dur-fast) var(--ease-out);
 }
 
@@ -638,13 +611,6 @@ p, li, dd {
   display: flex;
   flex-direction: column;
   flex: 1;
-}
-
-.work-row-body {
-  padding: 28px 30px;
-  display: flex;
-  flex-direction: column;
-  justify-content: center;
 }
 
 .work-meta-row {
@@ -739,8 +705,7 @@ p, li, dd {
 }
 
 @media (hover: hover) and (pointer: fine) {
-  .work-card:hover,
-  .work-feature-row:hover {
+  .work-card:hover {
     border-color: var(--border-dark-strong);
   }
 
@@ -760,25 +725,13 @@ p, li, dd {
 /* Client Preview Stage (Zero radial blobs â€” clean dark framing + 1px inset hairline) */
 .work-preview-stage {
   position: relative;
-  padding: 24px 22px;
-  min-height: 248px;
+  padding: 22px 22px 24px;
+  min-height: 240px;
   display: flex;
   align-items: center;
   background: #111110;
-  overflow: hidden;
-}
-
-.work-feature-row .work-preview-stage {
-  border-right: 1px solid var(--border-dark-hairline);
-}
-
-.work-feature-row--reverse .work-preview-stage {
-  border-right: none;
-  border-left: 1px solid var(--border-dark-hairline);
-}
-
-.work-card .work-preview-stage {
   border-bottom: 1px solid var(--border-dark-hairline);
+  overflow: hidden;
 }
 
 .work-desktop-frame {
@@ -833,9 +786,9 @@ p, li, dd {
 
 .work-mobile-frame {
   position: absolute;
-  right: 16px;
-  bottom: 16px;
-  width: 96px;
+  right: 18px;
+  bottom: 20px;
+  width: 92px;
   background: #141413;
   border: 2px solid rgba(255, 255, 255, 0.24);
   border-radius: 11px;
@@ -2249,8 +2202,6 @@ p, li, dd {
   }
 
   .hero-grid,
-  .work-feature-row,
-  .work-pair-grid,
   .reviews-editorial,
   .editorial-split,
   .process-split,
@@ -2259,24 +2210,23 @@ p, li, dd {
     gap: 28px;
   }
 
-  .work-feature-row {
-    gap: 0;
+  .work-grid {
+    gap: 20px;
   }
 
-  .work-feature-row .work-preview-stage,
-  .work-feature-row--reverse .work-preview-stage {
-    border-left: none;
-    border-right: none;
-    border-bottom: 1px solid var(--border-dark-hairline);
+  .work-preview-stage {
+    padding: 16px 14px 18px;
+    min-height: 200px;
   }
 
-  .work-row-body {
-    padding: 22px 20px;
+  .work-mobile-frame {
+    width: 72px;
+    right: 12px;
+    bottom: 14px;
   }
 
-  .work-feature-row--reverse .work-preview-stage,
-  .work-feature-row--reverse .work-row-body {
-    order: initial;
+  .work-card-body {
+    padding: 20px 18px 22px;
   }
 
   .editorial-sticky {
@@ -2309,6 +2259,21 @@ p, li, dd {
 @media (max-width: 767px) {
   .section {
     padding: 56px 0;
+  }
+
+  .work-grid {
+    grid-template-columns: 1fr;
+    gap: 22px;
+  }
+
+  .work-note {
+    text-align: left;
+  }
+
+  .work-mobile-frame {
+    width: 78px;
+    right: 12px;
+    bottom: 14px;
   }
 
   .rate-controls-row {
@@ -2423,11 +2388,6 @@ p, li, dd {
     font-size: 0.82rem;
   }
 
-  .work-note {
-    text-align: left;
-  }
-
-  .work-row-body,
   .work-card-body {
     padding: 20px 18px 22px;
   }
@@ -2450,8 +2410,8 @@ p, li, dd {
 
   .work-mobile-frame {
     width: 78px;
-    right: 10px;
-    bottom: 10px;
+    right: 12px;
+    bottom: 14px;
   }
 
   .rate-pricing-split {
